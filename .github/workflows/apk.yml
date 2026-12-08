@@ -14,20 +14,23 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 21
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
+
+      - name: Revisar archivos del juego
+        run: node tools/verificar.mjs
 
       - name: Instalar y sincronizar
         run: |
-          npm install
+          npm ci
           npx cap sync android
 
-      - name: Compilar release
+      - name: Compilar release (APK y AAB)
         working-directory: android
-        run: chmod +x gradlew && ./gradlew assembleRelease --no-daemon
+        run: chmod +x gradlew && ./gradlew assembleRelease bundleRelease --no-daemon
 
       - name: Firmar y alinear
         env:
@@ -47,8 +50,22 @@ jobs:
           "$BT/zipalign" -p -f 4 "$UNSIGNED" aligned.apk
           "$BT/apksigner" sign --ks ks.jks --ks-pass "pass:$PASS" --key-pass "pass:$PASS" --out ciudad-neon.apk aligned.apk
           "$BT/apksigner" verify ciudad-neon.apk
+          # El AAB (formato de Google Play) solo se genera con tu clave: subirlo firmado
+          # con una clave temporal dejaría la app atada a una clave que se pierde.
+          if [ -n "$KEYSTORE_B64" ]; then
+            ALIAS=$(keytool -list -v -keystore ks.jks -storepass "$PASS" | sed -n 's/^Alias name: //p' | head -1)
+            jarsigner -keystore ks.jks -storepass "$PASS" -keypass "$PASS" \
+              -signedjar ciudad-neon.aab android/app/build/outputs/bundle/release/app-release.aab "$ALIAS"
+          fi
+          rm -f ks.jks
 
       - uses: actions/upload-artifact@v4
         with:
           name: ciudad-neon-apk
           path: ciudad-neon.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ciudad-neon-play-aab
+          path: ciudad-neon.aab
+          if-no-files-found: ignore

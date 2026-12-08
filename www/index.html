@@ -8,7 +8,11 @@
 <link rel="stylesheet" href="css/touch.css">
 </head>
 <body>
+<!-- arranque: se quita en boot.js; si algo falla antes, ofrece reintentar -->
+<div id="boot"><b>Ciudad Neón</b><span>Cargando la ciudad…</span><p>No se pudo iniciar el juego. Tus partidas guardadas no se tocaron.</p><button onclick="location.reload()">Reintentar</button></div>
+<script>addEventListener("load",function(){var b=document.getElementById("boot");if(b&&!window.CN_BOOTED)b.className="fail"})</script>
 <canvas id="c"></canvas>
+<div id="sys" role="alertdialog" aria-live="assertive" hidden><div class="mp"><b id="syst"></b><p id="sysp"></p><div><button id="sysgo">Seguir jugando</button><button id="sysre">Reiniciar el juego</button></div></div></div>
 
 <!-- HUD y avisos del juego -->
 <div class="layer" id="ui-hud">
@@ -96,6 +100,7 @@
 <div class="row"><span>Código</span><input id="code" type="text" maxlength="24" placeholder="Código secreto" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"><button data-c="code">Aplicar</button></div><small id="codemsg"></small>
 <div class="row" id="trows"><span>Pruebas</span><button data-t="wanted">Quitar estrellas</button><button data-t="lake">Ir a la laguna</button><button data-t="ramp">Probar rampa</button><button data-t="wramp">Rampa de agua</button><button data-t="die">Probar muerte</button><button data-t="off">Apagar trucos</button></div>
 <div class="row"><span>Salir</span><button id="cfgmenu">Menú principal</button></div>
+<div class="row"><span>Soporte</span><button id="cfgdiag">Copiar informe técnico</button></div><small id="diagnote"></small>
 </section>
 
 </div></div>
@@ -215,5 +220,6 @@
 <script src="js/ui/editor.js"></script>
 <script src="js/ui/settings.js"></script>
 <script src="js/menu.js"></script>
+<script src="js/engine/lifecycle.js"></script>
 <script src="js/boot.js"></script>
 </body></html>

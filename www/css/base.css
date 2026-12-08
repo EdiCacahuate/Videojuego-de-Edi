@@ -2,7 +2,7 @@
 /* Ciudad Neón · base: lienzo, mapa grande, ajustes, vestidor, muerte y mira.
    El HUD está en hud.css y los controles táctiles en touch.css. */
 :root{box-sizing:border-box;--noche:#0a0618;--rosa:#ff2e93;--cian:#45fff0;--oro:#ffb02e;--papel:#f4efff;--panel:rgba(12,7,28,.72);--borde:rgba(69,255,240,.28);--lee:system-ui,Roboto,"Segoe UI",sans-serif;--hud:var(--panel);--fg:#fff;
---sat:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px)}
+--sat:var(--safe-area-inset-top,env(safe-area-inset-top,0px));--sar:var(--safe-area-inset-right,env(safe-area-inset-right,0px));--sab:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px));--sal:var(--safe-area-inset-left,env(safe-area-inset-left,0px))}
 html,body{margin:0;height:100%;overflow:hidden;background:#8ec5f0;font-family:Orbitron,"Eurostile","Bank Gothic",sans-serif;font-weight:700;color:var(--fg)}
 canvas#c{display:block;width:100%;height:100%;touch-action:none;filter:saturate(1.14) contrast(1.05)}
 body.post canvas#c{filter:none}
@@ -25,10 +25,10 @@ kbd{background:#fff3;border:1px solid #fff8;border-radius:3px;padding:0 4px;font
 .mp button{display:inline-flex;align-items:center;justify-content:center;gap:5px;font:600 12px var(--lee);color:var(--papel);background:rgba(255,255,255,.06);border:1px solid rgba(244,239,255,.22);border-radius:4px;padding:6px 11px;cursor:pointer;min-height:32px;touch-action:manipulation}
 .mp button:hover{background:rgba(69,255,240,.16)}
 #bigmap{position:fixed;inset:0;display:none;z-index:20;background:#0b1730}#bigmap.on{display:block}#bmc{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
-#bmtop{top:calc(8px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;width:max-content;max-width:96vw}
-#bmleg{left:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:5px;max-width:min(430px,94vw)}#bmleg button{display:flex;align-items:center;gap:5px;font-size:11px;padding:3px 8px;min-height:28px}#bmleg button.off{opacity:.38;text-decoration:line-through}#bmleg i{display:inline-block;width:10px;height:10px;border:1px solid #000}
-#bminfo{right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));max-width:min(360px,94vw);line-height:1.45}
-@media(max-width:760px){#bminfo{left:8px;right:auto;bottom:calc(86px + env(safe-area-inset-bottom,0px));font-size:11px}#bmtop b{width:100%;text-align:center}}
+#bmtop{top:calc(8px + var(--safe-area-inset-top,env(safe-area-inset-top,0px)));left:50%;transform:translateX(-50%);display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;width:max-content;max-width:96vw}
+#bmleg{left:8px;bottom:calc(8px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));display:flex;flex-wrap:wrap;gap:5px;max-width:min(430px,94vw)}#bmleg button{display:flex;align-items:center;gap:5px;font-size:11px;padding:3px 8px;min-height:28px}#bmleg button.off{opacity:.38;text-decoration:line-through}#bmleg i{display:inline-block;width:10px;height:10px;border:1px solid #000}
+#bminfo{right:8px;bottom:calc(8px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));max-width:min(360px,94vw);line-height:1.45}
+@media(max-width:760px){#bminfo{left:8px;right:auto;bottom:calc(86px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));font-size:11px}#bmtop b{width:100%;text-align:center}}
 body.mapon #touch,body.mapon .hud,body.mapon #saving,body.mapon #arc{display:none!important}
 body.mapon #gear,body.mapon #hchip,body.mapon #vig{display:none!important}
 
@@ -135,3 +135,18 @@ body.dead #c{animation:dCv 3.9s linear both}
 #xh.hit .hm{opacity:1}#xh.kill .hm{opacity:1;filter:drop-shadow(0 0 3px #ff2e63);transform:scale(1.35)}#xh.kill .hm::before,#xh.kill .hm::after{background:linear-gradient(#ff4d6a 0 7px,transparent 7px 17px,#ff4d6a 17px)}
 #xh .sc{display:none}#xh.scope .sc{display:block;left:-36vmin;top:-36vmin;width:72vmin;height:72vmin;border-radius:50%;border:3px solid #05060a;box-shadow:0 0 0 200vmax rgba(2,3,8,.93),inset 0 0 6vmin rgba(0,0,0,.7)}
 #xh.scope .sc::before,#xh.scope .sc::after{content:"";position:absolute;left:0;right:0;top:calc(50% - .5px);height:1px;background:rgba(0,0,0,.55)}#xh.scope .sc::after{transform:rotate(90deg)}
+
+/* arranque y avisos del sistema */
+#boot{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center;background:#0a061c;color:#f4efff}
+#boot b{font:900 clamp(24px,7vmin,44px) Orbitron,sans-serif;letter-spacing:3px;color:#ff2e93;text-shadow:0 0 14px #ff2e93}
+#boot span,#boot p{margin:0;font:600 14px system-ui,sans-serif;max-width:34em}
+#boot p,#boot button{display:none}
+#boot.fail p{display:block}#boot.fail span{display:none}
+#boot.fail button{display:block;min-height:44px;padding:0 22px;border-radius:4px;border:1px solid #45fff0;background:rgba(69,255,240,.16);color:#f4efff;font:700 14px system-ui,sans-serif}
+#sys{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(6,3,15,.88)}
+#sys[hidden]{display:none}
+#sys .mp{position:static;max-width:min(420px,92vw);text-align:center}
+#sys b{display:block;font:900 15px Orbitron,sans-serif;letter-spacing:1px}
+#sys div div{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+#sys button{min-height:40px}
+#sys button[hidden]{display:none}

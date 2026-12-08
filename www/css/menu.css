@@ -1,11 +1,11 @@
 /* Ciudad Neón · menú principal sobre la ciudad en 3D.
    Lo memorable es el rótulo; lo demás se mantiene callado. */
 .layer{display:contents}
-#menu{position:fixed;inset:0;display:none;z-index:19;justify-content:flex-start;box-sizing:border-box;overflow:auto;padding:12px max(26px,env(safe-area-inset-right,0px)) 12px max(34px,env(safe-area-inset-left,0px));background:linear-gradient(90deg,rgba(8,4,20,.9) 0,rgba(8,4,20,.62) 34%,rgba(8,4,20,0) 62%),linear-gradient(0deg,rgba(8,4,20,.55),rgba(8,4,20,0) 34%)}
+#menu{position:fixed;inset:0;display:none;z-index:19;justify-content:flex-start;box-sizing:border-box;overflow:auto;padding:12px max(26px,var(--safe-area-inset-right,env(safe-area-inset-right,0px))) 12px max(34px,var(--safe-area-inset-left,env(safe-area-inset-left,0px)));background:linear-gradient(90deg,rgba(8,4,20,.9) 0,rgba(8,4,20,.62) 34%,rgba(8,4,20,0) 62%),linear-gradient(0deg,rgba(8,4,20,.55),rgba(8,4,20,0) 34%)}
 body.in-menu #menu{display:flex}
 #mfade{position:fixed;inset:0;background:var(--noche);opacity:0;pointer-events:none;z-index:-1}
 /* marco superior de papel picado en neón */
-#menu .mframe{position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);height:13px;pointer-events:none;opacity:.9;background:radial-gradient(circle at 12px 0,transparent 6px,var(--rosa) 6.5px 8px,transparent 8.5px) 0 0/72px 13px repeat-x,radial-gradient(circle at 12px 0,transparent 6px,var(--cian) 6.5px 8px,transparent 8.5px) 24px 0/72px 13px repeat-x,radial-gradient(circle at 12px 0,transparent 6px,var(--oro) 6.5px 8px,transparent 8.5px) 48px 0/72px 13px repeat-x}
+#menu .mframe{position:fixed;left:0;right:0;top:var(--safe-area-inset-top,env(safe-area-inset-top,0px));height:13px;pointer-events:none;opacity:.9;background:radial-gradient(circle at 12px 0,transparent 6px,var(--rosa) 6.5px 8px,transparent 8.5px) 0 0/72px 13px repeat-x,radial-gradient(circle at 12px 0,transparent 6px,var(--cian) 6.5px 8px,transparent 8.5px) 24px 0/72px 13px repeat-x,radial-gradient(circle at 12px 0,transparent 6px,var(--oro) 6.5px 8px,transparent 8.5px) 48px 0/72px 13px repeat-x}
 #menu .mbox{position:relative;display:flex;flex-direction:column;gap:8px;width:min(320px,100%);margin:auto 0}
 
 #logo{display:block;width:100%;height:auto;margin-bottom:6px;overflow:visible;font-family:Orbitron,"Eurostile",sans-serif;font-weight:900}

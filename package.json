@@ -1,9 +1,10 @@
 {
   "name": "ciudad-neon",
-  "version": "8.0.0",
+  "version": "8.1.0",
   "private": true,
   "description": "Ciudad Neón (Android)",
-  "scripts": { "sync": "cap sync android" },
-  "dependencies": { "@capacitor/android": "^6.2.0", "@capacitor/core": "^6.2.0" },
-  "devDependencies": { "@capacitor/cli": "^6.2.0" }
+  "engines": { "node": ">=22" },
+  "scripts": { "sync": "cap sync android", "verificar": "node tools/verificar.mjs" },
+  "dependencies": { "@capacitor/android": "^8.6.3", "@capacitor/app": "^8.1.2", "@capacitor/core": "^8.6.3" },
+  "devDependencies": { "@capacitor/cli": "^8.6.3" }
 }

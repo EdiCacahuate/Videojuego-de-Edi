@@ -34,7 +34,9 @@
 | `www/js/ui/editor.js` | Editor de controles |
 | `www/js/ui/settings.js` | Pestañas de Ajustes, sensibilidad, tocar para disparar |
 | `www/js/menu.js` | Botones del menú y confirmaciones |
+| `www/js/engine/lifecycle.js` | `LIFE`: botón atrás, salir y volver, contexto gráfico, errores e informe técnico |
 | `www/js/boot.js` | Arranque: muestra el menú, carga modelos y viste la ciudad |
+| `tools/verificar.mjs` | Revisa que no falten recursos antes de empaquetar (corre en GitHub) |
 
 Los modelos de Blender se explican en [MODELOS.md](MODELOS.md).
 
@@ -111,6 +113,17 @@ Son scripts clásicos (sin bundler) que comparten el ámbito global. **El orden 
 - `prog.rec`, `prog.med` y `prog.col` (récords, medallas, vinilos) se añadieron dentro de v7; un guardado sin ellos carga vacío.
 `localStorage`: `cn7_auto`, `cn7_save` (formato `v:7`, sin cambios), `cn4` (ajustes), `cn_ui` (vibración)
 y `cn_controls` (perfil de controles; si está dañado se vuelve a Clásico).
+- Escribe siempre con `writeSlot`: rechaza datos no numéricos y deja la versión anterior en `<ranura>_bak`.
+- `readSlot` usa el respaldo solo si la ranura existe pero está dañada.
+- `cn_log`: últimos errores, solo en el teléfono.
+
+## Android y ciclo de vida
+- Capacitor 8, `minSdk` 24, `compileSdk`/`targetSdk` 36, JDK 21 y Node 22.
+- `appCategory="game"`: en tabletas con Android 16 se respeta la orientación horizontal.
+- Zonas seguras en CSS: `var(--safe-area-inset-*, env(safe-area-inset-*, 0px))`; usa `--sat`, `--sar`, `--sab`, `--sal`.
+- Botón atrás: todo panel nuevo debe agregarse a `LIFE.back()`.
+- `loop` queda envuelto por `perf.js` y luego por `lifecycle.js`; este último debe cargarse al final, antes de `boot.js`.
+- `versionName` sale de `package.json`; `versionCode` = 100 + número de compilación de GitHub.
 
 ## Deuda pendiente
 `core.js` se recuperó del código minificado: las variables locales tienen nombres de una letra y sigue siendo un archivo grande.
