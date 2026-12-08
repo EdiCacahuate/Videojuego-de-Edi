@@ -3,7 +3,7 @@
    Cada sitio se registra en SEAT.spots; la partida guarda la última posición en el suelo. */
 const SEAT = (() => {
   const spots = []; // {x, y, z, r, label, tip, use(spot), open?()}
-  let cur = null; // {update(dt, rdt), leave(), tip, jump?, stick?}
+  let cur = null; // {update(dt, rdt), leave(), tip, stick?, done?()}
 
   function near() {
     if (cur || inCar || inBoat || PS.heli || PS.pk || PS.swim || PS.climb || PS.hang || PS.lad || hp <= 0 || !PS.gr)
@@ -36,7 +36,9 @@ const SEAT = (() => {
 
   function end(x, y, z) {
     if (!cur) return;
+    const was = cur;
     cur = null;
+    if (was.done) was.done(); // también si se interrumpe (muerte, cargar partida)
     if (x !== undefined) player.position.set(x, y, z);
     resetPS(player.position.y);
     player.visible = true;
@@ -61,9 +63,11 @@ const SEAT = (() => {
     PS.vx = PS.vz = PS.vy = PS.buf = 0;
     // sentada en algo quieto, saltar o empujar la palanca también la levanta
     if (cur.stick) {
-      const [x, y] = axis();
-      if (k.Space || Math.hypot(x, y) > 0.6) cur.stickT = (cur.stickT || 0) + dt;
-      else cur.stickT = 0;
+      const [x, y] = axis(),
+        push = k.Space || Math.hypot(x, y) > 0.6;
+      // primero hay que soltar: quien llega caminando no se levanta al instante
+      if (!push) cur.armed = true;
+      cur.stickT = push && cur.armed ? (cur.stickT || 0) + dt : 0;
       if (cur.stickT > 0.12) cur.leave();
     }
     if (cur) cur.update(dt, rdt);

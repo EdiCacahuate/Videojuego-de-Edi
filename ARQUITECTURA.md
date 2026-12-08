@@ -140,6 +140,13 @@ mover la semilla). Estados del paseo: espera, subir, viajar y bajar; solo para c
 `lakeUpdate` sigue decidiendo si se dibuja. Los apoyos y barandales son cajas pequeñas y el andén
 usa `SPANS` porque está girado.
 
+## Playa y bancas (`world/beach.js`)
+
+`core.js` anota sombrillas, camastros y bancas de playa (`UMBRELLAS`, `LOUNGERS`, `SEABENCH`) y
+entierra la sombrilla fija. Las sombrillas visibles son tres `InstancedMesh`, así que se aplastan al
+rebotar sin costar más dibujos. El rebote se calcula tras `footUpdate`. Camastros, bancas de playa,
+de la ciudad (`CITY.benches`, apartadas de los peatones mientras se usan) y del mirador son `SEAT.spots`.
+
 ## Personajes, vegetación y detalle urbano
 
 - `engine/figures.js` (`FIGURES`): viste a todo lo que cree `human()` (peatones, policías, rivales,

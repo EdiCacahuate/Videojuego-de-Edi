@@ -2972,14 +2972,21 @@ function palm(x, z) {
     );
   addBox(x - 0.35, x + 0.35, z - 0.35, z + 0.35, 6).nograb = true;
 }
+// sombrillas, camastros y bancas de la playa: world/beach.js les da uso
+const UMBRELLAS = [],
+  LOUNGERS = [],
+  SEABENCH = [];
 function umbrella(x, z, col) {
   if (!sandOK(x, z, 1, 1, 0.3)) return;
-  sbox(0.16, 2.9, 0.16, SM(0xeeeeee), x, 1.45, z);
-  sgeo(new THREE.ConeGeometry(2.1, 0.85, 8), SM(col), x, 3.05, z);
-  sbox(0.3, 0.3, 0.3, SM(0xffffff), x, 3.55, z);
+  // la pieza fija se entierra (mismas piezas, para no mover la semilla): la animada va aparte
+  UMBRELLAS.push({ x, z, col });
+  sbox(0.16, 2.9, 0.16, SM(0xeeeeee), x, -60, z);
+  sgeo(new THREE.ConeGeometry(2.1, 0.85, 8), SM(col), x, -60, z);
+  sbox(0.3, 0.3, 0.3, SM(0xffffff), x, -60, z);
 }
 function lounger(x, z, col) {
   if (!sandOK(x, z, 1.1, 2.4, 0.2)) return;
+  LOUNGERS.push({ x, z });
   sbox(1.1, 0.22, 2.4, SM(col), x, 0.42, z);
   sbox(1.14, 0.28, 0.2, SM(0xf5f5f5), x, 0.16, z - 0.9);
   sbox(1.14, 0.28, 0.2, SM(0xf5f5f5), x, 0.16, z + 0.9);
@@ -3041,7 +3048,8 @@ for (let t = -6; t <= 142; t += 10)
 for (let t = -125; t <= 100; t += 25)
   Math.abs(t - PX) > 8 &&
     freeArea(t, 222.3, 3, 0.9, 0.3) &&
-    (sbox(3, 0.2, 0.9, SM(9263659), t, 0.5, 222.3),
+    (SEABENCH.push({ x: t, z: 222.3 }),
+    sbox(3, 0.2, 0.9, SM(9263659), t, 0.5, 222.3),
     sbox(3, 0.7, 0.14, SM(9263659), t, 0.95, 221.9),
     addBox(t - 1.5, t + 1.5, 221.85, 222.75, 0.6));
 (beachHut(-112, 238, 3582408),
