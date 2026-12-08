@@ -126,5 +126,7 @@ y `cn_controls` (perfil de controles; si está dañado se vuelve a Clásico).
 - `versionName` sale de `package.json`; `versionCode` = 100 + número de compilación de GitHub.
 
 ## Deuda pendiente
-`core.js` se recuperó del código minificado: las variables locales tienen nombres de una letra y sigue siendo un archivo grande.
-Si existe el HTML original sin minificar, conviene usarlo para sustituir este núcleo (conservando los puntos marcados `[APP]`).
+`core.js` salió del código minificado. Con el original `ciudad_neon_v8.html` se les devolvieron sus nombres y
+comentarios a las 406 funciones que no habían cambiado; las modificadas después conservan variables de una letra,
+igual que las declaraciones sueltas fuera de funciones. Sigue siendo un archivo grande. El original no está en el
+repositorio: conviene guardarlo aparte.
