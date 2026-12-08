@@ -17,5 +17,6 @@ y guarda en Settings → Secrets: `KEYSTORE_B64` (`base64 -w0 ks.jks`) y `KEYSTO
 `npm install` · `npx cap sync android` · `npx cap open android` → Build → Build APK(s).
 
 ## Actualizar el juego
-`python3 update_game.py ciudad_neon_vX.html` convierte la nueva versión en `www/index.html` (sin conexión y minificada).
-Después corre `npx cap sync android`, sube el cambio y vuelve a compilar.
+Edita los archivos de `www/` (ver [ARQUITECTURA.md](ARQUITECTURA.md)), corre `npx cap sync android`, sube el cambio y vuelve a compilar.
+
+`update_game.py` era para importar la versión de un solo HTML; ahora se detiene para no sobrescribir la estructura modular.

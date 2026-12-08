@@ -1,0 +1,18 @@
+/* Ciudad Neón · menú principal. Estructura mínima: el rediseño visual va aquí. */
+.layer{display:contents}
+#menu{position:fixed;inset:0;display:none;z-index:19;justify-content:flex-start;box-sizing:border-box;overflow:auto;background:linear-gradient(90deg,rgba(6,3,15,.9),rgba(6,3,15,.35));padding:12px max(24px,env(safe-area-inset-right,0px)) 12px max(24px,env(safe-area-inset-left,0px))}
+body.in-menu #menu{display:flex}
+#menu .mbox{display:flex;flex-direction:column;gap:8px;width:min(340px,100%);margin:auto 0}
+#menu h1{margin:0 0 6px;font-size:26px;font-style:italic;letter-spacing:2px;text-shadow:0 0 14px #ff4fd8}
+#menu button{min-height:48px;padding:8px 14px;text-align:left;font:700 14px Orbitron,"Courier New",monospace;color:#fff;background:rgba(22,8,44,.9);border:1px solid #45fff0;border-left:3px solid #ff4fd8;cursor:pointer;touch-action:manipulation}
+#menu button[hidden]{display:none}
+#menu button small{display:block;margin-top:3px;font-size:10px;font-weight:500;color:#ffe45c}
+#menu button:focus-visible,#menu button.gpf{outline:3px solid #ffd33d;outline-offset:1px}
+#menu p{margin:0;font-size:12px;line-height:1.5}#mnote{color:#ff8c8c;min-height:16px}
+#menu #mconfirm,#menu.confirm #mmain{display:none}#menu.confirm #mconfirm{display:flex}
+@media(max-height:360px){#menu .mbox{gap:5px}#menu h1{font-size:19px;margin:0}#menu button{min-height:42px}}
+/* con el menú abierto no se ve HUD ni controles */
+body.in-menu #ui-hud>*,body.in-menu #touch,body.in-menu #cheatb{display:none!important}
+body.in-menu #ui-hud>#vig{display:block!important}
+/* ajustes abiertos desde el menú: solo opciones generales */
+body.in-menu #cfg .ingame,body.in-menu #cfg #cfgmenu,body.in-menu #cfg [data-c=help],body.in-menu #cfg [data-c=time],body.in-menu #saveinfo,body.in-menu #savenote,body.in-menu #invnote,body.in-menu #codemsg,body.in-menu #garnote{display:none!important}

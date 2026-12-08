@@ -1,0 +1,68 @@
+/* Ciudad Neón · disposición táctil (solo aplica con body.tc).
+   Pulgar derecho: arco de acciones. Pulgar izquierdo: joystick.
+   Utilidades: ⚙ y ⋯ junto al minimapa. */
+:root{--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--tk:1}
+#gear .lbl{pointer-events:none}
+#tutil{display:none}
+body.tc #tutil{display:block}
+body.tc #st{left:calc(10px + var(--sal))}
+body.tc #map{right:calc(10px + var(--sar))}
+body.tc #joy{left:calc(18px + var(--sal));bottom:calc(18px + var(--sab));width:128px;height:128px}
+body.tc #joy i{left:38px;top:38px;width:50px;height:50px}
+
+/* arco de acciones */
+body.tc #tb{display:block;position:fixed;right:calc(12px + var(--sar));bottom:calc(12px + var(--sab));width:212px;height:192px;pointer-events:none;transform:scale(var(--tk));transform-origin:100% 100%}
+body.tc #tb button{position:absolute;pointer-events:auto;border-radius:50%;width:54px;height:54px;font-size:9px;padding:0}
+body.tc #tb button:active,body.tc #tb button.on{background:rgba(255,79,216,.7)}
+body.tc #tb #bfire{right:0;bottom:0;width:78px;height:78px;font-size:11px}
+body.tc #tb #bjump{right:86px;bottom:0;width:62px;height:62px}
+body.tc #tb #bsprint{right:4px;bottom:86px;width:62px;height:62px}
+body.tc #tb #taim{right:78px;bottom:74px;width:58px;height:58px}
+body.tc #tb #bcar{right:156px;bottom:0}
+body.tc #tb #bweapon{right:144px;bottom:62px;width:52px;height:52px}
+body.tc #tb #bmission{right:76px;bottom:140px;width:52px;height:52px}
+
+/* en vehículo no se puede disparar: sprint (nitro) y salto (freno/derrape) toman el sitio principal */
+body.tc.veh #tb #bfire,body.tc.veh #tb #taim,body.tc.veh #tb #bweapon{display:none}
+body.tc.veh #tb #bsprint{right:0;bottom:0;width:78px;height:78px;font-size:11px}
+body.tc.veh #tb #bjump{right:86px;bottom:0;width:68px;height:68px}
+body.tc.veh #tb #bcar{right:12px;bottom:92px}
+body.tc.veh #tb #bmission{right:78px;bottom:78px}
+
+/* utilidades */
+body.tc #gear{top:calc(10px + var(--sat));right:calc(138px + var(--sar));width:44px;height:44px;padding:0;font-size:20px}
+body.tc #gear .lbl{display:none}
+#tutil{position:fixed;top:calc(60px + var(--sat));right:calc(138px + var(--sar));z-index:6}
+#tutil button{font:700 9px Orbitron,"Courier New",monospace;color:#fff;background:rgba(18,8,40,.8);border:1px solid #45fff0;border-radius:10px;height:44px;min-width:44px;touch-action:none;user-select:none;-webkit-user-select:none}
+#tutil #bmore{font-size:18px}
+#tdrawer{display:none;position:absolute;right:50px;top:0;gap:6px}
+#tutil.open #tdrawer{display:flex}
+#tutil #tdrawer button{min-width:62px}
+#tutil #tdrawer button.on{background:rgba(255,79,216,.7)}
+body.mapon #tutil,body.dead #tutil,body.warding #tutil,body.in-menu #tutil{display:none!important}
+
+/* HUD que antes chocaba con los controles */
+body.tc #help{bottom:calc(8px + var(--sab));max-width:calc(100vw - 480px - var(--sal) - var(--sar))}
+body.tc.drv #help{bottom:calc(84px + var(--sab))}
+body.tc #saving{right:auto;left:calc(10px + var(--sal));bottom:2px}
+body.tc #cfg button{min-height:40px}
+@media(max-height:520px){
+  body.tc #cmb{right:calc(192px + var(--sar))}
+  body.tc #spd{left:calc(160px + var(--sal))}
+}
+/* pantallas muy bajas */
+@media(max-height:340px) and (orientation:landscape){
+  :root{--tk:.86}
+  body.tc #st{transform:scale(.82);transform-origin:0 0}
+  body.tc #joy{width:108px;height:108px;bottom:calc(10px + var(--sab))}
+  body.tc #joy i{left:29px;top:29px}
+}
+/* vertical (navegador): textos por encima de los controles */
+@media(orientation:portrait){
+  body.tc #help,body.tc.drv #help{bottom:calc(220px + var(--sab));max-width:92vw}
+  body.tc #tutil{top:calc(138px + var(--sat));right:calc(10px + var(--sar))}
+  body.tc #gear{top:calc(138px + var(--sat));right:calc(60px + var(--sar))}
+  body.tc #tdrawer{right:0;top:50px}
+}
+@media(orientation:portrait) and (max-width:380px){:root{--tk:.9}body.tc #joy{left:10px;width:112px;height:112px}body.tc #joy i{left:31px;top:31px}}
+@media(max-width:700px) and (orientation:landscape){:root{--tk:.9}body.tc #help{max-width:40vw}}
