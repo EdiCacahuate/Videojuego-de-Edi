@@ -25,7 +25,7 @@ const TERRAIN = (() => {
   /* lomas suaves en terreno abierto: centro, radios, altura y suelo */
   const MOUNDS = [
     { x: 304, z: -4, rx: 11, rz: 12, h: 2.3, kind: "sand" },
-    { x: 300, z: 40, rx: 8, rz: 16, h: 1.8, kind: "sand" },
+    { x: 300, z: 51, rx: 8, rz: 11, h: 1.8, kind: "sand" }, // entre el marcador (z 36) y la caseta (z 64)
     { x: 290, z: -60, rx: 11, rz: 11, h: 2.4, kind: "grass" },
     { x: 125, z: -151, rx: 24, rz: 8, h: 2.1, kind: "grass" },
     { x: 0, z: -267, rx: 15, rz: 6.3, h: 2.2, kind: "grass" }, // mirador escondido
