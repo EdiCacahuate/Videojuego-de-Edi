@@ -116,6 +116,10 @@ Son scripts clásicos (sin bundler) que comparten el ámbito global. **El orden 
 - El puente plano original se sigue creando y luego se retira: así no cambia la secuencia aleatoria de la ciudad ni las posiciones guardadas.
 - Para el relieve futuro: añadir superficies a `SPANS` (hoy `h(z)` solo depende de z).
 
+## Motociclistas del tráfico
+
+`world/riders.js` reemplaza `mkRider`: usa el mismo personaje que los peatones, con casco. Brazos y piernas se calculan hacia el manubrio y los apoyapiés de `buildMoto`; si cambias la moto, actualiza `GRIP` y `PEG`.
+
 ## Personajes, vegetación y detalle urbano
 
 - `engine/figures.js` (`FIGURES`): viste a todo lo que cree `human()` (peatones, policías, rivales,
