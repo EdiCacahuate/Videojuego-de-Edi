@@ -35,6 +35,10 @@
 | `www/js/touch.js` | `CONTEXT` (qué se puede hacer) y `TOUCH` (joystick y botones según la situación) |
 | `www/js/ui/editor.js` | Editor de controles |
 | `www/js/ui/settings.js` | Pestañas de Ajustes, sensibilidad, tocar para disparar |
+| `www/js/engine/shapes.js` | Formas redondeadas unidas en una sola malla |
+| `www/js/ai/police_air.js` | Helicópteros policiales |
+| `www/js/ui/skins.js` | Selección de personaje |
+| `www/js/ui/phrases.js` | Frases de las acciones y textos táctiles |
 | `www/js/menu.js` | Botones del menú y confirmaciones |
 | `www/js/engine/lifecycle.js` | `LIFE`: botón atrás, salir y volver, contexto gráfico, errores e informe técnico |
 | `www/js/boot.js` | Arranque: muestra el menú, carga modelos y viste la ciudad |
@@ -195,6 +199,24 @@ de la ciudad (`CITY.benches`, apartadas de los peatones mientras se usan) y del 
 - **Cuidado:** todo lo que se carga antes de `boot.js` corre con `Math.random` sembrado. Un módulo que cree
   objetos de Three.js ahí debe usar `RAND0` y restaurarlo, o el mundo se generaría distinto.
 
+## Policía aérea (`ai/police_air.js`)
+- Con 3★ llega un helicóptero, con 5★ dos; desde 4★ disparan con aviso (láser que se fija 0.45 s antes).
+- Solo consulta `bxs`, `SPANS`, `curInt` y `WANT`: no depende del trazado del mapa.
+- Te cubre: interior, techo (caja con `y0`), paso elevado alto o un edificio en la línea de visión.
+- Todos los números están en `AIRCOPS.cfg`.
+
+## Personajes (`ui/skins.js`, `engine/shapes.js`)
+- Comparten los huesos de la protagonista; sus piezas originales quedan en grupos `ropa-original`.
+- La elección se guarda en `localStorage` como `cn_skin`, aparte de la partida.
+- Personaje nuevo: añade una entrada a `LIST` (colores en `look`, piezas extra en `extra` y `glow`).
+- `SHAPES.mesh(partes)` une piezas redondeadas en una sola malla con color por vértice.
+- Una copia de `rig` hereda las capas que apagó el LOD: reactívalas si se dibuja fuera de la escena.
+
+## Textos (`ui/phrases.js`)
+- En táctil, todo `msg`, `flt`, `banner` y pista pasa por `PHRASES.buttons`: no queda ninguna tecla a la vista.
+- Frases alternas: tabla `EXACT` (texto completo) y `PREFIX` (texto seguido de una cifra).
+- Evita adjetivos con género: hay personajes hombres, mujeres y un androide.
+
 ## Calidad gráfica
 - Todo parámetro que cambie según el equipo vive en `QUALITY.PROFILES`. No uses `STY.q` en código nuevo.
 - Jugador: `STY.pro` (`auto`, `eco`, `bal`, `high`, `max`) y `STY.fps` (0 según perfil, 30 o 60).
@@ -208,7 +230,7 @@ de la ciudad (`CITY.benches`, apartadas de los peatones mientras se usan) y del 
 ## Guardado
 - `prog.rec`, `prog.med` y `prog.col` (récords, medallas, vinilos) se añadieron dentro de v7; un guardado sin ellos carga vacío.
 `localStorage`: `cn7_auto`, `cn7_save` (formato `v:7`, sin cambios), `cn4` (ajustes), `cn_ui` (vibración)
-y `cn_controls` (perfil de controles; si está dañado se vuelve a Clásico).
+`cn_controls` (perfil de controles; si está dañado se vuelve a Clásico) y `cn_skin` (personaje).
 - Escribe siempre con `writeSlot`: rechaza datos no numéricos y deja la versión anterior en `<ranura>_bak`.
 - `readSlot` usa el respaldo solo si la ranura existe pero está dañada.
 - `cn_log`: últimos errores, solo en el teléfono.

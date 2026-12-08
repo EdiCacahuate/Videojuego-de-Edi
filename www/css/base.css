@@ -15,8 +15,8 @@ body.s-ps2:not(.post) #vig{display:block}
 #dmg i{position:absolute;left:-26px;top:-130px;border:26px solid transparent;border-bottom:44px solid #f22;border-top:0}
 #slow{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .12s;background:radial-gradient(transparent 45%,rgba(40,210,255,.55))}
 #fade{position:fixed;inset:0;background:#06030f;opacity:0;pointer-events:none;z-index:4}
-.fl{position:fixed;font-weight:900;font-style:italic;font-size:14px;pointer-events:none;transform:translateX(-50%);animation:up 1s forwards;text-shadow:0 0 6px currentColor,0 0 2px #000,1px 2px 0 #14052a;white-space:nowrap}
-@keyframes up{to{transform:translate(-50%,-48px);opacity:0}}
+.fl{position:fixed;font-weight:900;font-style:italic;font-size:16px;letter-spacing:.3px;pointer-events:none;transform:translateX(-50%);animation:up 1.15s forwards;text-shadow:0 0 6px currentColor,0 0 2px #000,1px 2px 0 #14052a;white-space:nowrap}
+@keyframes up{0%{transform:translate(-50%,6px) scale(.6);opacity:0}14%{transform:translate(-50%,-6px) scale(1.28);opacity:1}28%{transform:translate(-50%,-12px) scale(1)}75%{opacity:1}100%{transform:translate(-50%,-52px);opacity:0}}
 @keyframes blink{50%{opacity:.25}}
 kbd{background:#fff3;border:1px solid #fff8;border-radius:3px;padding:0 4px;font:inherit}
 
@@ -150,3 +150,9 @@ body.dead #c{animation:dCv 3.9s linear both}
 #sys div div{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 #sys button{min-height:40px}
 #sys button[hidden]{display:none}
+
+#wchar{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:5px;margin-top:6px}
+#cfg #wchar button.who{display:flex;align-items:center;gap:6px;min-height:36px;padding:4px 7px;background:#171a2c;border:2px solid #4a5075;font-size:12px;text-align:left}
+#cfg #wchar button.who i{flex:none;width:14px;height:14px;border-radius:50%;border:1px solid rgba(255,255,255,.45)}
+#cfg #wchar button.who.eq{border-color:#fff;background:#3a1f55}
+body.warding #ui-menu{visibility:hidden!important}

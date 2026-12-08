@@ -132,7 +132,8 @@ const LIFE = (() => {
     if (!APP.ready || DEATH.on || !$("sys").hidden) return "nada";
     if (EDITOR.isOpen) return (EDITOR.close(), "editor");
     if (cfgOpen) {
-      if (WARD.on) return (leaveWard(), refreshCfg(), "vestidor");
+      // desde el menú principal el vestidor se abre directo: atrás lo cierra del todo
+      if (WARD.on) return APP.inMenu ? (closeCfg(), "vestidor") : (leaveWard(), refreshCfg(), "vestidor");
       if ($("cfg").classList.contains("prog")) return (showProg(false), "progreso");
       return (closeCfg(), "ajustes");
     }

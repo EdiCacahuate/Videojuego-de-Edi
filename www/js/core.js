@@ -9673,7 +9673,7 @@ function useSt(n) {
     const P = pp();
     flt("¡Fatiga!", P.x, (P.y || 0) + 3.6, P.z, "#ff9a3d");
     sfxPant();
-    if (PS.swim) msg("¡Cansada! Nada despacio o flota para recuperarte", 2600);
+    if (PS.swim) msg("¡Sin aliento! Nada despacio o flota para recuperarte", 2600);
   }
 }
 function stUpdate(dt, rdt) {
@@ -9966,8 +9966,8 @@ function startHang(t) {
       ((CDW.hangTip = tm),
       msg(
         document.body.classList.contains("tc")
-          ? "Colgada · SALTO o adelante: trepar · atrás: soltar"
-          : "Colgada · Espacio o W: trepar · S: soltarte",
+          ? "En el borde · SALTO o adelante: trepar · atrás: soltar"
+          : "En el borde · Espacio o W: trepar · S: soltarte",
         2400,
       )));
 }
@@ -13549,8 +13549,12 @@ function giveWeapon(i) {
     banner(
       WP[i].ic + " " + WP[i].n,
       armed
-        ? "Nueva arma equipada · 0 para guardarla"
-        : "Nueva arma en tu inventario · tecla " + WKEY(i) + " para sacarla",
+        ? document.body.classList.contains("tc")
+          ? "Nueva arma equipada · toca GUARDAR para esconderla"
+          : "Nueva arma equipada · 0 para guardarla"
+        : document.body.classList.contains("tc")
+          ? "Nueva arma en tu inventario · toca ARMA para sacarla"
+          : "Nueva arma en tu inventario · tecla " + WKEY(i) + " para sacarla",
       "#ff7a1f",
     );
     sfx([440, 660, 990, 1320]);
@@ -20591,7 +20595,12 @@ const STORY = [
             t.z,
           );
         return [
-          { k: "veh", txt: "Súbete a un coche (acércate y pulsa F)" },
+          {
+            k: "veh",
+            txt: document.body.classList.contains("tc")
+              ? "Súbete a un coche (acércate y toca SUBIR)"
+              : "Súbete a un coche (acércate y pulsa F)",
+          },
           {
             k: "go",
             x: t.x,
@@ -20661,7 +20670,9 @@ const STORY = [
             x: o.x,
             z: o.z,
             n: 5,
-            txt: "Desaloja a la banda · apunta con clic derecho, K o LT",
+            txt: document.body.classList.contains("tc")
+              ? "Desaloja a la banda · toca APUNTAR para no fallar"
+              : "Desaloja a la banda · apunta con clic derecho, K o LT",
           },
         ];
       },
@@ -21389,7 +21400,7 @@ const TUT_CPS = [
       n: "La cámara",
       go() {},
       txt: [
-        "Quédate quieta y mira alrededor: arrastra con el ratón o usa " +
+        "Sin moverte, mira alrededor: arrastra con el ratón o usa " +
           kb("Q E"),
         "Mira alrededor con el stick derecho",
         "Arrastra el dedo por la pantalla para girar la cámara",
