@@ -14,12 +14,22 @@
 #bar,.mb{position:relative;overflow:hidden;background:rgba(10,6,24,.78);transform:skewX(-18deg);box-shadow:0 0 0 1px rgba(244,239,255,.18)}
 #bar{height:8px}.mb{height:4px}
 #hp,#stam,#nit{height:100%;transition:width .18s ease-out}
+#nit{background:linear-gradient(90deg,#2f8cff,#45fff0)}
+#nitw.jet #nit{background:linear-gradient(90deg,#ff7a1a,#ffd33d)}
+#nitw .mb{height:7px}
+/* líneas de velocidad mientras empuja el nitro */
+#boostfx{position:fixed;inset:0;pointer-events:none;overflow:hidden;opacity:0;visibility:hidden;transition:opacity .18s,visibility .18s}
+body.nitro #boostfx{opacity:1;visibility:visible}
+#boostfx::before{content:"";position:absolute;inset:-8%;background:repeating-conic-gradient(from 0deg,rgba(190,250,255,.30) 0 .5deg,transparent .5deg 5.7deg,rgba(255,150,205,.22) 5.7deg 6.1deg,transparent 6.1deg 11.3deg);-webkit-mask-image:radial-gradient(ellipse at center,transparent 44%,#000 78%);mask-image:radial-gradient(ellipse at center,transparent 44%,#000 78%)}
+body.nitro #boostfx::before{animation:rafaga .16s steps(2) infinite}
+#boostfx::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 55%,rgba(47,107,255,.28))}
+@keyframes rafaga{0%{transform:scale(1) rotate(0deg)}100%{transform:scale(1.07) rotate(2.4deg)}}
 #bar::after,.mb::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 15px,rgba(10,6,24,.75) 15px 17px)}
 #bar.low{animation:blink .5s steps(2) infinite;box-shadow:0 0 8px #ff3b5c}
 #fatiga.full{opacity:0}
 #fatiga.tired{animation:blink .35s steps(2) infinite}
 #stt{font:700 10px var(--lee);color:var(--oro)}#stt:empty{display:none}
-#nitw{display:none}#nitw.on{grid-template-columns:12px 1fr auto}#nitw b{font-size:8px;letter-spacing:1px}#nitw.jet b{color:var(--oro)}
+#nitw{display:none}#nitw.on{grid-template-columns:12px 1fr auto}#nitw b{font-size:8px;letter-spacing:1px;min-width:46px;font-variant-numeric:tabular-nums}#nitw.jet b{color:var(--oro)}
 #cash{position:relative;display:inline-flex;align-items:center;gap:8px}
 #money{font-size:15px;font-weight:900;color:#7dffb0;font-variant-numeric:tabular-nums;text-shadow:0 0 8px rgba(53,224,122,.45),0 2px 0 #000}
 #delta{font-size:10px;opacity:0;white-space:nowrap}
@@ -83,6 +93,11 @@ body.tc #hchip{display:none!important}
 #banner b{display:block;font:italic 900 clamp(12px,1.9vw,19px) Orbitron,sans-serif;letter-spacing:1px;text-transform:uppercase;text-shadow:0 0 10px var(--bc),2px 2px 0 #1a0530}
 #banner span{display:block;font:700 11px var(--lee);color:#fff36b}
 @keyframes banIn{0%{opacity:0;transform:scale(1.25)}12%{opacity:1;transform:scale(1)}82%{opacity:1}100%{opacity:0;transform:translateY(-8px)}}
+/* diálogo breve de personajes y paneles */
+#say{display:none;order:5;max-width:min(430px,58vw);padding:4px 12px 5px;background:var(--panel);border-left:3px solid #ffd33d;border-radius:4px;text-align:left;font:700 11.5px/1.35 var(--lee);color:#fff}
+#say.on{display:block;animation:in .3s ease-out}
+#say b{display:block;color:#ffd33d;font-size:10.5px}
+body.tutor #say{display:none}
 #cmb{padding:2px 10px 3px;background:var(--panel);border-radius:4px;font:italic 900 12px Orbitron,sans-serif;min-width:110px}
 #cmbt{text-shadow:0 0 8px #ff4fd8}#cmbbar{height:3px;margin-top:2px;background:linear-gradient(90deg,#45fff0,#ff4fd8,#ffd33d)}
 /* un aviso importante deja esperando a los menos urgentes */
@@ -141,3 +156,23 @@ body.tc.drv #help{bottom:calc(60px + var(--sab))}
   #tut{font-size:10.5px}#tut .tbt{margin-top:2px}
 }
 @media(prefers-reduced-motion:reduce){#feed>*,#bar.low,#fatiga.tired,#delta.up,#delta.down{animation:none!important}#delta.up,#delta.down{opacity:1}}
+
+/* regla del lugar en el que estás */
+#place{display:flex;align-items:center;gap:5px;padding:2px 8px 2px 6px;border-radius:2px 8px 8px 2px;background:var(--panel);font:700 9px var(--lee);border-left:2px solid}
+#place[hidden]{display:none}
+#place>i{display:flex;font-size:11px}
+#place.safe{color:#7dff8a;border-color:#7dff8a}
+#place.combat{color:#ff7d8f;border-color:#ff4f6d}
+
+/* retos: barra del reto en marcha, contador de derrape y medallas del panel */
+#act{order:1;display:none;align-items:center;gap:8px;background:var(--panel);border-top:2px solid #b26bff;border-radius:4px;padding:2px 4px 2px 12px;font:600 11px/1.4 var(--lee)}
+#act.on{display:flex}
+#act button{pointer-events:auto;display:flex;align-items:center;justify-content:center;width:30px;height:26px;padding:0;background:transparent;border:0;color:inherit}
+#act button svg{width:15px;height:15px}
+#drift{order:9;display:none;font:700 13px/1.3 var(--lee);font-variant-numeric:tabular-nums}
+#drift.on{display:block}
+#progbox .medal{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+/* la barra de nitro avisa cuando una acrobacia la rellena */
+#nitw.gain .mb{animation:nitGain .7s ease-out}
+@keyframes nitGain{0%,40%{box-shadow:0 0 10px 3px #45fff0;filter:brightness(1.8)}100%{box-shadow:none;filter:none}}
+body.tutor #act,body.tutor #drift,body.asking #drift{display:none!important}

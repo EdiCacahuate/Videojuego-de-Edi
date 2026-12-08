@@ -3,10 +3,9 @@ const SV = { auto: "cn7_auto", man: "cn7_save" },
   SAVE = { hold: !1, cheated: !1, t: 0, soon: 0, chk: 0, safe: null, err: !1 },
   num = (t, o, e, n) =>
     "number" == typeof t && isFinite(t) ? clamp(t, e, n) : o;
-function readSlot(t) {
+/* texto guardado -> partida válida o null */
+function parseSlot(o) {
   try {
-    const o = localStorage.getItem(t);
-    if (!o) return null;
     const e = JSON.parse(o);
     return e &&
       "object" == typeof e &&
@@ -21,6 +20,31 @@ function readSlot(t) {
   } catch (t) {
     return null;
   }
+}
+/* Si el guardado existe pero está dañado se usa su copia anterior (ranura + "_bak").
+   Una ranura vacía sigue vacía: no se resucita nada. */
+function readSlot(t) {
+  try {
+    const o = localStorage.getItem(t);
+    if (!o) return null;
+    const e = parseSlot(o);
+    if (e) return e;
+    const n = parseSlot(localStorage.getItem(t + "_bak"));
+    return (n && (n.rescued = !0), n);
+  } catch (t) {
+    return null;
+  }
+}
+/* Nunca se pisa una partida buena con datos rotos, y la anterior queda de respaldo. */
+function writeSlot(t, o) {
+  if (![o.pos.x, o.pos.y, o.pos.z, o.money, o.hp].every(Number.isFinite))
+    throw new Error("partida con datos no válidos");
+  const e = localStorage.getItem(t);
+  if (e && parseSlot(e))
+    try {
+      localStorage.setItem(t + "_bak", e);
+    } catch (t) {} // sin espacio para el respaldo: se guarda igual
+  localStorage.setItem(t, JSON.stringify(o));
 }
 const newestSlot = () => {
     const t = readSlot(SV.auto),
@@ -93,6 +117,7 @@ function snapshotSave() {
 }
 function saveBlock() {
   if (!APP.session) return "No hay ninguna partida en curso"; /* [APP] */
+  if (ACTS.busy()) return "No se puede guardar durante un reto";
   return CHEAT.on || SAVE.cheated
     ? "Con el truco activado no se guarda (carga o empieza una partida nueva)"
     : hp <= 0 || DEATH.on
@@ -104,7 +129,7 @@ function saveGame(t, o) {
   if (e) return (o || saveNote(e), !1);
   try {
     return (
-      localStorage.setItem(t, JSON.stringify(snapshotSave())),
+      writeSlot(t, snapshotSave()),
       (SAVE.err = !1),
       (SAVE.t = 0),
       o
@@ -120,7 +145,7 @@ function saveGame(t, o) {
   } catch (t) {
     if (!SAVE.err || !o) {
       SAVE.err = !0;
-      const t = "El navegador no permitió guardar";
+      const t = "No se pudo guardar: se conserva el guardado anterior";
       o ? msg(t, 2600) : saveNote(t);
     }
     return !1;
@@ -185,7 +210,10 @@ function applySave(t) {
     (o.side = copyObj(e.side)),
     (o.places = copyObj(e.places)),
     (o.ramps = copyObj(e.ramps)),
-    (o.paid = copyObj(e.paid)));
+    (o.paid = copyObj(e.paid)),
+    (o.rec = copyObj(e.rec)), // récords, medallas y vinilos: ausentes en guardados anteriores
+    (o.med = copyObj(e.med)),
+    (o.col = copyObj(e.col)));
   for (const t in copyObj(e.unlock)) UNL[t] && (o.unlock[t] = 1);
   (Object.assign(o.stats, copyObj(e.stats)),
     Array.isArray(e.orbs) &&
@@ -334,7 +362,11 @@ function loadGame(t) {
     (SAVE.soon = 0),
     (SAVE.t = 0),
     fadeFx(),
-    banner("PARTIDA CARGADA", slotInfo(o), "#45fff0"),
+    banner(
+      o.rescued ? "COPIA DE SEGURIDAD" : "PARTIDA CARGADA",
+      slotInfo(o),
+      "#45fff0",
+    ),
     sfx([523, 784, 1047]),
     !0
   );

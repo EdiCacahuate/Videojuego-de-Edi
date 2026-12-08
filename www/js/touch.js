@@ -6,6 +6,7 @@
 /* Situación actual y a qué sirve cada botón. La usan también las pistas del núcleo. */
 const CONTEXT = (() => {
   function mode() {
+    if (SEAT.cur) return "seat";
     if (PS.heli) return "heli";
     if (inCar) return inCar.moto ? "moto" : "car";
     if (inBoat) return "boat";
@@ -19,11 +20,13 @@ const CONTEXT = (() => {
   /* mismo orden de prioridad que toggleCar() */
   function use() {
     if (hp <= 0) return null;
-    if (PS.heli || inCar || inBoat) return "SALIR";
+    if (SEAT.cur || PS.heli || inCar || inBoat) return "SALIR";
     if (PS.lad) return "SOLTAR";
     if (PS.pk) return PS.pk.R.exits.some((e) => dist(e) < 3.4) ? "SALIR" : null;
     if (PS.climb || PS.hang) return null;
-    if (heliNear()) return "SUBIR";
+    const spot = SEAT.near();
+    if (spot) return spot.label;
+    if (heliNear()) return HELIQ.open() ? "SUBIR" : "REVISAR";
     if (!PS.swim && PS.gr && ladTop(player.position)) return "BAJAR";
     let car = 1e9;
     if (!PS.swim)
@@ -36,13 +39,14 @@ const CONTEXT = (() => {
 
   /* mismo orden que tryMission() */
   function act() {
-    if (hp <= 0) return null;
+    if (hp <= 0 || SEAT.cur) return null;
     if (nearSpot()) return "USAR";
     const p = pp();
     if ((p.y || 0) < -0.7) return null;
     const near = (m) => Math.hypot(m.x - p.x, m.z - p.z) < 5;
     if (SH.some(near)) return "TIENDA";
-    if (mis || PS.pk) return null;
+    if (mis || PS.pk || ACTS.busy()) return null;
+    if (ACTS.nearest()) return "RETO";
     if (PROG.story < STORY.length && near(STM)) return "MISIÓN";
     return MK.some(near) ? "MISIÓN" : null;
   }
@@ -54,7 +58,7 @@ const TOUCH = (() => {
   const joy = $("joy"),
     knob = joy.firstElementChild,
     drawer = $("tutil");
-  const ids = ["bfire", "bjump", "bsprint", "taim", "bcar", "bweapon", "bholster", "bmission"];
+  const ids = ["bfire", "bjump", "bsprint", "taim", "bcar", "bweapon", "bholster", "breload", "bmission"];
   const held = new Map(); // botón -> función que lo suelta
   let joyId = null;
 
@@ -102,6 +106,7 @@ const TOUCH = (() => {
     car: () => toggleCar(),
     mission: () => tryMission(),
     weapon: () => cycleWeapon(1),
+    reload: () => AMMO.reload(),
     holster() {
       aimClear();
       setWeapon(HANDS);
@@ -194,6 +199,8 @@ const TOUCH = (() => {
         return ["swap", "ARMA"];
       case "bholster":
         return ["holster", "GUARDAR"];
+      case "breload":
+        return ["reload", "RECARGAR"];
       case "bjump":
         if (mode === "heli") return ["up", "SUBIR"];
         if (ride) return ["drift", "DERRAPE"];
@@ -205,7 +212,7 @@ const TOUCH = (() => {
         if (mode === "boat") return ["nitro", "TURBO"];
         return mode === "swim" ? ["swim", "NADAR"] : ["sprint", "SPRINT"];
       case "bcar": {
-        const icons = { SALIR: "exit", ENTRAR: "enter", BAJAR: "ladder", SOLTAR: "ladder" };
+        const icons = { SALIR: "exit", ENTRAR: "enter", BAJAR: "ladder", SOLTAR: "ladder", SENTARSE: "use", ACOSTARSE: "use", HABLAR: "use", REVISAR: "lock" };
         return [icons[useL] || "car", useL || "SUBIR"];
       }
       case "bmission":
@@ -219,7 +226,7 @@ const TOUCH = (() => {
     const mode = CONTEXT.mode(),
       ride = mode === "car" || mode === "moto" || mode === "boat" || mode === "heli";
     const weapons = WORDER.some((w) => w !== HANDS && OWN[w]),
-      canFight = !ride && mode !== "climb" && mode !== "hang" && !PS.pk;
+      canFight = !ride && mode !== "climb" && mode !== "hang" && mode !== "seat" && !PLACE.safe();
     group = ride ? "ride" : canFight && armed() ? "armed" : "foot";
     const useL = CONTEXT.use(),
       actL = CONTEXT.act();
@@ -229,11 +236,12 @@ const TOUCH = (() => {
     document.body.classList.toggle("veh", ride);
     document.body.dataset.mode = mode;
     const show = {
-      bjump: true,
-      bsprint: true,
+      bjump: mode !== "seat",
+      bsprint: mode !== "seat",
       bfire: group === "armed",
       taim: group === "armed",
       bholster: group === "armed",
+      breload: group === "armed",
       bweapon: canFight && weapons,
       bcar: !!useL,
       bmission: !!actL,
@@ -261,7 +269,11 @@ const TOUCH = (() => {
   }
 
   setInterval(() => {
-    if (!APP.inMenu) refresh();
+    if (APP.inMenu) return;
+    refresh();
+    // el botón de recargar se atenúa si el cargador está lleno y gira mientras recarga
+    $("breload").classList.toggle("dim", !AMMO.reloading() && AMMO.full(cur));
+    $("breload").classList.toggle("busy", AMMO.reloading());
   }, 100);
   LAYOUT.onChange(() => refresh(true));
   addEventListener("resize", () => refresh(true));

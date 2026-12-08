@@ -25,6 +25,8 @@ Cada objeto reemplazable es una **ranura**. Pones tu `.glb` en `www/models/`, lo
 | `veh_sedan`, `veh_taxi`, `veh_van`, `veh_sport`, `veh_cop`, `veh_moto` | Vehículos | Compáralo con el del juego y ajusta `escala` |
 | `pickup_<tipo>` | Objetos recogibles (`<tipo>` es el nombre interno del objeto) | ~0.6 |
 | `jugador` | Personaje | ~1.8 de alto |
+| `npc_civil`, `npc_policia`, `npc_enemigo` | Peatones, policías y rivales | ~1.8 de alto |
+| `arbol_fresno`, `arbol_jacaranda`, `arbol_cipres` | Árboles de parques y aceras | ~4.5 de alto |
 
 En el mobiliario, la colisión conserva el tamaño de la tabla: respeta esas medidas.
 En vehículos, personaje y recogibles solo cambia lo que se ve; la física es la misma.
@@ -46,14 +48,33 @@ En vehículos, personaje y recogibles solo cambia lo que se ve; la física es la
 - `modelos`: sustituye una ranura. `escala` multiplica el tamaño, `rotacionY` va en grados y `altura` sube o baja el modelo.
 - `colocaciones`: pone un modelo nuevo en un punto del mapa. Con `"colision": true` es sólido.
 
-## Personaje animado
+## Personajes animados
 
-Nombra las acciones `idle` (o `quieto`), `walk` (o `caminar`) y `run` (o `correr`).
-Por ahora no hay animaciones de salto, nado, disparo ni vehículo, y el arma no se ve en la mano.
+Nombra las acciones como en la tabla (en español o en inglés). Solo `idle` es imprescindible:
+si falta otra, se usa la de caminar o la de estar quieto.
+
+| Acción | Cuándo se usa | `jugador` | `npc_*` |
+|---|---|---|---|
+| `idle` / `quieto` | Sin moverse | sí | sí |
+| `walk` / `caminar` | Caminando | sí | sí |
+| `run` / `correr` | Corriendo | sí | sí |
+| `jump` / `saltar` | En el aire | sí | no |
+| `swim` / `nadar` | En el agua | sí | no |
+| `climb` / `escalar` | Escaleras y bordes | sí | no |
+| `drive` / `conducir` | En auto, moto o bote | sí | no |
+| `aim` / `apuntar` | Apuntando | sí | no |
+
+**Arma en la mano:** si `jugador` tiene un hueso u objeto llamado `mano_derecha` (también valen
+`hand_r`, `RightHand` o `mixamorigRightHand`), el arma equipada se dibuja ahí, con el cañón hacia +Z
+y la mira hacia +Y de ese hueso.
+
+Los `npc_*` reemplazan al personaje completo: no heredan las poses por código (sentarse en bancas,
+mirar el celular), solo las tres animaciones de la tabla.
 
 ## Consejos para celular
 
 - Mobiliario: menos de 1 000 triángulos. Vehículos: menos de 3 000. Personaje: menos de 5 000.
+- `npc_*`: menos de 1 500 triángulos (puede haber decenas a la vez). Árboles: menos de 600.
 - Pocos materiales por modelo (cada material es una llamada de dibujo).
 - Texturas de 512 px o menos.
 - Para brillos de neón usa *Emission*. Metalness y roughness se ignoran.

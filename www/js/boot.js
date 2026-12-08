@@ -6,6 +6,8 @@ applyChar(PROG.cos.eq);
 setHelp(false); // la lista de teclas se abre con H
 APP.toMenu();
 requestAnimationFrame(loop);
+window.CN_BOOTED = true;
+requestAnimationFrame(() => $("boot").remove());
 
 /* modelos y vestido de la ciudad: el menú se ve mientras tanto */
 ASSETS.start()

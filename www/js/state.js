@@ -55,7 +55,8 @@ const APP = {
     this._drawn = 0;
     MENU_SCENE.enter();
     dayUpdate(0);
-    if (ac && ac.state === "running") ac.suspend();
+    // sin mirar el estado: al venir de Ajustes puede haber un resume() aún en curso
+    if (ac) ac.suspend().catch(() => {});
     this._emit();
     return true;
   },

@@ -1,4 +1,4 @@
-/* Ciudad Neón · texturas dibujadas por código: fachadas (estilos PS2 y limpio) y paleta de edificios. */
+/* Ciudad Neón · texturas dibujadas por código: fachadas y paleta de edificios. */
 (() => {
   let seed = 4242;
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -39,15 +39,20 @@
       windows: [0, 1, 2, 3].flatMap((r) => [0, 1, 2, 3].map((c) => [2 + c * 32, 5 + r * 32, 28, 21])),
       lights: ["#4fe3ff", "#bff2ff", "#8f6bff", "#ff5fc0", "#ffe3a0"],
       lit: 0.3,
+      pane: ["#c4dcff", "#5a6cb0"],
+      streak: true,
       wall(g) {
-        g.fillStyle = "#7d86b8";
+        g.fillStyle = "#aab4e0";
         g.fillRect(0, 0, 128, 128);
         for (let y = 0; y < 128; y += 32) {
-          g.fillStyle = "#d5dcff";
+          g.fillStyle = "#eef1ff";
           g.fillRect(0, y, 128, 2);
-          g.fillStyle = "#39406a";
-          g.fillRect(0, y + 28, 128, 4);
+          g.fillStyle = "#7680b0";
+          g.fillRect(0, y + 27, 128, 4);
         }
+        // montantes verticales: sin ellos la torre parecía una persiana
+        g.fillStyle = "#e4e9ff";
+        for (let x = 0; x < 128; x += 64) g.fillRect(x, 0, 3, 128);
       },
     },
     brick: {
@@ -106,13 +111,22 @@
       for (const [x, y, w, h] of f.windows) {
         g.fillStyle = "#262a45";
         g.fillRect(x - 2, y - 2, w + 4, h + 4);
+        const pane = f.pane || ["#7d8cc4", "#232949"];
         const grad = g.createLinearGradient(0, y, 0, y + h);
-        grad.addColorStop(0, "#56649a");
-        grad.addColorStop(1, "#161a33");
+        grad.addColorStop(0, pane[0]);
+        grad.addColorStop(1, pane[1]);
         g.fillStyle = grad;
         g.fillRect(x, y, w, h);
-        g.fillStyle = "rgba(255,255,255,.16)";
-        g.fillRect(x + 3, y + 2, 3, h - 4);
+        g.fillStyle = "rgba(255,255,255,.2)";
+        if (f.streak) {
+          // reflejo diagonal del cielo en cada cristal
+          g.beginPath();
+          g.moveTo(x + w * 0.15, y + h);
+          g.lineTo(x + w * 0.45, y);
+          g.lineTo(x + w * 0.62, y);
+          g.lineTo(x + w * 0.32, y + h);
+          g.fill();
+        } else g.fillRect(x + 3, y + 2, 3, h - 4);
       }
     });
     const em = [0, 1, 2].map(() =>
@@ -151,14 +165,31 @@
     ind: [0x6c7490, 0x74687e, 0x586a76],
   };
   const baseFacades = facades;
+  const toned = []; // [material, tono nocturno]
   facades = function (hd) {
     baseFacades(hd);
+    toned.length = 0;
     for (const b of BLDL) {
       const tones = TONES[b.tex];
       if (!tones) continue;
       const i = Math.abs(Math.round(b.x * 7 + b.z * 13)) % tones.length;
       b.m.material.color.setHex(hd ? tones[i] : b.col);
+      if (hd) toned.push([b.m.material, tones[i]]);
     }
+    lastDay = -1;
+  };
+  /* de día las fachadas se aclaran (de noche vuelven a su tono para que resalte el neón) */
+  let lastDay = -1;
+  const lighten = () => {
+    const day = Math.round((1 - night) * 20) / 20;
+    if (day === lastDay) return;
+    lastDay = day;
+    for (const [material, hex] of toned) material.color.setHex(hex).multiplyScalar(1 + 0.5 * day);
+  };
+  const baseUpdate = dayUpdate;
+  dayUpdate = function (dt) {
+    baseUpdate(dt);
+    lighten();
   };
   HDT = null;
 })();
