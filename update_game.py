@@ -2,7 +2,10 @@
 """Uso: python3 update_game.py ciudad_neon_vX.html
 Convierte una nueva versión del juego (que carga three.js y la fuente desde internet) en www/index.html sin conexión.
 Si tienes `npx terser` disponible, además lo minifica."""
-import re,subprocess,sys,shutil
+import os,re,subprocess,sys,shutil
+if os.path.isdir('www/js') and '--forzar' not in sys.argv:
+    sys.exit('DETENIDO: www/ ahora es modular (ver ARQUITECTURA.md). Este script reemplazaría www/index.html '
+             'por el HTML de un solo archivo y se perderían el menú y los controles nuevos. Usa --forzar solo si eso quieres.')
 s=open(sys.argv[1],encoding='utf-8').read()
 font=''.join("@font-face{font-family:'Orbitron';font-style:normal;font-weight:%d;font-display:swap;src:url(fonts/orbitron-%d.woff2) format('woff2')}"%(w,w) for w in(500,700,900))
 s=s.replace('<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n','')
