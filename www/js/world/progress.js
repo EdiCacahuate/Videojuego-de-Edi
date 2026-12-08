@@ -20,16 +20,34 @@ const RECORDS = (() => {
   return { LIST, beat };
 })();
 
-/* ---------- derrapes, saltos y velocidad ---------- */
+/* ---------- derrapes, saltos y velocidad ----------
+   Único sitio que premia las acrobacias en coche y moto. El premio crece con la dificultad
+   (aire, distancia, giros, derrape) y con la cadena de trucos; el aterrizaje decide cuánto
+   se cobra. Repetir lo mismo en el mismo sitio vale cada vez menos y el nitro ganado así
+   sale de una reserva que se recarga despacio, para que el depósito no esté siempre lleno. */
 const STUNTS = (() => {
   const label = document.createElement("div");
   label.id = "drift";
   document.getElementById("feed").appendChild(label);
 
+  const CHAIN_TIME = 4.5, // segundos para enlazar el siguiente truco
+    CHAIN_MAX = 5,
+    RESERVE = 55, // nitro que se puede ganar de golpe con acrobacias
+    REFILL = 2, // y lo que vuelve por segundo
+    MEMORY = 75, // segundos que se recuerda un truco repetido
+    SETTLE = 0.45; // margen tras caer: un choque aquí estropea el aterrizaje
+
   let drift = null,
     air = null,
+    landing = null,
     hide = 0,
-    fastest = 0;
+    fastest = 0,
+    chain = 0,
+    chainLeft = 0,
+    reserve = RESERVE,
+    clock = 0;
+  const seen = new Map();
+  const info = { last: null };
 
   function say(text, color, time) {
     label.textContent = text;
@@ -39,27 +57,142 @@ const STUNTS = (() => {
   }
   const multiplier = (d) => Math.min(5, 1 + Math.floor(d.time / 1.1));
 
+  /* 1, ½, ¼, 1/10: el mismo truco en el mismo sitio se va agotando */
+  function freshness(kind, x, z) {
+    const key = kind + ":" + Math.round(x / 24) + ":" + Math.round(z / 24),
+      prev = seen.get(key),
+      times = prev && clock - prev.at < MEMORY ? prev.times + 1 : 0;
+    seen.set(key, { at: clock, times });
+    return [1, 0.5, 0.25, 0.1][Math.min(times, 3)];
+  }
+
+  function flash() {
+    const bar = document.getElementById("nitw");
+    bar.classList.remove("gain");
+    bar.offsetWidth;
+    bar.classList.add("gain");
+  }
+
+  /* cobra un truco bien hecho: dinero y nitro según dificultad, cadena y repetición */
+  function award(name, cash, boost, fresh, color) {
+    chain = Math.min(CHAIN_MAX, chain + 1);
+    chainLeft = CHAIN_TIME;
+    if (chain > 1) RECORDS.beat("combo", chain); // la marca de combo también sube al volante
+    const pay = Math.round(cash * (1 + 0.25 * (chain - 1)) * fresh),
+      gain = Math.max(0, Math.round(Math.min(boost * (1 + 0.15 * (chain - 1)) * fresh, reserve, 100 - nitro)));
+    money += pay;
+    reserve -= gain;
+    nitro = Math.min(100, nitro + gain);
+    if (gain > 0) flash();
+    info.last = { name, pay, gain, chain, fresh };
+    say(
+      name + " · +$" + pay + (gain ? " · nitro +" + gain : "") + (chain > 1 ? " · x" + chain : "") + (fresh < 1 ? " · repetido" : ""),
+      color,
+      2.2,
+    );
+    sfx(chain > 2 ? [600, 850, 1150, 1500] : [600, 900]);
+  }
+  function breakChain() {
+    chain = 0;
+    chainLeft = 0;
+  }
+
   function bank() {
     const d = drift;
     drift = null;
     if (!d || d.time < 0.5) return;
     const total = Math.round(d.points * multiplier(d)),
       record = RECORDS.beat("drift", total);
-    say("Derrape " + total + (record ? " · récord" : ""), record ? "#ffd33d" : "#45fff0", 1.8);
     ACTS.stuntPoints(total);
     if (record) autoSoon();
+    if (d.time < 0.9) return say("Derrape " + total + (record ? " · récord" : ""), record ? "#ffd33d" : "#45fff0", 1.8);
+    award(
+      "Derrape " + total + (record ? " · récord" : ""),
+      Math.min(180, total * 0.06),
+      Math.min(16, d.time * 5),
+      freshness("drift", d.x, d.z),
+      record ? "#ffd33d" : "#ff8cf5",
+    );
   }
   function crashed(force) {
-    if (!drift || force <= 9) return;
-    drift = null;
-    say("Derrape perdido", "#ff6a6a", 1.2);
+    if (force <= 9) return;
+    if (landing) landing.quality = "bad";
+    if (drift) {
+      drift = null;
+      say("Derrape perdido", "#ff6a6a", 1.2);
+    }
+    breakChain();
+  }
+
+  /* cuánto se aparta el morro de la trayectoria al tocar el suelo */
+  function misalign(car, spin) {
+    let off = Math.abs(wrap(spin));
+    if (Math.hypot(car.vx, car.vz) > 4) {
+      const d = Math.abs(wrap(Math.atan2(car.vx, car.vz) - car.h));
+      off = Math.max(off, Math.min(d, Math.PI - d));
+    }
+    return off;
+  }
+  /* lo llama el envoltorio de stuntLand antes de que el núcleo enderece el coche */
+  function touchdown(car) {
+    if (car !== inCar) return;
+    const turns = car.spun ? Math.round(Math.abs(car.spin) / 6.2832) : 0,
+      off = misalign(car, car.spin || 0);
+    car.touch = { turns: off < 0.7 ? turns : 0, off };
+  }
+
+  function resolve() {
+    const t = landing;
+    landing = null;
+    const points = Math.round(t.meters * 20),
+      record = RECORDS.beat("jump", t.meters);
+    if (record) autoSoon();
+    if (t.quality === "bad") {
+      ACTS.stuntPoints(Math.round(points * 0.25));
+      breakChain();
+      info.last = { name: "fallido", pay: 0, gain: 0, chain: 0, fresh: 1 };
+      return say("Aterrizaje fallido · sin premio", "#ff6a6a", 1.8);
+    }
+    ACTS.stuntPoints(points);
+    const clean = t.quality === "clean",
+      bonus = clean ? 1.4 : 1,
+      name =
+        (t.turns ? "Giro " + 360 * t.turns + "° · " : "") +
+        (clean ? "Aterrizaje limpio" : "Salto") +
+        " " + Math.round(t.meters) + " m" +
+        (t.drifted ? " · desde derrape" : "") +
+        (record ? " · récord" : "");
+    award(
+      name,
+      (t.time * 70 + t.meters * 2 + t.turns * 220 + (t.drifted ? 50 : 0)) * bonus,
+      (Math.min(24, t.time * 12) + t.turns * 18 + (t.drifted ? 8 : 0)) * bonus,
+      freshness("jump", t.x, t.z),
+      record || t.turns ? "#ffd33d" : clean ? "#7dff8a" : "#45fff0",
+    );
+    if (clean && inCar) {
+      const p = inCar.g.position;
+      sparks(p.x, p.z, 10);
+    }
+  }
+
+  function reset() {
+    drift = air = landing = null;
+    breakChain();
+    reserve = RESERVE;
+    seen.clear();
+    info.last = null;
+    hide = 0;
+    label.classList.remove("on");
   }
 
   function update(dt) {
+    clock += dt;
+    reserve = Math.min(RESERVE, reserve + REFILL * dt);
     if (hide > 0 && (hide -= dt) <= 0) label.classList.remove("on");
     const car = inCar;
     if (!car || car.dead || hp <= 0) {
-      drift = air = null;
+      drift = air = landing = null;
+      breakChain();
       return;
     }
     const p = car.g.position;
@@ -69,22 +202,34 @@ const STUNTS = (() => {
       if (RECORDS.beat("speed", fastest) && fastest > 60) autoSoon();
     }
 
+    if (landing && (landing.wait -= dt) <= 0) resolve();
+    else if (!landing && !air && !drift && chainLeft > 0 && (chainLeft -= dt) <= 0) breakChain();
+
     if (carH(car) > 0.35) {
-      if (!air) air = { x: p.x, z: p.z, time: 0 };
+      if (!air) {
+        if (landing) resolve(); // salta otra vez antes de que se cerrara el anterior
+        air = { x: p.x, z: p.z, time: 0, drifted: !!car.driftRamp };
+        car.driftRamp = false;
+        car.touch = null;
+      }
       air.time += dt;
     } else if (air && carH(car) <= 0.01) {
-      const meters = Math.hypot(p.x - air.x, p.z - air.z);
-      if (meters > 8 && air.time > 0.45) {
-        const record = RECORDS.beat("jump", meters);
-        say("Salto " + Math.round(meters) + " m" + (record ? " · récord" : ""), record ? "#ffd33d" : "#45fff0", 1.8);
-        ACTS.stuntPoints(Math.round(meters * 20));
-        if (record) autoSoon();
-      }
+      const meters = Math.hypot(p.x - air.x, p.z - air.z),
+        touch = car.touch || { turns: 0, off: misalign(car, car.spin || 0) };
+      if (touch.turns || (meters > 8 && air.time > 0.4))
+        landing = {
+          ...air,
+          meters,
+          turns: touch.turns,
+          wait: SETTLE,
+          quality: touch.off < 0.3 ? "clean" : touch.off < 0.7 ? "ok" : "bad",
+        };
+      car.touch = null;
       air = null;
     }
 
     if (carH(car) <= 0.15 && car.slip > 3 && car.sp > 9) {
-      if (!drift) drift = { time: 0, points: 0, grace: 0 };
+      if (!drift) drift = { time: 0, points: 0, grace: 0, x: p.x, z: p.z };
       drift.time += dt;
       drift.grace = 0;
       drift.points += dt * (40 + car.slip * 12 + car.sp * 3);
@@ -95,7 +240,7 @@ const STUNTS = (() => {
     }
   }
 
-  return { update, crashed, bank, get drift() { return drift; } };
+  return { update, crashed, bank, touchdown, reset, info, get drift() { return drift; } };
 })();
 
 /* ---------- vinilos ocultos ---------- */
@@ -310,6 +455,7 @@ const PROGRESS = (() => {
     // mismo criterio que el núcleo para dar por bueno un giro
     const turns = car === inCar && car.spun ? Math.round(Math.abs(car.spin) / 6.2832) : 0,
       clean = turns >= 1 && Math.abs(wrap(car.spin)) < 0.7;
+    STUNTS.touchdown(car);
     baseLand(car, speed);
     if (clean) ACTS.stuntPoints(300 * turns * (turns + 1));
   };
@@ -335,6 +481,7 @@ const PROGRESS = (() => {
   hardReset = function () {
     ACTS.abort("partida reiniciada");
     STUNTS.bank();
+    STUNTS.reset();
     baseReset();
   };
   const baseStory = startStory;

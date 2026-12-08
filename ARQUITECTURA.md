@@ -89,7 +89,18 @@ Son scripts clásicos (sin bundler) que comparten el ámbito global. **El orden 
 
 ## Nitro y vehículo en el aire
 - `NITRO.step(pide, dt)` es el único sitio que gasta y recarga el depósito (`nitro`, 0-100) mientras se conduce. El botón acelera por sí solo; no entra si se está frenando; vacío hay que soltarlo.
-- Los premios de nitro (derrapes, saltos, recogibles) siguen sumando directamente a `nitro` desde el núcleo.
+- Los recogibles siguen sumando directamente a `nitro` desde el núcleo; los trucos los premia `STUNTS`.
+
+### Acrobacias (`STUNTS`, en `world/progress.js`)
+
+Es el único sitio que paga saltos, giros y derrapes de coche y moto (el núcleo solo mueve el vehículo; la lancha conserva sus premios).
+
+- Salto: cuenta con más de 8 m y 0.4 s en el aire, o con un giro completo. Dinero y nitro crecen con tiempo, distancia y giros; despegar derrapando suma.
+- Aterrizaje: según lo torcido que cae, limpio (×1.4), normal o fallido (sin premio). Un choque fuerte en los 0.45 s siguientes también lo estropea.
+- Derrape: paga a partir de 0.9 s; un choque lo anula.
+- Cadena: cada truco en los 4.5 s siguientes sube hasta x5.
+- Límites: repetir el mismo truco en la misma zona de 24 m paga 1, ½, ¼ y 1/10 (se olvida a los 75 s); las acrobacias dan como mucho 55 de nitro de golpe y la reserva se recupera a 2 por segundo.
+- Las marcas y la actividad de acrobacias usan los mismos datos. No cambia el formato de guardado.
 - En el aire (`drive()`), el coche del jugador conserva su trayectoria; `NITRO.landed/settle` dan la suspensión al caer.
 
 ## Letreros y tiendas

@@ -172,4 +172,7 @@ body.tc.drv #help{bottom:calc(60px + var(--sab))}
 #drift{order:9;display:none;font:700 13px/1.3 var(--lee);font-variant-numeric:tabular-nums}
 #drift.on{display:block}
 #progbox .medal{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+/* la barra de nitro avisa cuando una acrobacia la rellena */
+#nitw.gain .mb{animation:nitGain .7s ease-out}
+@keyframes nitGain{0%,40%{box-shadow:0 0 10px 3px #45fff0;filter:brightness(1.8)}100%{box-shadow:none;filter:none}}
 body.tutor #act,body.tutor #drift,body.asking #drift{display:none!important}

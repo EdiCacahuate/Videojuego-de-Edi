@@ -6156,28 +6156,10 @@ function stuntLand(t, o) {
       ((shake = Math.max(shake, 0.45)), (camDip = Math.max(camDip, 0.5))),
     t === inCar && t.spun)
   ) {
-    const o = Math.round(Math.abs(t.spin) / 6.2832),
-      e = Math.abs(wrap(t.spin));
-    if (o >= 1 && e < 0.7) {
-      const t = o + 1,
-        e = 150 * o * t;
-      ((money += e),
-        (nitro = Math.min(100, nitro + 25 * o)),
-        combo("Giro aéreo ×" + t, 45 * o),
-        banner(
-          "Giro " + 360 * o + "° ×" + t,
-          "+$" + e + " · nitro +" + 25 * o,
-          "#ffd33d",
-        ),
-        sfx([500, 700, 900, 1200, 1500]));
-    } else
-      Math.abs(t.spin) > 1.1 &&
-        msg(
-          e < 0.7
-            ? "Giro incompleto"
-            : "Aterrizaje torcido · sin multiplicador",
-          1500,
-        );
+    const e = Math.abs(wrap(t.spin));
+    Math.abs(t.spin) > 1.1 &&
+      e >= 0.7 &&
+      msg("Aterrizaje torcido · sin premio", 1500);
   }
   ((t.spun = !1), (t.spinV = 0), (t.spin = wrap(t.spin || 0)));
 }
@@ -18826,7 +18808,7 @@ function update(t, o) {
         );
       }
       NITRO.effects(o, r, t);
-      const i = o.stunt && o.y > 0.35;
+      const i = o.stunt && carH(o) > 0.35;
       if (
         (i &&
           e &&
@@ -18840,14 +18822,7 @@ function update(t, o) {
       )
         dr += t;
       else {
-        if (dr > 1) {
-          const t = Math.floor(25 * dr);
-          ((money += t),
-            (nitro = Math.min(100, nitro + 10 * dr)),
-            flt("Derrape +$" + t, o.g.position.x, 3, o.g.position.z, "#ffd33d"),
-            sfx([600, 800, 1e3]));
-        }
-        dr = 0;
+        dr = 0; // el premio del derrape lo da STUNTS (world/progress.js)
       }
       dr > 0.45 && (lastDrift = tm);
     } else
@@ -18915,32 +18890,15 @@ function update(t, o) {
           (t.stunt = !0),
           (t.spin = t.spinV = 0),
           (t.spun = !1));
-        const e = 20 + (0 | t.sp);
-        ((money += e),
-          flt("¡Salto! +$" + e, o.x, 4, o.z, "#ffd33d"),
-          sfx([400, 700, 1e3]),
+        (sfx([400, 700, 1e3]),
           tm - lastDrift < 2.5 &&
-            ((t.vy += 2), (lastDrift = -9), combo("¡Derrape + Rampa!", 50)));
+            ((t.vy += 2), (lastDrift = -9), (t.driftRamp = !0)));
       }
   }
   if (inCar) {
     const o = inCar;
     if (carH(o) > 0.3) airT += t;
     else {
-      if (airT > 0.7) {
-        const t = Math.floor(80 * airT);
-        ((money += t),
-          (nitro = Math.min(100, nitro + 15 * airT)),
-          flt(
-            "¡Acrobacia! " + airT.toFixed(1) + "s +$" + t,
-            o.g.position.x,
-            4,
-            o.g.position.z,
-            "#ffd33d",
-          ),
-          sfx([500, 800, 1100, 1400]),
-          cbN > 0 && combo("Aterrizaje acrobático", 20));
-      }
       (airT > 0.3 && sfxLand(14), (airT = 0));
     }
   } else airT = 0;
