@@ -546,7 +546,7 @@ const CITY = (() => {
     });
     material.defines = { NOSNAP: "" };
     holo = new THREE.Mesh(new THREE.PlaneGeometry(13, 13), material);
-    holo.position.set(landmark.x, 15, landmark.z);
+    holo.position.set(landmark.x, 17.5, landmark.z);
     holo.userData.noLod = true;
     scene.add(holo);
     const cone = new THREE.MeshBasicMaterial({
@@ -557,8 +557,8 @@ const CITY = (() => {
       blending: THREE.AdditiveBlending,
       side: THREE.DoubleSide,
     });
-    beam = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 0.7, 4.4, 20, 1, true), cone);
-    beam.position.set(landmark.x, 8.6, landmark.z);
+    beam = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 0.7, 6.4, 20, 1, true), cone);
+    beam.position.set(landmark.x, 9.6, landmark.z);
     beam.userData.noLod = true;
     scene.add(beam);
     groundLight(landmark.x, landmark.z, 0x2ee6ff, 24, 24);
@@ -646,7 +646,7 @@ const CITY = (() => {
       if (holo) {
         holo.visible = beam.visible = night > 0.15;
         holo.rotation.y = Math.atan2(cam.position.x - holo.position.x, cam.position.z - holo.position.z);
-        holo.position.y = 15 + 0.6 * Math.sin(now / 900);
+        holo.position.y = 17.5 + 0.6 * Math.sin(now / 900);
         holo.material.opacity = (0.72 + 0.12 * Math.sin(now / 140)) * night;
       }
     },
