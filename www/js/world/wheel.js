@@ -489,6 +489,7 @@ const WHEEL = (() => {
     HUB,
     R,
     DECK,
+    seatTop: HUB + R + SIT[1],
     get ride() {
       return ride;
     },

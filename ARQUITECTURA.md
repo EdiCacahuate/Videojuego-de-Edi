@@ -147,6 +147,18 @@ entierra la sombrilla fija. Las sombrillas visibles son tres `InstancedMesh`, as
 rebotar sin costar más dibujos. El rebote se calcula tras `footUpdate`. Camastros, bancas de playa,
 de la ciudad (`CITY.benches`, apartadas de los peatones mientras se usan) y del mirador son `SEAT.spots`.
 
+## Helicóptero: objetivo de exploración (`world/heli.js`)
+
+- Bloqueado hasta reunir tres llaves de vuelo: mirador de la laguna, sobre una sombrilla (solo se alcanza
+  rebotando con saltar mantenido) y en lo alto de la rueda de la fortuna (durante el paseo o con mochila cohete).
+- Pistas: candado flotante y trabas en los patines, panel junto a la escalera, mecánico con cartel al pie
+  del edificio (`SEAT.spots`, botón HABLAR), letreros en la playa y la rueda, y el texto del capítulo 5.
+- Guardado `v:7` sin cambios de formato: llaves en `PROG.col.heli_a/b/c`, desbloqueo en `PROG.unlock.heli`.
+- Quien ya había volado (`stats.heli`) o superado el capítulo 5 lo conserva desbloqueado.
+- `boardHeli`, `checkUnlocks`, `update`, `hardReset`, `startDeath` y `CITY.build` se envuelven.
+- Las azoteas marcadas `clear` (helipuerto y mochilas cohete) no reciben remate decorativo en `city.js`:
+  el remate anterior impedía llegar al helicóptero.
+
 ## Personajes, vegetación y detalle urbano
 
 - `engine/figures.js` (`FIGURES`): viste a todo lo que cree `human()` (peatones, policías, rivales,

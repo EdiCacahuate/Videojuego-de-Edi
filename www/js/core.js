@@ -20448,7 +20448,9 @@ function unlock(t) {
         ? "Pídelo en Ajustes → Garaje"
         : "look" == o.k
           ? "Gratis en Ajustes → Vestidor"
-          : "Mejora activada",
+          : "heli" == o.k
+            ? "Te espera en la azotea del helipuerto"
+            : "Mejora activada",
       "#ffd33d",
     ),
     autoSoon(),

@@ -26,7 +26,7 @@ const CONTEXT = (() => {
     if (PS.climb || PS.hang) return null;
     const spot = SEAT.near();
     if (spot) return spot.label;
-    if (heliNear()) return "SUBIR";
+    if (heliNear()) return HELIQ.open() ? "SUBIR" : "REVISAR";
     if (!PS.swim && PS.gr && ladTop(player.position)) return "BAJAR";
     let car = 1e9;
     if (!PS.swim)
@@ -212,7 +212,7 @@ const TOUCH = (() => {
         if (mode === "boat") return ["nitro", "TURBO"];
         return mode === "swim" ? ["swim", "NADAR"] : ["sprint", "SPRINT"];
       case "bcar": {
-        const icons = { SALIR: "exit", ENTRAR: "enter", BAJAR: "ladder", SOLTAR: "ladder", SENTARSE: "use", ACOSTARSE: "use" };
+        const icons = { SALIR: "exit", ENTRAR: "enter", BAJAR: "ladder", SOLTAR: "ladder", SENTARSE: "use", ACOSTARSE: "use", HABLAR: "use", REVISAR: "lock" };
         return [icons[useL] || "car", useL || "SUBIR"];
       }
       case "bmission":

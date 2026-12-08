@@ -337,6 +337,8 @@ const CITY = (() => {
       // remate escalonado + antena; con colisión para que no se atraviese desde la azotea
       const cw = b.w * (0.4 + rand() * 0.2),
         ch = 2 + rand() * 3.5;
+      // helipuerto y azoteas de la mochila cohete deben quedar despejados (mismo consumo de rand())
+      if (b.clear) return;
       cube("lit", b.x, b.h + ch / 2, b.z, cw, ch, cw, 0x3a335c);
       cube("glow", b.x, b.h + ch + 0.08, b.z, cw + 0.1, 0.16, cw + 0.1, accent);
       cube("lit", b.x, b.h + ch + 3, b.z, 0.18, 6, 0.18, 0x55507a);

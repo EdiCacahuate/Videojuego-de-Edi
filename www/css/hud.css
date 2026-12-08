@@ -93,6 +93,11 @@ body.tc #hchip{display:none!important}
 #banner b{display:block;font:italic 900 clamp(12px,1.9vw,19px) Orbitron,sans-serif;letter-spacing:1px;text-transform:uppercase;text-shadow:0 0 10px var(--bc),2px 2px 0 #1a0530}
 #banner span{display:block;font:700 11px var(--lee);color:#fff36b}
 @keyframes banIn{0%{opacity:0;transform:scale(1.25)}12%{opacity:1;transform:scale(1)}82%{opacity:1}100%{opacity:0;transform:translateY(-8px)}}
+/* diálogo breve de personajes y paneles */
+#say{display:none;order:5;max-width:min(430px,58vw);padding:4px 12px 5px;background:var(--panel);border-left:3px solid #ffd33d;border-radius:4px;text-align:left;font:700 11.5px/1.35 var(--lee);color:#fff}
+#say.on{display:block;animation:in .3s ease-out}
+#say b{display:block;color:#ffd33d;font-size:10.5px}
+body.tutor #say{display:none}
 #cmb{padding:2px 10px 3px;background:var(--panel);border-radius:4px;font:italic 900 12px Orbitron,sans-serif;min-width:110px}
 #cmbt{text-shadow:0 0 8px #ff4fd8}#cmbbar{height:3px;margin-top:2px;background:linear-gradient(90deg,#45fff0,#ff4fd8,#ffd33d)}
 /* un aviso importante deja esperando a los menos urgentes */
