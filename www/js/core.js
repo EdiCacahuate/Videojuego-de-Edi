@@ -2708,6 +2708,7 @@ function blocked(t, o) {
   for (const e of bxs(t, o))
     if (
       e.h > 0.35 &&
+      !e.thin &&
       !(e.y0 > 2.5) &&
       t > e.x0 - 0.9 &&
       t < e.x1 + 0.9 &&
@@ -9412,7 +9413,7 @@ function coverPt(e, P) {
   const p = e.g.position;
   const scan = (L) => {
     for (const q of L) {
-      if (q.h < 2.4 || q.y0 > 2.5 || q.x1 - q.x0 > 40 || q.z1 - q.z0 > 40)
+      if (q.thin || q.h < 2.4 || q.y0 > 2.5 || q.x1 - q.x0 > 40 || q.z1 - q.z0 > 40)
         continue;
       const d = Math.hypot((q.x0 + q.x1) / 2 - p.x, (q.z0 + q.z1) / 2 - p.z);
       if (d < bd) {
@@ -17120,6 +17121,7 @@ function facades(hd) {
 }
 // detalle arquitectónico (cornisas, zócalos, escaparates, toldos y equipos de azotea) fusionado por sectores
 let DETG = null;
+const ROOFGEAR = []; // [x, z, ancho, fondo, base, techo] de los equipos de azotea (colisión en world/solids.js)
 function mkDetail() {
   DETG = new THREE.Group();
   const CH = new Map(),
@@ -17197,11 +17199,13 @@ function mkDetail() {
       for (let i = 0; i < 2 + (rr % 3); i++) {
         const ux = x + ((((i * 37 + rr * 11) % 10) - 4.5) * w) / 14,
           uz = z + ((((i * 53 + rr * 7) % 10) - 4.5) * w) / 14;
+        ROOFGEAR.push([ux, uz, 1.8, 1.4, h, h + 1.03]);
         bx(1.8, 0.9, 1.4, 0xa9adb4, ux, h + 0.5, uz);
         bx(1.4, 0.08, 1, 0x41454e, ux, h + 0.99, uz);
       }
       if (rr < 2) {
         const tk = new THREE.CylinderGeometry(1.3, 1.3, 2.2, 10);
+        ROOFGEAR.push([x + w * 0.24, z - w * 0.22, 2.2, 2.2, h, h + 3.3]);
         put(tk, 0x8b6a4e, x + w * 0.24, h + 2.2, z - w * 0.22);
         for (const o of [-0.8, 0.8])
           bx(
@@ -17214,6 +17218,7 @@ function mkDetail() {
             z - w * 0.22 + o,
           );
       }
+      ROOFGEAR.push([x - w * 0.2, z + w * 0.2, 3, 2.4, h, h + 1.71]);
       bx(3, 1.7, 2.4, dark, x - w * 0.2, h + 0.86, z + w * 0.2);
     }
   }

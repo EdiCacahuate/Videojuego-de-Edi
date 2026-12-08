@@ -240,7 +240,7 @@ const CITY = (() => {
   }
   function boxFree(x, z, hw, hd, self) {
     return !boxes.some(
-      (b) => b !== self && x + hw > b.x0 && x - hw < b.x1 && z + hd > b.z0 && z - hd < b.z1,
+      (b) => b !== self && !b.ledge && x + hw > b.x0 && x - hw < b.x1 && z + hd > b.z0 && z - hd < b.z1,
     );
   }
   function facesRoad(x, z, nx, nz) {
@@ -347,6 +347,12 @@ const CITY = (() => {
     }
   }
 
+  /* losa pegada a una fachada: nx indica si la fachada mira en X */
+  function ledgeAt(along, t, out, len, depth, nx, top) {
+    const [x, z] = along(t, out);
+    SOLIDS.ledge(x, z, nx ? depth : len, nx ? len : depth, top);
+  }
+
   function dressFace(b, nx, nz) {
     const half = b.w / 2,
       fx = b.x + nx * half,
@@ -378,6 +384,7 @@ const CITY = (() => {
         slab("lit", t, 1.0, 0.18, 0.1, 0.8, 0.04, 0x1d1832);
       }
       slab("lit", 0, 2.95, 0.45, len + 0.7, 0.18, 0.9, pick([0x6a2352, 0x1f4a63, 0x4a2f77, 0x5a3a1e]));
+      ledgeAt(along, 0, 0.45, len + 0.7, 0.9, nx, 3.04);
       slab("glow", 0, 2.84, 0.9, len + 0.7, 0.07, 0.07, accent);
       const [lx, lz] = along(0, 1.7);
       groundLight(lx, lz, accent, ax ? len + 1 : 3.6, az ? len + 1 : 3.6);
@@ -485,6 +492,7 @@ const CITY = (() => {
           if (y < 6 && (!clear(DOORS, t, 3.8) || neon(t, 3.5))) continue; // letreros y puertas
           info.balconies++;
           slab("lit", t, y, 0.36, 2.3, 0.14, 0.72, floor);
+          ledgeAt(along, t, 0.36, 2.3, 0.72, nx, y + 0.07);
           slab("lit", t, y + 0.92, 0.7, 2.3, 0.07, 0.07, rail);
           for (let k = -3; k <= 3; k++) slab("lit", t + k * 0.37, y + 0.48, 0.7, 0.05, 0.86, 0.05, rail);
           for (const side of [-1.12, 1.12]) slab("lit", t + side, y + 0.92, 0.36, 0.07, 0.07, 0.72, rail);
@@ -535,6 +543,7 @@ const CITY = (() => {
       slab("lit", spot, 1.5, 0.06, len + 0.4, 3, 0.12, 0x1d1832);
       for (const k of [-len / 3, 0, len / 3]) slab("glow", spot + k, 1.35, 0.14, len / 3 - 0.2, 2.5, 0.03, k ? 0x4f7fb8 : 0x9fe8ff);
       slab("lit", spot, 3.15, 0.7, len + 0.8, 0.2, 1.4, 0x55507a);
+      ledgeAt(along, spot, 0.7, len + 0.8, 1.4, nx, 3.25);
       slab("glow", spot, 3.02, 1.4, len + 0.8, 0.07, 0.07, pick2(NEON));
       const [lx, lz] = along(spot, 1.8);
       groundLight(lx, lz, 0x2ee6ff, 3.6, 3.6);

@@ -167,6 +167,7 @@ const NATURE = (() => {
     }
     for (const name of Object.keys(sorted)) planted(name, sorted[name]);
     info.park = parkTrees.length;
+    info.parkList = parkTrees;
   }
 
   /* ---------- arbustos y flores en los parques (sin colisión: se atraviesan) ---------- */

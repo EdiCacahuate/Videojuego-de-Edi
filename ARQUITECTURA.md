@@ -98,6 +98,14 @@ Son scripts clásicos (sin bundler) que comparten el ámbito global. **El orden 
 - `SHOPS.place()` mueve `SH` (creadas por el núcleo en mitad de la calle) a un sitio junto a la acera. Los recorridos que usan `SH` deben leer la posición en el momento, no al cargar.
 - Los muros de las salas deben quedar bajo el umbral del brillo nocturno (luminancia < 0,55).
 
+## Colisiones de la arquitectura
+
+`world/solids.js` vuelve sólido lo que se atravesaba: equipos de azotea (`ROOFGEAR`, lo llena `mkDetail`), antenas, postes de farolas y semáforos, troncos de parque y las losas en voladizo (marquesinas, toldos, balcones; las registra `world/city.js` con `SOLIDS.ledge`).
+
+- `box.thin`: obstáculo delgado. Detiene cuerpos, pero `blocked()` y la búsqueda de coberturas lo ignoran para no romper rutas de peatones.
+- `box.ledge`: losa elevada; se pasa por debajo y se puede pisar.
+- Copas, letreros, cables y hologramas siguen siendo decorativos.
+
 ## Personajes, vegetación y detalle urbano
 
 - `engine/figures.js` (`FIGURES`): viste a todo lo que cree `human()` (peatones, policías, rivales,
