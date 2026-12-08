@@ -2607,7 +2607,8 @@ function rayWall(t, o, e, n, a, s = 2.2, r = s) {
   return a;
 }
 function blocked(t, o) {
-  if (Math.abs(t) > 356 || Math.abs(o) > 356 || water(t, o)) return !0;
+  if (t < 600 && (Math.abs(t) > 356 || Math.abs(o) > 356 || water(t, o)))
+    return !0;
   for (const e of bxs(t, o))
     if (
       e.h > 0.35 &&
@@ -5359,7 +5360,7 @@ function human(t, o) {
     i = n(0.2, 1.4, o, 1.4);
   return (
     (s.rotation.x = -1.4),
-    box(0.12, 0.15, 0.5, 1118481, 0, -0.9, 0.25, s),
+    (box(0.12, 0.15, 0.5, 1118481, 0, -0.9, 0.25, s).visible = !1),
     (e.userData = { aL: a, aR: s, lL: r, lR: i }),
     e.scale.setScalar(HS),
     hdHuman(e),
@@ -8887,6 +8888,8 @@ function spawnEnemy(t) {
     (t.g.rotation.order = "YXZ"),
     t.g.rotation.set(0, 0, 0),
     (t.stm = 0),
+    (t.fs = 0),
+    (t.fall = void 0),
     (t.px = void 0),
     (t.sees = !1),
     Object.assign(t, {
@@ -9072,29 +9075,6 @@ function homePt(t) {
     if (Math.hypot(o.x - t.home.x, o.z - t.home.z) < 45) return o;
   }
   return roadPt();
-}
-function provoke(t, o, e, n) {
-  const a = (t) => {
-    t.dead ||
-      t.civ ||
-      t.pol ||
-      t.hostile ||
-      ((t.hostile = !0),
-      "patrol" == t.st &&
-        ((t.st = "alert"), (t.react = 0.3 + 0.5 * Math.random())),
-      (t.lx = o),
-      (t.lz = e),
-      (t.idle = 0));
-  };
-  t && a(t);
-  const s = t ? t.g.position.x : o,
-    r = t ? t.g.position.z : e;
-  for (const t of enemies)
-    !t.civ &&
-      !t.pol &&
-      !t.dead &&
-      Math.hypot(t.g.position.x - s, t.g.position.z - r) < n &&
-      a(t);
 }
 function scare(t, o, e) {
   for (const n of enemies)
@@ -9292,8 +9272,7 @@ function killEnemy(t, o, e) {
     (t.stm = 0),
     (t.g.rotation.z = 0),
     (t.t = t.civ ? 8 : 10),
-    (t.g.rotation.x = -Math.PI / 2),
-    (t.g.position.y = 0.4));
+    FOES.die(t));
   const n = t.g.position.x,
     a = t.g.position.z;
   if (t.civ)
@@ -9317,6 +9296,7 @@ function killEnemy(t, o, e) {
 function enemyAI(t, o, e, n) {
   if (t.dead)
     return (
+      FOES.fall(t, o),
       (t.t -= o),
       void (
         t.t <= 0 &&
@@ -9349,155 +9329,7 @@ function enemyAI(t, o, e, n) {
   if (t.stm > 0) return void stumbleStep(t, o);
   if (t.civ) return void civAI(t, o);
   if (t.rivals && !t.hostile && fightAI(t, o)) return;
-  const a = t.g,
-    s = a.position,
-    r = e.x - s.x,
-    i = e.z - s.z,
-    c = Math.hypot(r, i) || 1,
-    l = Math.atan2(r, i),
-    f = night > 0.5 ? 42 : 50,
-    p =
-      !t.pol &&
-      "patrol" == t.st &&
-      c > 14 &&
-      Math.abs(wrap(l - a.rotation.y)) > 1.75,
-    h =
-      n &&
-      c < f &&
-      !p &&
-      (t.pol
-        ? stars > 0 &&
-          !pocketOn() &&
-          (t.sees ||
-            ("attack" == t.st &&
-              t.lost < 1.5 &&
-              c < 40 &&
-              Math.abs(wrap(l - a.rotation.y)) < 1.7 &&
-              los(s.x, s.z, e.x, e.z, e.y || 0)))
-        : t.hostile &&
-          rayWall(s.x, s.z, r / c, i / c, c, 1.85, (e.y || 0) + 1.85) >=
-            c - 0.5),
-    d =
-      n &&
-      !inCar &&
-      !inBoat &&
-      c < 35 &&
-      Math.abs(wrap(Math.atan2(-r, -i) - face)) < 0.3;
-  let u = a.rotation.y,
-    m = 0;
-  if (
-    ((t.cvt -= o),
-    h
-      ? ((t.lx = e.x),
-        (t.lz = e.z),
-        (t.lost = 0),
-        "patrol" == t.st &&
-          ((t.st = "alert"), (t.react = 0.7 + 0.5 * Math.random())))
-      : (t.lost += o),
-    "patrol" == t.st)
-  )
-    if (t.idle > 0) t.idle -= o;
-    else if (Math.hypot(t.tx - s.x, t.tz - s.z) < 3) {
-      const o = t.pol && stars > 0;
-      t.idle = o ? 0.6 + Math.random() : 3 + 6 * Math.random();
-      const e = o ? searchPt() : homePt(t);
-      ((t.tx = e.x), (t.tz = e.z));
-    } else {
-      const e = t.pol && stars > 0 ? 3 : 1.5;
-      ((u = stepTo(t, t.tx, t.tz, e, o)), (m = e));
-    }
-  else if ("alert" == t.st)
-    h && t.react > 0
-      ? ((t.react -= o),
-        (u = l),
-        t.react <= 0 && ((t.st = "attack"), (t.aim = 0)))
-      : h
-        ? (t.st = "attack")
-        : Math.hypot(t.lx - s.x, t.lz - s.z) > 3
-          ? ((u = stepTo(t, t.lx, t.lz, 3.4, o)), (m = 3.4), (t.al = 0))
-          : ((t.al += o), t.al > 4 && ((t.st = "patrol"), (t.al = 0)));
-  else if ("attack" == t.st)
-    if (((u = l), t.lost > 3)) t.st = "alert";
-    else if (((d && t.cvt <= 0) || c < 7 || t.hp < 25) && t.cvt <= 0)
-      ((t.st = "cover"), (t.cv = 3 + 2 * Math.random()), coverPt(t, e));
-    else {
-      const a = -i / c,
-        l = r / c;
-      let f, p, d;
-      if (
-        (c > t.pref + 4
-          ? ((f = e.x + a * t.flank * (c > 20 ? 9 : 0)),
-            (p = e.z + l * t.flank * (c > 20 ? 9 : 0)),
-            (d = 3.6))
-          : c < t.pref - 5
-            ? ((f = s.x - (r / c) * 5), (p = s.z - (i / c) * 5), (d = 2.6))
-            : ((f = s.x + a * t.flank * 4),
-              (p = s.z + l * t.flank * 4),
-              (d = 1.5)),
-        stepTo(t, f, p, d, o),
-        (m = d),
-        Math.random() < 0.3 * o && (t.flank *= -1),
-        (t.aim = Math.min(1, t.aim + 0.3 * o)),
-        (t.shoot -= o),
-        h
-          ? n &&
-            t.shoot > 0 &&
-            t.shoot < 0.45 &&
-            (warn(s.x, 4, s.z),
-            t.wr || ((t.wr = !0), tone(1500, 1500, 0.05, "square", 0.014)))
-          : ((t.shoot = Math.max(t.shoot, 0.45)), (t.wr = !1)),
-        t.pol &&
-          stars < 2 &&
-          ((t.shoot = Math.max(t.shoot, 0.8)),
-          h &&
-            c < 22 &&
-            n &&
-            tm - (void 0 === CDW.alto ? -99 : CDW.alto) > 6 &&
-            ((CDW.alto = tm),
-            flt("¡Alto, policía!", s.x, 3.6, s.z, "#8fb8ff"))),
-        h && t.shoot <= 0 && n)
-      ) {
-        ((t.wr = !1), (t.shoot = 0.9 + 0.8 * Math.random()));
-        const o = coverHit(s.x, s.z),
-          n = evade(
-            ((t.pol
-              ? [0, 0.05, 0.15, 0.28, 0.38, 0.48][stars] || 0.1
-              : 0.12 + 0.5 * t.aim) -
-              (inCar && inCar.sp > 15 ? 0.15 : 0)) *
-              o.k,
-          );
-        if (o.b && !n) {
-          const t = o;
-          (tracer(s.x, s.z, t.x, t.z, 16738922, 1.76, t.y),
-            sparks(t.x, t.y, t.z, 3));
-        } else
-          tracer(
-            s.x,
-            s.z,
-            n ? e.x : e.x + 6 * R(),
-            n ? e.z : e.z + 6 * R(),
-            16738922,
-            1.76,
-            (e.y || 0) + 1.76,
-          );
-        (sfxFoe(s.x, s.z),
-          n &&
-            (hurt(7, s.x, s.z),
-            inCar ? carDmg(inCar, 2) : inBoat && boatDmg(inBoat, 2)));
-      }
-    }
-  else
-    "cover" == t.st &&
-      ((t.cv -= o),
-      Math.hypot(t.tx - s.x, t.tz - s.z) > 2
-        ? ((u = stepTo(t, t.tx, t.tz, 4, o)), (m = 4))
-        : ((m = 0), (u = l)),
-      t.cv <= 0 && ((t.st = "attack"), (t.cvt = 6), (t.aim *= 0.5)));
-  ((a.rotation.y += wrap(u - a.rotation.y) * Math.min(1, 10 * o)),
-    walk(a, 10 * tm, m > 0 ? 0.7 : 0),
-    "patrol" == t.st &&
-      t.idle > 0 &&
-      (a.userData.aL.rotation.x = 0.6 * Math.sin(4 * tm + t.home.x)));
+  FOES.update(t, o, e, n);
 }
 function useSt(t) {
   if (
@@ -13231,8 +13063,9 @@ function rocketSpawn(t, o, e, n, a, s, r) {
     scene.add(c),
     ROCKETS.push(l),
     (shake = Math.max(shake, 0.3)),
+    INTERIORS.shot(),
     shotFired(i.x, i.z),
-    provoke(null, i.x, i.z, 22),
+    FOES.hear(i.x, i.z, 55, "shot"),
     scare(i.x, i.z, 45),
     sfxShot(5));
 }
@@ -13338,7 +13171,7 @@ function aimAllowed() {
     inBoat ||
     PS.heli ||
     PS.lad ||
-    PS.pk ||
+    PLACE.safe() ||
     PS.hang ||
     PS.climb
   );
@@ -13726,8 +13559,9 @@ function shotExtras(t, o, e, n) {
       0.5,
     ),
     sfxCasing(2 == cur),
+    INTERIORS.shot(),
     shotFired(a.x, a.z),
-    provoke(null, a.x, a.z, 22),
+    FOES.hear(a.x, a.z, 38, "shot"),
     scare(a.x, a.z, 45),
     sfxShot(cur));
 }
@@ -13956,11 +13790,10 @@ function padPoll(t) {
           AIM.on ||
           PAD.mx ||
           PAD.my ||
-          PS.pk ||
           ((face = camA), (player.rotation.y = face)),
         s(0) && queueJump(),
         s(3) && toggleCar(),
-        s(2) && n && tryMission(),
+        s(2) && n && (CONTEXT.act() || !AMMO.reload()) && tryMission(),
         s(7) && n && fire(),
         n && (s(4) || s(14)) && cycleWeapon(-1),
         n && (s(5) || s(15)) && cycleWeapon(1),
@@ -14312,6 +14145,7 @@ const HANDS = 6,
   k = {};
 let drag = null;
 function setWeapon(t) {
+  if (t !== HANDS && OWN[t] && PLACE.safe()) return (PLACE.deny(), !1);
   return OWN[t]
     ? (cur !== t &&
         ((cur = t), (cd = Math.max(cd, 0.18)), sfxReload(), gunLook()),
@@ -14323,6 +14157,7 @@ function setWeapon(t) {
       !1);
 }
 function cycleWeapon(t) {
+  if (PLACE.safe()) return void PLACE.deny();
   let o = WORDER.indexOf(cur);
   for (let e = 0; e < WORDER.length; e++)
     if (((o = (o + t + WORDER.length) % WORDER.length), OWN[WORDER[o]]))
@@ -14395,6 +14230,7 @@ function toggleMute() {
         o && setWeapon(+o[1] ? +o[1] - 1 : HANDS);
       }
       ("KeyF" == t.code && toggleCar(), "KeyG" == t.code && tryMission());
+      "KeyL" == t.code && AMMO.reload();
       if (
         askOpen() &&
         ("Enter" == t.code || "NumpadEnter" == t.code || "Backspace" == t.code)
@@ -14703,12 +14539,12 @@ function fire() {
     inBoat ||
     PS.heli ||
     PS.lad ||
-    PS.pk ||
     cd > 0 ||
     PS.hang ||
     (PS.climb && PS.climb.mantle)
   )
     return;
+  if (PLACE.safe()) return ((cd = 0.3), void PLACE.deny());
   OWN[cur] || ((cur = HANDS), gunLook());
   const t = WP[cur];
   if (t.melee) return void punch();
@@ -14721,6 +14557,7 @@ function fire() {
         tm - (CDW.dry || -9) > 2 && ((CDW.dry = tm), msg("Sin munición", 900))
       )
     );
+  if (!AMMO.shot(cur)) return;
   if (
     ((cd = t.cd),
     AM[cur] !== 1 / 0 && AM[cur]--,
@@ -18068,6 +17905,8 @@ function update(t, o) {
     lzM.color.setHex(LC[lightOf("z")]),
     lxM.color.setHex(LC[lightOf("x")]),
     (cd -= o),
+    AMMO.update(o),
+    INTERIORS.tick(o),
     (dragT -= o),
     (footHit -= t),
     (fo = Math.max(0, fo - 1.5 * t)),
@@ -18637,7 +18476,7 @@ function update(t, o) {
               ")" +
               (cur == HANDS
                 ? ""
-                : " · " + (AM[cur] === 1 / 0 ? "∞" : AM[cur])) +
+                : " · " + AMMO.text(cur)) +
               (AIM.on ? " · APUNTANDO" : "")),
     ($("kl").style.display = kills > 0 ? "" : "none"),
     ($("kl").textContent = "Abatidos: " + kills));
@@ -21101,6 +20940,7 @@ function fightAI(t, o) {
   if (
     ((a.rotation.y += wrap(i - a.rotation.y) * Math.min(1, 10 * o)),
     walk(a, 9 * tm, c > 0 ? 0.6 : 0),
+    FOES.ready(t),
     (a.userData.aR.rotation.x = -1.5),
     (t.fsh = (void 0 === t.fsh ? 0.6 + Math.random() : t.fsh) - o),
     t.fsh <= 0 && los(s.x, s.z, r.x, r.z, 0))
@@ -21150,7 +20990,7 @@ function coverAt(t, o) {
   return null;
 }
 function coverHit(t, o) {
-  if (inCar || inBoat || PS.heli || PS.swim || PS.pk || !PS.gr || PS.spr)
+  if (inCar || inBoat || PS.heli || PS.swim || !PS.gr || PS.spr)
     return { k: 1, b: null };
   const e = coverAt(t, o);
   if (!e) return { k: 1, b: null };
@@ -21166,7 +21006,6 @@ function coverUpdate(t) {
       !inBoat &&
       !PS.heli &&
       !PS.swim &&
-      !PS.pk &&
       PS.gr &&
       hp > 0 &&
       Math.hypot(PS.vx, PS.vz) < 2.2 &&
@@ -21217,7 +21056,7 @@ function spotMesh(t, o, e, n) {
 }
 const SPOTN = {
   tienda: "mostrador · comida ($60) o munición ($150)",
-  taller: "banco de trabajo · reparar vehículo y nitro ($120)",
+  taller: "taller · reparar ($120) o pintar y despistar ($80)",
   arcade: "máquina de reflejos ($20)",
   hotel: "recepción · descansar ($80): vida, hora y guardado",
   almacen: "registrar caja de suministros",

@@ -141,3 +141,10 @@ body.tc.drv #help{bottom:calc(60px + var(--sab))}
   #tut{font-size:10.5px}#tut .tbt{margin-top:2px}
 }
 @media(prefers-reduced-motion:reduce){#feed>*,#bar.low,#fatiga.tired,#delta.up,#delta.down{animation:none!important}#delta.up,#delta.down{opacity:1}}
+
+/* regla del lugar en el que estás */
+#place{display:flex;align-items:center;gap:5px;padding:2px 8px 2px 6px;border-radius:2px 8px 8px 2px;background:var(--panel);font:700 9px var(--lee);border-left:2px solid}
+#place[hidden]{display:none}
+#place>i{display:flex;font-size:11px}
+#place.safe{color:#7dff8a;border-color:#7dff8a}
+#place.combat{color:#ff7d8f;border-color:#ff4f6d}

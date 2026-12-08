@@ -55,6 +55,15 @@ Son scripts clásicos (sin bundler) que comparten el ámbito global. **El orden 
 - Un botón nuevo necesita su entrada en `LAYOUT` para cada grupo donde aparezca.
 - Respetar `--sal`, `--sar`, `--sat`, `--sab` (áreas seguras) y procurar 44 px de zona táctil.
 
+## Enemigos, combate e interiores
+- `js/ai/foes.js` (`FOES`): percepción y estados de bandas y policía a pie
+  (`patrol`, `walk`, `guard`, `wary`, `investigate`, `alert`, `attack`, `cover`, `reload`, `chase`, `search`, `flee`).
+  `FOES.hear()` es un ruido (van a mirar); `provoke()` es una agresión. El arma solo se ve si el estado lo justifica.
+- `js/combat/reload.js` (`AMMO`): cargadores y recarga. `AM[]` sigue siendo el total (formato v7 sin cambios).
+- `js/world/interiors.js` (`PLACE`, `INTERIORS`): regla de cada lugar, almacenes y salas tomadas,
+  objetos que se usan y decoración. Para un lugar nuevo, añade su entrada en `PLACE.RULES`;
+  para un objeto nuevo, su función en `USE`, su texto en `LABELS` y su punto en `addSpots()`.
+
 ## Guardado
 `localStorage`: `cn7_auto`, `cn7_save` (formato `v:7`, sin cambios), `cn4` (ajustes), `cn_ui` (vibración)
 y `cn_controls` (perfil de controles; si está dañado se vuelve a Clásico).

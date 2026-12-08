@@ -17,6 +17,7 @@ const LAYOUT = (() => {
     bmission: "Misión / tienda",
     bweapon: "Cambiar arma",
     bholster: "Guardar arma",
+    breload: "Recargar",
   };
   const p = (side, x, y, s) => ({ side, x, y, s });
   const JOY = p("l", 80, 80, 116);
@@ -37,6 +38,7 @@ const LAYOUT = (() => {
       bsprint: p("r", 122, 108, 48),
       bweapon: p("r", 196, 36, 46),
       bholster: p("r", 192, 92, 46),
+      breload: p("r", 188, 148, 46),
       bcar: p("r", 112, 176, 46),
       bmission: p("r", 44, 212, 44),
     },

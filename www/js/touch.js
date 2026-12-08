@@ -54,7 +54,7 @@ const TOUCH = (() => {
   const joy = $("joy"),
     knob = joy.firstElementChild,
     drawer = $("tutil");
-  const ids = ["bfire", "bjump", "bsprint", "taim", "bcar", "bweapon", "bholster", "bmission"];
+  const ids = ["bfire", "bjump", "bsprint", "taim", "bcar", "bweapon", "bholster", "breload", "bmission"];
   const held = new Map(); // botón -> función que lo suelta
   let joyId = null;
 
@@ -102,6 +102,7 @@ const TOUCH = (() => {
     car: () => toggleCar(),
     mission: () => tryMission(),
     weapon: () => cycleWeapon(1),
+    reload: () => AMMO.reload(),
     holster() {
       aimClear();
       setWeapon(HANDS);
@@ -194,6 +195,8 @@ const TOUCH = (() => {
         return ["swap", "ARMA"];
       case "bholster":
         return ["holster", "GUARDAR"];
+      case "breload":
+        return ["reload", "RECARGAR"];
       case "bjump":
         if (mode === "heli") return ["up", "SUBIR"];
         if (ride) return ["drift", "DERRAPE"];
@@ -219,7 +222,7 @@ const TOUCH = (() => {
     const mode = CONTEXT.mode(),
       ride = mode === "car" || mode === "moto" || mode === "boat" || mode === "heli";
     const weapons = WORDER.some((w) => w !== HANDS && OWN[w]),
-      canFight = !ride && mode !== "climb" && mode !== "hang" && !PS.pk;
+      canFight = !ride && mode !== "climb" && mode !== "hang" && !PLACE.safe();
     group = ride ? "ride" : canFight && armed() ? "armed" : "foot";
     const useL = CONTEXT.use(),
       actL = CONTEXT.act();
@@ -234,6 +237,7 @@ const TOUCH = (() => {
       bfire: group === "armed",
       taim: group === "armed",
       bholster: group === "armed",
+      breload: group === "armed",
       bweapon: canFight && weapons,
       bcar: !!useL,
       bmission: !!actL,
@@ -261,7 +265,11 @@ const TOUCH = (() => {
   }
 
   setInterval(() => {
-    if (!APP.inMenu) refresh();
+    if (APP.inMenu) return;
+    refresh();
+    // el botón de recargar se atenúa si el cargador está lleno y gira mientras recarga
+    $("breload").classList.toggle("dim", !AMMO.reloading() && AMMO.full(cur));
+    $("breload").classList.toggle("busy", AMMO.reloading());
   }, 100);
   LAYOUT.onChange(() => refresh(true));
   addEventListener("resize", () => refresh(true));

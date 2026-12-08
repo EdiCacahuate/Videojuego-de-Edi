@@ -52,3 +52,8 @@ label.herow input{flex:1;max-width:170px;min-height:28px}
 #hudedit.folded #hepanel{width:max-content}
 @media(orientation:portrait){#hepanel{width:min(340px,94vw);max-height:56vh}}
 @media(prefers-reduced-motion:reduce){#tb button.prompt{animation:none}}
+
+/* recargar: atenuado con el cargador lleno, girando mientras recarga */
+#tb button#breload.dim{filter:saturate(.35) brightness(.7)}
+#tb button#breload.busy i{animation:giro .8s linear infinite}
+@keyframes giro{to{transform:rotate(360deg)}}
