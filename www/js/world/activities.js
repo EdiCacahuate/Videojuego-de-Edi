@@ -278,7 +278,7 @@ const ACTS = (() => {
       r.count = 3.2;
       r.ghost = ghostCar();
       r.gd = 0;
-      r.flag = beacon(r.marks[0].x, r.marks[0].z, 0, 4);
+      r.flag = beacon(r.marks[0].x, r.marks[0].z, spanAt(r.marks[0].x, r.marks[0].z), 4);
       const s = along(0);
       // uno junto al otro, a lados opuestos de la línea de salida
       inCar.g.position.set(s.x + 2.5 * Math.cos(s.h), 0, s.z - 2.5 * Math.sin(s.h));
@@ -302,7 +302,7 @@ const ACTS = (() => {
       }
       r.gd = Math.min(circuitLength, r.gd + (circuitLength / this.pace) * dt);
       const g = along(r.gd);
-      r.ghost.position.set(g.x - 2.5 * Math.cos(g.h), 0, g.z + 2.5 * Math.sin(g.h));
+      r.ghost.position.set(g.x - 2.5 * Math.cos(g.h), spanAt(g.x, g.z), g.z + 2.5 * Math.sin(g.h));
       r.ghost.rotation.y = g.h;
       const mark = r.marks[r.i];
       if (flat(inCar.g.position, mark) < 8) {
@@ -310,7 +310,7 @@ const ACTS = (() => {
         sfx([800, 1100]);
         if (r.i >= r.marks.length) return finish(r.clock);
         const next = r.marks[r.i];
-        r.flag.position.set(next.x, 6, next.z);
+        r.flag.position.set(next.x, 6 + spanAt(next.x, next.z), next.z);
         setDest(next.x, next.z, "Carrera");
       }
       const done = r.i ? 60 * r.i : 0,

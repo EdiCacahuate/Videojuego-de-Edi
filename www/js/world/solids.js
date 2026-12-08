@@ -20,22 +20,25 @@ const SOLIDS = (() => {
     return b;
   }
 
-  function poles() {
-    for (const [x, z] of SHOPS.lampPoles()) {
-      column(x, z, 0.24, 0.24, 6, { thin: true });
-      info.poles++;
-    }
+  /* se leen antes de construir (las mallas originales aún existen) y se añaden después,
+     para que el reparto del mobiliario de world/city.js no cambie */
+  function findPoles() {
+    const found = [];
+    for (const [x, z] of SHOPS.lampPoles()) found.push([x, z, 0.24, 6, { thin: true }]);
     for (const o of scene.children) {
       const p = o.isMesh && !o.isInstancedMesh && o.geometry.parameters;
       if (!p || p.depth !== p.width) continue;
       const { x, y, z } = o.position;
-      if (p.width === 0.4 && p.height === 6) {
-        column(x, z, 0.4, 0.4, 6, { thin: true }); // semáforo
-        info.poles++;
-      } else if (p.width === 0.6 && p.height === 8) {
-        column(x, z, 0.6, 0.6, y + 4); // antena de rascacielos
-        info.gear++;
-      }
+      if (p.width === 0.4 && p.height === 6) found.push([x, z, 0.4, 6, { thin: true }]); // semáforo
+      else if (p.width === 0.6 && p.height === 8) found.push([x, z, 0.6, y + 4, null]); // antena de rascacielos
+    }
+    return found;
+  }
+  function poles(found) {
+    for (const [x, z, w, top, extra] of found) {
+      column(x, z, w, w, top, extra);
+      if (extra) info.poles++;
+      else info.gear++;
     }
   }
 
@@ -104,8 +107,9 @@ const SOLIDS = (() => {
 
   const baseBuild = CITY.build;
   CITY.build = async function () {
-    poles(); // antes del resto: todavía están las mallas originales de los postes
+    const found = findPoles();
     await baseBuild.call(CITY);
+    poles(found);
     roofGear();
     uncover();
     trunks(NATURE.info.parkList || []);
