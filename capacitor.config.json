@@ -1,0 +1,8 @@
+{
+  "appId": "com.ciudadneon.game",
+  "appName": "Ciudad Neón",
+  "webDir": "www",
+  "backgroundColor": "#0a061c",
+  "android": { "allowMixedContent": false, "webContentsDebuggingEnabled": false },
+  "server": { "androidScheme": "https" }
+}

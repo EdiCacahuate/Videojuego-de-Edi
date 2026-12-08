@@ -1,0 +1,54 @@
+name: Compilar APK
+
+on:
+  workflow_dispatch:      # botón "Run workflow" en la pestaña Actions
+  push:
+    branches: [main, master]
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Instalar y sincronizar
+        run: |
+          npm install
+          npx cap sync android
+
+      - name: Compilar release
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon
+
+      - name: Firmar y alinear
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+        run: |
+          set -e
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > ks.jks; PASS="$KEYSTORE_PASS"
+          else
+            # sin clave propia: se genera una temporal (sirve para instalar, pero cambia en cada compilación)
+            keytool -genkeypair -keystore ks.jks -alias ciudadneon -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass android -keypass android -dname "CN=Ciudad Neon"; PASS=android
+          fi
+          UNSIGNED=android/app/build/outputs/apk/release/app-release-unsigned.apk
+          "$BT/zipalign" -p -f 4 "$UNSIGNED" aligned.apk
+          "$BT/apksigner" sign --ks ks.jks --ks-pass "pass:$PASS" --key-pass "pass:$PASS" --out ciudad-neon.apk aligned.apk
+          "$BT/apksigner" verify ciudad-neon.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ciudad-neon-apk
+          path: ciudad-neon.apk
