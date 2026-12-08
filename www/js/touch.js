@@ -6,6 +6,7 @@
 /* Situación actual y a qué sirve cada botón. La usan también las pistas del núcleo. */
 const CONTEXT = (() => {
   function mode() {
+    if (SEAT.cur) return "seat";
     if (PS.heli) return "heli";
     if (inCar) return inCar.moto ? "moto" : "car";
     if (inBoat) return "boat";
@@ -19,10 +20,12 @@ const CONTEXT = (() => {
   /* mismo orden de prioridad que toggleCar() */
   function use() {
     if (hp <= 0) return null;
-    if (PS.heli || inCar || inBoat) return "SALIR";
+    if (SEAT.cur || PS.heli || inCar || inBoat) return "SALIR";
     if (PS.lad) return "SOLTAR";
     if (PS.pk) return PS.pk.R.exits.some((e) => dist(e) < 3.4) ? "SALIR" : null;
     if (PS.climb || PS.hang) return null;
+    const spot = SEAT.near();
+    if (spot) return spot.label;
     if (heliNear()) return "SUBIR";
     if (!PS.swim && PS.gr && ladTop(player.position)) return "BAJAR";
     let car = 1e9;
@@ -36,7 +39,7 @@ const CONTEXT = (() => {
 
   /* mismo orden que tryMission() */
   function act() {
-    if (hp <= 0) return null;
+    if (hp <= 0 || SEAT.cur) return null;
     if (nearSpot()) return "USAR";
     const p = pp();
     if ((p.y || 0) < -0.7) return null;
@@ -209,7 +212,7 @@ const TOUCH = (() => {
         if (mode === "boat") return ["nitro", "TURBO"];
         return mode === "swim" ? ["swim", "NADAR"] : ["sprint", "SPRINT"];
       case "bcar": {
-        const icons = { SALIR: "exit", ENTRAR: "enter", BAJAR: "ladder", SOLTAR: "ladder" };
+        const icons = { SALIR: "exit", ENTRAR: "enter", BAJAR: "ladder", SOLTAR: "ladder", SENTARSE: "use", ACOSTARSE: "use" };
         return [icons[useL] || "car", useL || "SUBIR"];
       }
       case "bmission":
@@ -223,7 +226,7 @@ const TOUCH = (() => {
     const mode = CONTEXT.mode(),
       ride = mode === "car" || mode === "moto" || mode === "boat" || mode === "heli";
     const weapons = WORDER.some((w) => w !== HANDS && OWN[w]),
-      canFight = !ride && mode !== "climb" && mode !== "hang" && !PLACE.safe();
+      canFight = !ride && mode !== "climb" && mode !== "hang" && mode !== "seat" && !PLACE.safe();
     group = ride ? "ride" : canFight && armed() ? "armed" : "foot";
     const useL = CONTEXT.use(),
       actL = CONTEXT.act();
@@ -233,8 +236,8 @@ const TOUCH = (() => {
     document.body.classList.toggle("veh", ride);
     document.body.dataset.mode = mode;
     const show = {
-      bjump: true,
-      bsprint: true,
+      bjump: mode !== "seat",
+      bsprint: mode !== "seat",
       bfire: group === "armed",
       taim: group === "armed",
       bholster: group === "armed",

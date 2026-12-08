@@ -128,6 +128,18 @@ Usa `SPANS` (altura calculada en coordenadas polares) y apaga `WG` solo en las c
 así que el nado y las lanchas (`WV`, cajas `wet`) siguen igual por fuera. Se construye después de
 `CITY.build`, por lo que no altera la generación con semilla ni las partidas `v:7`.
 
+## Sitios para usar el cuerpo (`world/seats.js`) y rueda de la fortuna (`world/wheel.js`)
+
+`SEAT.spots` guarda dónde se puede usar algo ({x, y, z, r, label, tip, use}). Al usarlo, `SEAT.take`
+pausa el movimiento a pie, bloquea disparar y las misiones, y solo se sale con el botón de salir.
+Morir, cargar partida o usar un truco lo cancelan. Mientras dura, `PS.gr = false`, así que el
+guardado `v:7` conserva la última posición en el suelo.
+
+La rueda nueva sustituye a la anterior después de `CITY.build` (la original se crea igual para no
+mover la semilla). Estados del paseo: espera, subir, viajar y bajar; solo para con una góndola abajo.
+`lakeUpdate` sigue decidiendo si se dibuja. Los apoyos y barandales son cajas pequeñas y el andén
+usa `SPANS` porque está girado.
+
 ## Personajes, vegetación y detalle urbano
 
 - `engine/figures.js` (`FIGURES`): viste a todo lo que cree `human()` (peatones, policías, rivales,
