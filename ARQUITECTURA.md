@@ -120,6 +120,14 @@ Son scripts clásicos (sin bundler) que comparten el ámbito global. **El orden 
 
 `world/riders.js` reemplaza `mkRider`: usa el mismo personaje que los peatones, con casco. Brazos y piernas se calculan hacia el manubrio y los apoyapiés de `buildMoto`; si cambias la moto, actualiza `GRIP` y `PEG`.
 
+## Paseo de Laguna Neón (`world/lagoon.js`)
+
+El paseo original (120 tramos de radio 47) se cortaba al suroeste, donde la tierra es un filo de
+rocas. El malecón cubre los tramos 29 a 61 con rampas, tablero a 0,74 m, pretiles y un mirador.
+Usa `SPANS` (altura calculada en coordenadas polares) y apaga `WG` solo en las celdas que cubre,
+así que el nado y las lanchas (`WV`, cajas `wet`) siguen igual por fuera. Se construye después de
+`CITY.build`, por lo que no altera la generación con semilla ni las partidas `v:7`.
+
 ## Personajes, vegetación y detalle urbano
 
 - `engine/figures.js` (`FIGURES`): viste a todo lo que cree `human()` (peatones, policías, rivales,

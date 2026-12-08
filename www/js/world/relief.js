@@ -22,26 +22,43 @@ const RELIEF = (() => {
     return H * GRADE * (u - ROUND / 2);
   };
 
-  /* ---------- geometría: una malla por material para los siete puentes ---------- */
-  const bags = {};
-  const bag = (k) => bags[k] || (bags[k] = { p: [], uv: [] });
-  function quad(k, a, b, c, d, uv) {
-    const t = bag(k),
-      v = [a, b, c, a, c, d],
-      u = uv ? [uv[0], uv[1], uv[2], uv[0], uv[2], uv[3]] : null;
-    v.forEach((q, i) => {
-      t.p.push(q[0], q[1], q[2]);
-      t.uv.push(u ? u[i][0] : 0, u ? u[i][1] : 0);
-    });
+  /* ---------- geometría: una malla por material (también la usa world/lagoon.js) ---------- */
+  function maker() {
+    const bags = {};
+    const bag = (k) => bags[k] || (bags[k] = { p: [], uv: [] });
+    function quad(k, a, b, c, d, uv) {
+      const t = bag(k),
+        v = [a, b, c, a, c, d],
+        u = uv ? [uv[0], uv[1], uv[2], uv[0], uv[2], uv[3]] : null;
+      v.forEach((q, i) => {
+        t.p.push(q[0], q[1], q[2]);
+        t.uv.push(u ? u[i][0] : 0, u ? u[i][1] : 0);
+      });
+    }
+    function block(k, w, h, d, x, y, z, turn) {
+      const g = new THREE.BoxGeometry(w, h, d).toNonIndexed(),
+        t = bag(k);
+      if (turn) g.rotateY(turn);
+      g.translate(x, y, z);
+      t.p.push(...g.attributes.position.array);
+      t.uv.push(...g.attributes.uv.array);
+      g.dispose();
+    }
+    function flush(mats, name) {
+      for (const [k, t] of Object.entries(bags)) {
+        const g = new THREE.BufferGeometry();
+        g.setAttribute("position", new THREE.Float32BufferAttribute(t.p, 3));
+        g.setAttribute("uv", new THREE.Float32BufferAttribute(t.uv, 2));
+        g.computeVertexNormals();
+        const m = new THREE.Mesh(g, mats[k]);
+        m.matrixAutoUpdate = false;
+        m.name = name + "-" + k;
+        scene.add(m);
+      }
+    }
+    return { quad, block, flush };
   }
-  function block(k, w, h, d, x, y, z) {
-    const g = new THREE.BoxGeometry(w, h, d).toNonIndexed(),
-      t = bag(k);
-    g.translate(x, y, z);
-    t.p.push(...g.attributes.position.array);
-    t.uv.push(...g.attributes.uv.array);
-    g.dispose();
-  }
+  const { quad, block, flush } = maker();
   /* franja que sigue la curva del tablero: sección rectangular entre x0..x1 y h+lo..h+hi */
   function ribbon(k, x0, x1, lo, hi, h, za, zb) {
     const a = h(za),
@@ -159,16 +176,7 @@ const RELIEF = (() => {
       pink: new THREE.MeshBasicMaterial({ color: 0xc4357f, side }),
       cyan: new THREE.MeshBasicMaterial({ color: 0x2aa9b8, side }),
     };
-    for (const [k, t] of Object.entries(bags)) {
-      const g = new THREE.BufferGeometry();
-      g.setAttribute("position", new THREE.Float32BufferAttribute(t.p, 3));
-      g.setAttribute("uv", new THREE.Float32BufferAttribute(t.uv, 2));
-      g.computeVertexNormals();
-      const m = new THREE.Mesh(g, mats[k]);
-      m.matrixAutoUpdate = false;
-      m.name = "puente-" + k;
-      scene.add(m);
-    }
+    flush(mats, "puente");
   }
 
   /* lo que quedaba a ras de calle donde ahora sube el puente */
@@ -261,5 +269,5 @@ const RELIEF = (() => {
     if (SPANS.length) raiseItems();
   };
 
-  return { info, H, HW };
+  return { info, H, HW, maker, solid, raise: raiseItems };
 })();

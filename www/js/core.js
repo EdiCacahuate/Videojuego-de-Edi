@@ -275,7 +275,10 @@ const SPANS = [],
   OLDSPAN = []; // mallas del puente plano original, que relief.js retira
 function spanAt(x, z) {
   for (const s of SPANS)
-    if (x > s.x0 && x < s.x1 && z > s.z0 && z < s.z1) return s.h(z);
+    if (x > s.x0 && x < s.x1 && z > s.z0 && z < s.z1) {
+      const y = s.h(z, x);
+      if (y > 0) return y;
+    }
   return 0;
 }
 // waterWV incluye el agua bajo los puentes (para nadar y navegar)
