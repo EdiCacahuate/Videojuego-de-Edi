@@ -7,7 +7,8 @@ const CITY = (() => {
   const pick = (list) => list[(rand() * list.length) | 0];
   const NEON = [0xff3fae, 0x2ee6ff, 0xffc23d, 0x9b6bff, 0x4dffa6];
   const CHUNK = 120;
-  const info = { props: 0, signs: 0, flags: 0, crowns: 0, colliders: [], placements: 0 };
+  const info = { props: 0, signs: 0, flags: 0, crowns: 0, colliders: [], placements: 0, porches: 0, shops: 0, balconies: 0, tanks: 0, structures: 0, walls: 0 };
+  const porches = []; // entradas: no se les pone mobiliario delante
   const benches = [], // sitios donde sentarse
     sights = []; // aparadores y máquinas donde detenerse a mirar
 
@@ -356,6 +357,240 @@ const CITY = (() => {
     }
   }
 
+  /* ---------- detalle de fachadas ----------
+     usa su propia semilla para no mover el mobiliario que ya existía */
+  let seed2 = 90001;
+  const rand2 = () => (seed2 = (seed2 * 16807) % 2147483647) / 2147483647;
+  const pick2 = (list) => list[(rand2() * list.length) | 0];
+
+  function faceFrame(b, nx, nz) {
+    const half = b.w / 2,
+      fx = b.x + nx * half,
+      fz = b.z + nz * half,
+      ax = nz ? 1 : 0,
+      az = nx ? 1 : 0,
+      along = (t, out) => [fx + ax * t + nx * out, fz + az * t + nz * out];
+    return {
+      fx,
+      fz,
+      along,
+      slab(kind, t, y, out, len, h, depth, hex) {
+        const [x, z] = along(t, out);
+        cube(kind, x, y, z, ax ? len : depth, h, az ? len : depth, hex);
+      },
+    };
+  }
+
+  function facadeDetail(b, nx, nz) {
+    const home = b.tex === "brick" || b.tex === "win";
+    const { fx, fz, along, slab } = faceFrame(b, nx, nz);
+    if (!facesRoad(fx, fz, nx, nz) || !boxFree(fx + nx * 0.8, fz + nz * 0.8, 0.4, 0.4)) return;
+    // se revisa el sitio de cada pieza: casi todas las fachadas tienen alguna puerta o escalera
+    const clear = (list, t, d) => !near(list, ...along(t, 0), d, (o) => o.wx, (o) => o.wz);
+    const neon = (t, d) => near(NEONP, ...along(t, 0), d, (o) => o[0], (o) => o[1]);
+
+    // balcones alineados con los pisos pintados en la fachada
+    if (home && b.h > 8 && b.w >= 6 && rand2() < 0.5) {
+      const rail = pick2([0x2c2748, 0x6b6785, 0x4a2f50]),
+        floor = pick2([0xb9b3cc, 0x8a6a72, 0x7a86a8]),
+        columns = b.w >= 9 ? [-b.w * 0.24, b.w * 0.24] : [0];
+      for (let y = 4.22; y < Math.min(b.h - 2, 17); y += 4)
+        for (const t of columns) {
+          if (rand2() < 0.2 || !clear(LAD, t, 2.4)) continue;
+          if (y < 6 && (!clear(DOORS, t, 3.8) || neon(t, 3.5))) continue; // letreros y puertas
+          info.balconies++;
+          slab("lit", t, y, 0.36, 2.3, 0.14, 0.72, floor);
+          slab("lit", t, y + 0.92, 0.7, 2.3, 0.07, 0.07, rail);
+          for (let k = -3; k <= 3; k++) slab("lit", t + k * 0.37, y + 0.48, 0.7, 0.05, 0.86, 0.05, rail);
+          for (const side of [-1.12, 1.12]) slab("lit", t + side, y + 0.92, 0.36, 0.07, 0.07, 0.72, rail);
+          const extra = rand2();
+          if (extra < 0.3) {
+            slab("lit", t - 0.7, y + 0.24, 0.45, 0.42, 0.34, 0.42, 0x9a5236);
+            slab("lit", t - 0.7, y + 0.58, 0.45, 0.5, 0.4, 0.5, 0x2f8f5a);
+          } else if (extra < 0.5) {
+            // ropa tendida
+            [0xff3fae, 0xf4f2ff, 0x2ee6ff].forEach((hex, k) => slab("lit", t - 0.5 + k * 0.5, y + 0.66, 0.76, 0.36, 0.44, 0.04, hex));
+          }
+        }
+    }
+
+    // entrada según el tipo de edificio, donde no hay local comercial
+    const shopHere = sights.some((o) => Math.hypot(o.lx - fx, o.lz - fz) < b.w / 2);
+    if (shopHere || b.w < 5 || b.h <= 4) return;
+    const room = b.w / 2 - (b.tex === "brick" || b.tex === "win" ? 1 : 2.4);
+    if (room < 0) return;
+    const spot = [0, -room, room, -room / 2, room / 2].find(
+      (t) =>
+        clear(DOORS, t, 4.2) && clear(LAD, t, 3.2) && !neon(t, 3.5) && boxFree(...along(t, 1.2), 0.6, 0.6) &&
+        !near(props, ...along(t, 0.5), 2.4),
+    );
+    if (spot === undefined) return;
+    const [px, pz] = along(spot, 0.5);
+    porches.push({ x: px, z: pz });
+    if (b.tex !== "ind" && b.w >= 6 && rand2() < 0.45) {
+      // local pequeño: aparador, toldo a rayas y letrero luminoso
+      const accent = pick2(NEON),
+        cloth = pick2([0xc8365a, 0x2a7fa0, 0x6a4fc0, 0xc07a2a]);
+      slab("lit", spot, 1.3, 0.06, 3.4, 2.6, 0.12, 0x1d1832);
+      slab("glow", spot - 0.55, 1.45, 0.14, 1.9, 1.5, 0.03, pick2([0xffd08a, 0x8fe9ff, 0xff9bd6]));
+      for (const k of [-1.1, -0.55, 0]) slab("lit", spot + k, 1.45, 0.17, 0.06, 1.5, 0.03, 0x1d1832);
+      slab("lit", spot + 1.05, 1.1, 0.15, 0.85, 2.2, 0.04, 0x4a2f60);
+      slab("glow", spot + 1.05, 1.55, 0.19, 0.55, 0.8, 0.02, 0x9fe8ff);
+      for (let k = 0; k < 7; k++) slab("lit", spot - 1.56 + k * 0.52, 2.72, 0.5, 0.52, 0.12, 1.0, k % 2 ? 0xe8e4f4 : cloth);
+      slab("glow", spot, 3.04, 0.12, 2.2, 0.34, 0.06, accent);
+      for (let k = 0; k < 6; k++) slab("lit", spot - 0.8 + k * 0.32, 3.04, 0.17, 0.18, 0.16, 0.02, 0x1d1832);
+      const [lx, lz] = along(spot, 1.5),
+        [wx, wz] = along(spot, 0);
+      groundLight(lx, lz, accent, 3, 3);
+      sights.push({ x: lx, z: lz, lx: wx, lz: wz });
+      info.shops++;
+    } else if (b.tex === "glass") {
+      // vestíbulo de torre: puertas de cristal y marquesina
+      const len = 3.6;
+      slab("lit", spot, 1.5, 0.06, len + 0.4, 3, 0.12, 0x1d1832);
+      for (const k of [-len / 3, 0, len / 3]) slab("glow", spot + k, 1.35, 0.14, len / 3 - 0.2, 2.5, 0.03, k ? 0x4f7fb8 : 0x9fe8ff);
+      slab("lit", spot, 3.15, 0.7, len + 0.8, 0.2, 1.4, 0x55507a);
+      slab("glow", spot, 3.02, 1.4, len + 0.8, 0.07, 0.07, pick2(NEON));
+      const [lx, lz] = along(spot, 1.8);
+      groundLight(lx, lz, 0x2ee6ff, 3.6, 3.6);
+      info.porches++;
+    } else if (b.tex === "ind") {
+      // cortina metálica de bodega
+      const len = 3.6,
+        t = spot,
+        hex = pick2([0x7a4a3a, 0x3f5a6a, 0x6a6a52]);
+      slab("lit", t, 1.6, 0.05, len + 0.4, 3.2, 0.1, 0x2c2748);
+      for (let y = 0.25; y < 2.9; y += 0.3) slab("lit", t, y, 0.12, len, 0.22, 0.08, hex);
+      slab("lit", t, 3.35, 0.2, len + 0.6, 0.3, 0.4, 0x55507a);
+      info.porches++;
+    } else if (home) {
+      const frame = pick2([0xd8cfe0, 0x8a6a72, 0x6b6785]),
+        door = pick2([0x5a2b3a, 0x1f4a63, 0x3a2a58, 0x4a321e]),
+        t = spot;
+      slab("lit", t, 1.2, 0.05, 1.5, 2.4, 0.1, frame);
+      slab("lit", t, 1.1, 0.09, 1.12, 2.2, 0.1, door);
+      slab("lit", t + 0.36, 1.1, 0.16, 0.08, 0.08, 0.06, 0xffc23d);
+      slab("lit", t, 0.08, 0.3, 1.8, 0.16, 0.6, 0x6b6785);
+      slab("lit", t, 2.6, 0.3, 1.9, 0.14, 0.6, frame);
+      slab("glow", t, 2.45, 0.2, 0.34, 0.12, 0.2, 0xffd9a0);
+      const [lx, lz] = along(t, 1.2);
+      groundLight(lx, lz, 0xffc23d, 2.4, 2.4);
+      for (const side of [-1.9, 1.9]) {
+        if (Math.abs(t + side) > b.w / 2 - 0.8 || !clear(DOORS, t + side, 3) || !clear(LAD, t + side, 2)) continue;
+        slab("lit", t + side, 1.6, 0.05, 1.25, 1.35, 0.1, frame);
+        slab(rand2() < 0.5 ? "glow" : "lit", t + side, 1.6, 0.11, 1.0, 1.1, 0.03, pick2([0x6a5aa8, 0x3f6f9c, 0x9a7a52]));
+        slab("lit", t + side, 1.6, 0.14, 0.08, 1.12, 0.03, frame);
+        slab("lit", t + side, 0.86, 0.14, 1.4, 0.12, 0.24, frame);
+      }
+      info.porches++;
+    }
+  }
+
+  /* cornisas y tinacos en las azoteas de los edificios bajos */
+  function roofDetail(b) {
+    if (b.tex !== "brick" && b.tex !== "win") return;
+    if (b.tex === "brick") {
+      const hex = pick2([0xb08a86, 0x6e4d5e, 0xc9bfd0]);
+      for (const [nx, nz] of SIDES)
+        cube("lit", b.x + nx * (b.w / 2 + 0.09), b.h - 0.34, b.z + nz * (b.w / 2 + 0.09), nx ? 0.18 : b.w + 0.36, 0.34, nz ? 0.18 : b.w + 0.36, hex);
+    }
+    if (b.h > 4 && b.h < 17 && b.w >= 7 && rand2() < 0.4 && roofClear(b, b.w / 2)) {
+      const sx = rand2() < 0.5 ? 1 : -1,
+        sz = rand2() < 0.5 ? 1 : -1,
+        x = b.x + sx * (b.w / 2 - 1.2),
+        z = b.z + sz * (b.w / 2 - 1.2);
+      if (near(LAD, x, z, 3.2, (o) => o.wx, (o) => o.wz)) return;
+      for (const [a, c] of [[-0.45, -0.45], [0.45, -0.45], [-0.45, 0.45], [0.45, 0.45]])
+        cube("lit", x + a, b.h + 0.2, z + c, 0.14, 0.4, 0.14, 0x4c4870);
+      const body = pick2([0x2b2b38, 0x8a4a3a, 0xd8d4e4]);
+      cube("lit", x, b.h + 1.05, z, 1.3, 1.3, 1.3, body);
+      cube("lit", x, b.h + 1.05, z, 1.42, 1.0, 0.9, body);
+      cube("lit", x, b.h + 1.05, z, 0.9, 1.0, 1.42, body);
+      cube("lit", x, b.h + 1.78, z, 0.7, 0.16, 0.7, 0x6f6a92);
+      addBox(x - 0.7, x + 0.7, z - 0.7, z + 0.7, b.h + 1.86).nograb = true;
+      info.tanks++;
+    }
+  }
+
+  /* estructuras de parkour de los parques: zócalo, aristas y juntas para leer su altura */
+  function parkStructures() {
+    for (const b of boxes) {
+      const w = b.x1 - b.x0,
+        d = b.z1 - b.z0,
+        h = b.h,
+        x = (b.x0 + b.x1) / 2,
+        z = (b.z0 + b.z1) / 2;
+      if (b.y0 || b.nograb || w < 1.2 || d < 1.2 || h < 0.9 || h > 14 || w > 14 || d > 14) continue;
+      if (!PARKS.some(([px, pz]) => Math.abs(x - px) < 24 && Math.abs(z - pz) < 24)) continue;
+      cube("lit", x, 0.14, z, w + 0.1, 0.28, d + 0.1, 0x2c2748);
+      for (const sx of [-1, 1])
+        for (const sz of [-1, 1]) cube("lit", x + (sx * w) / 2, h / 2, z + (sz * d) / 2, 0.16, h, 0.16, 0x3a335c);
+      for (let k = 1.2; k < h - 0.4; k += 1.2) cube("lit", x, k, z, w + 0.04, 0.07, d + 0.04, 0xcfc9ea);
+      info.structures++;
+    }
+  }
+
+  /* locales y almacenes en los que se puede entrar: cada muro lleva su detalle como hijo,
+     así desaparece con él cuando la cámara lo recorta */
+  let paneMaterial = null,
+    nearAt = 0;
+  const wallDetails = []; // solo se dibujan de cerca: son muchas mallas pequeñas
+  function enterableWalls() {
+    const solid = new THREE.MeshLambertMaterial({ vertexColors: true });
+    paneMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff, vertexColors: true });
+    const tint = new THREE.Color();
+    for (const place of WH)
+      for (const wall of place.walls) {
+        const lx = wall.x1 - wall.x0,
+          lz = wall.z1 - wall.z0,
+          h = wall.y1 - wall.y0,
+          alongX = lx > lz,
+          len = alongX ? lx : lz;
+        if (wall.y0 > 0.5 || h < 3.5 || len < 3) continue;
+        const out = alongX ? Math.sign((wall.z0 + wall.z1) / 2 - place.z) : Math.sign((wall.x0 + wall.x1) / 2 - place.x),
+          face = ((alongX ? lz : lx) / 2) * out;
+        const sets = { solid: [[], []], pane: [[], []] };
+        const add = (set, t, y, depth, w, tall, thick, hex) => {
+          const g = new THREE.BoxGeometry(alongX ? w : thick, tall, alongX ? thick : w).toNonIndexed(),
+            offset = face + out * depth;
+          g.translate(alongX ? t : offset, y - h / 2, alongX ? offset : t);
+          tint.setHex(hex);
+          const [pos, col] = sets[set];
+          pos.push(...g.attributes.position.array);
+          for (let i = 0; i < g.attributes.position.count; i++) col.push(tint.r, tint.g, tint.b);
+          g.dispose();
+        };
+        const base = color.copy(wall.m.material.color).multiplyScalar(0.58).getHex(),
+          trim = color.copy(wall.m.material.color).multiplyScalar(0.8).getHex();
+        add("solid", 0, 0.3, 0.05, len + 0.1, 0.6, 0.1, base);
+        add("solid", 0, h - 0.14, 0.1, len + 0.2, 0.28, 0.2, base);
+        const bays = Math.max(1, Math.floor(len / 3.6)),
+          step = len / bays;
+        for (let i = 0; i <= bays; i++) add("solid", -len / 2 + i * step, h / 2, 0.07, 0.3, h, 0.14, trim);
+        for (let i = 0; i < bays; i++) {
+          const t = -len / 2 + step * (i + 0.5),
+            w = Math.min(2.2, step - 1.1);
+          if (w < 0.8) continue;
+          add("solid", t, 2.15, 0.04, w + 0.24, 1.5, 0.08, base);
+          add("pane", t, 2.15, 0.09, w, 1.26, 0.03, [0x8fd8ff, 0xffd08a, 0xb69bff][(i + (place.walls.indexOf(wall) | 0)) % 3]);
+          add("solid", t, 2.15, 0.115, 0.08, 1.28, 0.03, base);
+          add("solid", t, 1.36, 0.14, w + 0.4, 0.14, 0.26, trim);
+        }
+        for (const [name, material] of [["solid", solid], ["pane", paneMaterial]]) {
+          const [pos, col] = sets[name];
+          if (!pos.length) continue;
+          const g = new THREE.BufferGeometry();
+          g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+          g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+          g.computeVertexNormals();
+          const mesh = new THREE.Mesh(g, material);
+          wallDetails.push({ mesh, x: (wall.x0 + wall.x1) / 2, z: (wall.z0 + wall.z1) / 2 });
+          wall.m.add(mesh);
+        }
+        info.walls++;
+      }
+  }
+
   /* ---------- mobiliario urbano (ranuras reemplazables desde Blender) ----------
      cada pieza: [x, y, z, ancho, alto, fondo, color, brilla]; frente hacia +Z */
   const PROPS = {
@@ -437,7 +672,7 @@ const CITY = (() => {
     for (let i = -4; i <= 4; i++)
       for (let k = -4; k <= 4; k++)
         for (const [nx, nz] of SIDES) {
-          if (rand() > 0.6) continue;
+          if (rand() > 0.85) continue;
           const t = (rand() - 0.5) * 34,
             x = 60 * i + nx * 20.8 + (nz ? t : 0),
             z = 60 * k + nz * 20.8 + (nx ? t : 0),
@@ -469,6 +704,7 @@ const CITY = (() => {
     if (isRoad(x, z) || water(x, z) || water(wx, wz)) return;
     if (!boxFree(x, z, hw, hd) || !boxFree(wx, wz, 0.8, 0.8)) return;
     if (entrancesNear(x, z, 4.5) || near(props, x, z, 8) || near(PK, x, z, 4) || near(ORBS, x, z, 4)) return;
+    if (near(porches, x, z, 2.1)) return;
     if (near(MK, x, z, 7) || near(SH, x, z, 7) || Math.hypot(x - START.x, z - START.z) < 8) return;
     props.push({ x, z, slot, rot: Math.atan2(nx, nz), hw, hd, h });
   }
@@ -688,6 +924,13 @@ const CITY = (() => {
             placeProp(b, nx, nz, (rand() - 0.5) * (b.w - 2.4));
         }
       }
+      for (const b of BLDL) {
+        if (!b.ground) continue;
+        roofDetail(b);
+        for (const [nx, nz] of SIDES) facadeDetail(b, nx, nz);
+      }
+      parkStructures();
+      enterableWalls();
       streetLife();
       sidewalkBenches();
       for (const [x, z, css] of NEONP) groundLight(x, z, parseInt(css.slice(1), 16), 5.5, 5.5);
@@ -703,6 +946,12 @@ const CITY = (() => {
       if (!materials.glow) return;
       const lit = 0.55 + 0.45 * night;
       materials.glow.color.setScalar(lit);
+      if (paneMaterial) paneMaterial.color.setScalar(0.4 + 0.6 * night);
+      if (now > nearAt) {
+        nearAt = now + 300;
+        const reach = QUALITY.cfg.detail ? 90 : 55;
+        for (const w of wallDetails) w.mesh.visible = Math.hypot(w.x - cam.position.x, w.z - cam.position.z) < reach;
+      }
       materials.sign.color.setScalar(lit);
       // las pantallas "respiran" y a veces parpadean
       materials.board.color.setScalar(lit * (Math.sin(now / 97) > 0.995 ? 0.5 : 0.92 + 0.08 * Math.sin(now / 600)));

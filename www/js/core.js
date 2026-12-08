@@ -5633,7 +5633,7 @@ function motoUpdate(t) {
 function mkCar(t, o, e, n, a) {
   const s = new THREE.Group(),
     r = new THREE.Group(),
-    i = new THREE.MeshLambertMaterial({ color: t });
+    i = new THREE.MeshPhongMaterial({ color: t, specular: 0x4a5a80, shininess: 55 });
   s.add(r);
   const c = (a && a.ty) || "sedan";
   let l = null,

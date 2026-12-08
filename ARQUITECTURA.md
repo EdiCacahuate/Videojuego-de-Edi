@@ -25,6 +25,8 @@
 | `www/js/world/textures.js` | Fachadas |
 | `www/js/world/city.js` | Remates, locales, letreros, mobiliario, papel picado, ajolote |
 | `www/js/world/visual.js` | Engancha lo anterior a cada cuadro dibujado |
+| `www/js/world/nature.js` | Árboles, arbustos, flores y semáforos |
+| `www/js/engine/figures.js` | Personajes y armas en la mano |
 | `www/js/ui/menu_scene.js` | Cámara cinematográfica del menú |
 | `www/js/ui/layout.js` | Posición y tamaño de cada control, perfiles, `cn_controls`, `plain()` |
 | `www/js/ui/hud.js` | Reloj, datos temporales, aviso de dinero, botón sugerido, vibración |
@@ -80,6 +82,20 @@ Son scripts clásicos (sin bundler) que comparten el ámbito global. **El orden 
 - Las plataformas de parkour existen solo mientras dura el reto (`addBox` al empezar, se retiran al terminar). Con un reto en marcha no se guarda.
 - `js/world/progress.js`: `RECORDS`, `STUNTS` (derrapes y saltos), `VINYLS` (25 coleccionables; el índice se guarda, no reordenar), `EXTRAS` (accesorios y premios del vestidor) y el panel de progreso.
 - Los marcadores y escondites se calculan antes de que `CITY.build()` ponga el mobiliario: si añades objetos grandes al escenario, revisa que no los tapen.
+
+## Personajes, vegetación y detalle urbano
+
+- `engine/figures.js` (`FIGURES`): viste a todo lo que cree `human()` (peatones, policías, rivales,
+  gente de locales) y dibuja el arma de la protagonista y de los personajes. El esqueleto no cambia
+  (`userData {aL,aR,lL,lR}`, arma en `aR.children[1]`); se añaden rodillas `kL/kR`. Las cajas originales
+  se esconden por `layers` con `userData.replaced`. Las geometrías se comparten entre personajes.
+- `world/nature.js` (`NATURE`): árboles, arbustos, flores y semáforos por instancias. Los árboles de acera
+  se plantan al terminar `CITY.build()` y sí tienen colisión en el tronco.
+- `world/city.js`: balcones, entradas, locales pequeños, cornisas, tinacos (con colisión), juntas de las
+  estructuras de parkour y ventanas de los locales en los que se puede entrar (hijas de cada muro,
+  para que desaparezcan con el recorte de cámara).
+- **Cuidado:** todo lo que se carga antes de `boot.js` corre con `Math.random` sembrado. Un módulo que cree
+  objetos de Three.js ahí debe usar `RAND0` y restaurarlo, o el mundo se generaría distinto.
 
 ## Calidad gráfica
 - Todo parámetro que cambie según el equipo vive en `QUALITY.PROFILES`. No uses `STY.q` en código nuevo.

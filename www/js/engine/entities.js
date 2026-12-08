@@ -40,11 +40,27 @@ const ENTITIES = (() => {
       idle: ["idle", "quieto"],
       walk: ["walk", "caminar"],
       run: ["run", "correr"],
+      jump: ["jump", "saltar"],
+      swim: ["swim", "nadar"],
+      climb: ["climb", "escalar"],
+      drive: ["drive", "conducir"],
+      aim: ["aim", "apuntar"],
     })) {
       const clip = data.clips.find((c) => names.includes(c.name.toLowerCase()));
       if (clip) actions[key] = mixer.clipAction(clip);
     }
-    hero = { mixer, actions, current: null };
+    // si el modelo tiene un hueso u objeto en la mano derecha, el arma se ve en ella
+    let hand = null;
+    model.traverse((o) => {
+      if (!hand && /^(mano_?derecha|hand_?r|mixamorigrighthand|righthand)$/i.test(o.name)) hand = o;
+    });
+    let weapon = null;
+    if (hand) {
+      weapon = new THREE.Mesh(FIGURES.weaponGeo(0), FIGURES.material);
+      weapon.userData.custom = weapon.userData.noLod = true;
+      hand.add(weapon);
+    }
+    hero = { mixer, actions, current: null, weapon, y: player.position.y };
   }
 
   function animateHero(now) {
@@ -53,8 +69,17 @@ const ENTITIES = (() => {
     lastX = player.position.x;
     lastZ = player.position.z;
     speed += (Math.min(20, d / dt) - speed) * 0.2;
-    const want = speed > 7 ? "run" : speed > 0.6 ? "walk" : "idle";
-    const action = hero.actions[want] || hero.actions.idle;
+    const rise = Math.abs(player.position.y - hero.y) / dt;
+    hero.y = player.position.y;
+    const move = speed > 7 ? "run" : speed > 0.6 ? "walk" : "idle";
+    // de lo más específico a lo más general; sin su animación se usa la de caminar o estar quieto
+    const want =
+      inCar || inBoat ? "drive" : PS.swim ? "swim" : PS.climb || PS.hang ? "climb" : rise > 1.5 ? "jump" : AIM.on ? "aim" : move;
+    const action = hero.actions[want] || hero.actions[move] || hero.actions.idle;
+    if (hero.weapon) {
+      hero.weapon.visible = cur < 6 && !inCar && !inBoat && !PS.swim && !PS.climb && !PS.hang;
+      if (hero.weapon.visible) hero.weapon.geometry = FIGURES.weaponGeo(cur);
+    }
     if (action && action !== hero.current) {
       if (hero.current) hero.current.fadeOut(0.18);
       action.reset().fadeIn(0.18).play();
