@@ -69,6 +69,12 @@ Son scripts clásicos (sin bundler) que comparten el ámbito global. **El orden 
   objetos que se usan y decoración. Para un lugar nuevo, añade su entrada en `PLACE.RULES`;
   para un objeto nuevo, su función en `USE`, su texto en `LABELS` y su punto en `addSpots()`.
 
+## Peatones
+- `js/ai/people.js` (`PEOPLE`): seis caracteres (paseante, apurado, sociable, curioso, miedoso, valiente) definidos en `KINDS`. Estado en `t.act`.
+- Avisar de un suceso: `scare(x, z, radio, tipo)` con tipo `explosion`, `shot`, `violence`, `fight`, `crash`, `chase` o `armed`. Cada carácter reacciona distinto.
+- `CITY.benches` y `CITY.sights` (de `world/city.js`) son las bancas y los aparadores que usan para sentarse y mirar. Una banca nueva debe quedar fuera del arroyo (la calle empieza a 23 m del centro de la manzana; las aceras y rutas van a 21,7 m).
+- `PEOPLE.populate()` reubica a quienes quedaron muy lejos, fuera de la vista, sin crear personajes nuevos.
+
 ## Calidad gráfica
 - Todo parámetro que cambie según el equipo vive en `QUALITY.PROFILES`. No uses `STY.q` en código nuevo.
 - Jugador: `STY.pro` (`auto`, `eco`, `bal`, `high`, `max`) y `STY.fps` (0 según perfil, 30 o 60).

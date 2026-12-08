@@ -8,6 +8,8 @@ const CITY = (() => {
   const NEON = [0xff3fae, 0x2ee6ff, 0xffc23d, 0x9b6bff, 0x4dffa6];
   const CHUNK = 120;
   const info = { props: 0, signs: 0, flags: 0, crowns: 0, colliders: [], placements: 0 };
+  const benches = [], // sitios donde sentarse
+    sights = []; // aparadores y máquinas donde detenerse a mirar
 
   /* ---------- acumuladores de geometría ---------- */
   const buckets = { lit: new Map(), glow: new Map(), sign: new Map(), board: new Map() };
@@ -292,6 +294,9 @@ const CITY = (() => {
         accent = pick(NEON),
         glass = pick([0xffd08a, 0x8fe9ff, 0xff9bd6]);
       slab("lit", 0, 1.35, 0.06, len + 0.5, 2.7, 0.12, 0x1d1832);
+      const [sx, sz] = along(0, 1.5),
+        [wallX, wallZ] = along(0, 0);
+      sights.push({ x: sx, z: sz, lx: wallX, lz: wallZ });
       const bays = Math.max(2, Math.round(len / 2.2));
       for (let i = 0; i < bays; i++) {
         const t = -len / 2 + (len / bays) * (i + 0.5);
@@ -407,8 +412,50 @@ const CITY = (() => {
     },
   };
   const props = [];
-  function placeProp(b, nx, nz, t) {
-    const slot = pick(["maquina", "banca", "jardinera", "kiosko", "bote", "banca", "jardinera"]),
+  /* más sitios donde la gente se sienta o se detiene a mirar */
+  function streetLife() {
+    for (const b of BLDL) {
+      if (!b.ground) continue;
+      for (const [nx, nz] of SIDES) {
+        const half = b.w / 2;
+        if (!facesRoad(b.x + nx * half, b.z + nz * half, nx, nz)) continue;
+        const t = (rand() - 0.5) * (b.w - 2.4);
+        if (rand() < 0.4) placeProp(b, nx, nz, t, "banca");
+        else if (rand() < 0.75) {
+          const wallX = b.x + nx * half + (nz ? t : 0),
+            wallZ = b.z + nz * half + (nx ? t : 0),
+            x = wallX + nx * 1.5,
+            z = wallZ + nz * 1.5;
+          if (!water(x, z) && !isRoad(x, z) && boxFree(x, z, 0.5, 0.5) && !entrancesNear(x, z, 3.5))
+            sights.push({ x, z, lx: wallX, lz: wallZ });
+        }
+      }
+    }
+  }
+  /* bancas sueltas en las aceras (la calle empieza a 23 m del centro de cada manzana), mirando a la calle */
+  function sidewalkBenches() {
+    for (let i = -4; i <= 4; i++)
+      for (let k = -4; k <= 4; k++)
+        for (const [nx, nz] of SIDES) {
+          if (rand() > 0.6) continue;
+          const t = (rand() - 0.5) * 34,
+            x = 60 * i + nx * 20.8 + (nz ? t : 0),
+            z = 60 * k + nz * 20.8 + (nx ? t : 0),
+            hw = nz ? 1 : 0.35,
+            hd = nz ? 0.35 : 1,
+            fx = x + nx * 1.4,
+            fz = z + nz * 1.4;
+          if (Math.abs(x) > 262 || Math.abs(z) > 262 || isRoad(x, z) || isRoad(fx, fz) || water(x, z) || water(fx, fz) || beachZone(x, z)) continue;
+          // solo en la orilla de una calle de verdad y con paso libre alrededor
+          if (![5, 7, 9].some((d) => isRoad(x + nx * d, z + nz * d))) continue;
+          if (!boxFree(x, z, hw, hd) || !boxFree(fx, fz, 0.7, 0.7) || blocked(fx, fz)) continue;
+          if (entrancesNear(x, z, 4.5) || near(props, x, z, 9) || near(PK, x, z, 4) || near(ORBS, x, z, 4)) continue;
+          if (near(MK, x, z, 7) || near(SH, x, z, 7) || near(cars, x, z, 4, (c) => c.g.position.x, (c) => c.g.position.z) || Math.hypot(x - START.x, z - START.z) < 8) continue;
+          props.push({ x, z, slot: "banca", rot: Math.atan2(nx, nz), hw, hd, h: 0.95 });
+        }
+  }
+  function placeProp(b, nx, nz, t, forced) {
+    const slot = forced || pick(["maquina", "banca", "jardinera", "kiosko", "bote", "banca", "jardinera"]),
       [w, h, d] = PROPS[slot].size,
       out = d / 2 + 0.04,
       half = b.w / 2;
@@ -435,6 +482,12 @@ const CITY = (() => {
         for (const [x, y, z, w, h, d, hex, glows] of PROPS[p.slot].boxes)
           cube(glows ? "glow" : "lit", p.x + x * cos + z * sin, y, p.z - x * sin + z * cos, sin ? d : w, h, sin ? w : d, hex);
       }
+      const nx = Math.sin(p.rot),
+        nz = Math.cos(p.rot);
+      if (p.slot === "banca")
+        benches.push({ id: benches.length, x: p.x + nx * 0.08, z: p.z + nz * 0.08, fx: p.x + nx * 1.4, fz: p.z + nz * 1.4, rot: p.rot });
+      else if (p.slot === "maquina" || p.slot === "kiosko")
+        sights.push({ x: p.x + nx * 1.4, z: p.z + nz * 1.4, lx: p.x, lz: p.z });
       const collider = addBox(p.x - p.hw, p.x + p.hw, p.z - p.hd, p.z + p.hd, Math.min(p.h, 1.9));
       collider.nograb = true;
       info.colliders.push(collider);
@@ -616,6 +669,8 @@ const CITY = (() => {
 
   return {
     info,
+    benches,
+    sights,
     get pools() {
       return pools;
     },
@@ -633,6 +688,8 @@ const CITY = (() => {
             placeProp(b, nx, nz, (rand() - 0.5) * (b.w - 2.4));
         }
       }
+      streetLife();
+      sidewalkBenches();
       for (const [x, z, css] of NEONP) groundLight(x, z, parseInt(css.slice(1), 16), 5.5, 5.5);
       papelPicado();
       hologram();

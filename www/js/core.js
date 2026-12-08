@@ -5866,7 +5866,7 @@ function boom(t, o, e) {
           carDmg(n, 40 * t));
       }
     }
-  scare(t, o, 40);
+  scare(t, o, 40, "explosion");
 }
 spawnCars();
 const stuntSafe = (t) => t.stunt || t.safe > 0;
@@ -5944,6 +5944,7 @@ function carDmg(t, o) {
   }
 }
 function crash(t, o, e, n) {
+  o > 9 && PEOPLE.event("crash", e, n, 26);
   if (
     (sparks(e, n, Math.min(10, 0 | o)),
     t.moto && t === inCar && o > 13 && !stuntSafe(t) && !t.dead && !CHEAT.on)
@@ -8769,6 +8770,7 @@ function spawnEnemy(t) {
     t.g.rotation.set(0, 0, 0),
     (t.stm = 0),
     (t.fs = 0),
+    "undefined" != typeof PEOPLE && PEOPLE.reset(t), // al arrancar el mundo aún no existe
     (t.fall = void 0),
     (t.px = void 0),
     (t.sees = !1),
@@ -8956,27 +8958,6 @@ function homePt(t) {
   }
   return roadPt();
 }
-function scare(t, o, e) {
-  for (const n of enemies)
-    if (n.civ && !n.dead && (!n.stay || !n.stay.lying)) {
-      const a = n.g.position.x - t,
-        s = n.g.position.z - o,
-        r = Math.hypot(a, s);
-      if (r < e) {
-        (n.fl > 0 ||
-          n.cow > 0 ||
-          n.kd > 0 ||
-          !(r < 9) ||
-          !(r > 2.5) ||
-          !(Math.random() < 0.35) ||
-          (inCar && r < 14) ||
-          (n.cow = 1 + 1.6 * Math.random()),
-          (n.fl = 3.5 + 1.5 * Math.random()));
-        const t = Math.atan2(a, s) + 0.7 * (Math.random() - 0.5);
-        ((n.fx = Math.sin(t)), (n.fz = Math.cos(t)));
-      }
-    }
-}
 function walkScore(t, o, e, n) {
   const a = Math.ceil(Math.hypot(e - t, n - o) / 1.6);
   let s = 0;
@@ -9021,12 +9002,12 @@ function civPt(t) {
     const t = clamp(a + rnd(-1, 2), -4, 4),
       l = clamp(s + rnd(-1, 2), -4, 4),
       f = rnd(0, 4);
-    let p = 60 * t + (f < 2 ? (f ? 23 : -23) : 40 * R()),
-      h = 60 * l + (f < 2 ? 40 * R() : 2 == f ? 23 : -23);
+    let p = 60 * t + (f < 2 ? (f ? 21.7 : -21.7) : 40 * R()),
+      h = 60 * l + (f < 2 ? 40 * R() : 2 == f ? 21.7 : -21.7);
     Math.random() < 0.65 &&
       (f < 2
-        ? (h = clamp(o.z + 50 * R(), 60 * l - 23, 60 * l + 23))
-        : (p = clamp(o.x + 50 * R(), 60 * t - 23, 60 * t + 23)));
+        ? (h = clamp(o.z + 50 * R(), 60 * l - 21.7, 60 * l + 21.7))
+        : (p = clamp(o.x + 50 * R(), 60 * t - 21.7, 60 * t + 21.7)));
     const d = Math.hypot(p - o.x, h - o.z);
     if (d < 7 || d > 50 || blocked(p, h)) continue;
     const u = walkScore(o.x, o.z, p, h);
@@ -9048,76 +9029,6 @@ function civPt(t) {
       }
     }
   (r || (r = roadPt()), (t.tx = r.x), (t.tz = r.z));
-}
-function civAI(t, o) {
-  const e = t.g,
-    n = e.position,
-    a = e.userData;
-  if (
-    ((t.fl -= o),
-    void 0 === t.ws &&
-      ((t.ws = 1.15 + 0.75 * Math.random()),
-      (t.pause = 0),
-      (t.wary = 0),
-      (t.cow = 0)),
-    t.cow > 0)
-  )
-    return (
-      (t.cow -= o),
-      (e.rotation.x = 0.32),
-      (a.aL.rotation.x = a.aR.rotation.x = -2.7),
-      (a.lL.rotation.x = 0.5),
-      (a.lR.rotation.x = -0.2),
-      (t.fl = Math.max(t.fl, 2.5)),
-      void (
-        t.cow <= 0 &&
-        ((e.rotation.x = 0), (a.aL.rotation.x = a.aR.rotation.x = 0))
-      )
-    );
-  let s, r;
-  if (t.fl > 0) {
-    if (
-      ((t.wary = 7),
-      (t.pause = 0),
-      (s = stepTo(t, n.x + 6 * t.fx, n.z + 6 * t.fz, 6.5, o)),
-      (r = 6.5),
-      (t.stT = (t.stT || 0) + o),
-      t.stT > 0.8)
-    ) {
-      if (t.stP && Math.hypot(n.x - t.stP[0], n.z - t.stP[1]) < 1.3) {
-        const o = Math.random() < 0.5 ? 1 : -1,
-          e = t.fx;
-        ((t.fx = -t.fz * o), (t.fz = e * o));
-      }
-      ((t.stT = 0), (t.stP = [n.x, n.z]));
-    }
-  } else {
-    if (t.stay) return void civStay(t, o);
-    if (t.pause > 0)
-      return (
-        (t.pause -= o),
-        walk(e, 0, 0),
-        (e.rotation.y += Math.sin(0.9 * tm + 9 * t.ws) * o * 0.8),
-        void (t.pause <= 0 && civPt(t))
-      );
-    if (((t.wary -= o), Math.hypot(t.tx - n.x, t.tz - n.z) < 2.2)) {
-      if (t.wary <= 0 && !t.lake && Math.random() < 0.28)
-        return void (t.pause = 1.5 + 4 * Math.random());
-      civPt(t);
-    }
-    ((r = t.wary > 0 ? 2.7 : t.ws),
-      (s = stepTo(t, t.tx, t.tz, r, o)),
-      (t.stT = (t.stT || 0) + o),
-      t.stT > 1.6 &&
-        (t.stP &&
-          Math.hypot(n.x - t.stP[0], n.z - t.stP[1]) < 0.45 * r &&
-          civPt(t),
-        (t.stT = 0),
-        (t.stP = [n.x, n.z])));
-  }
-  ((e.rotation.y +=
-    wrap(s - e.rotation.y) * Math.min(1, (r > 3 ? 10 : 5.5) * o)),
-    walk(e, tm * (r > 3 ? 14 : 3.6 + 2.8 * r), r > 3 ? 1 : 0.32 + 0.15 * r));
 }
 function civStay(t, o) {
   const e = t.g,
@@ -9158,7 +9069,7 @@ function killEnemy(t, o, e) {
   if (t.civ)
     return (
       e || report(o ? "runover" : "assault", n, a),
-      scare(n, a, 30),
+      scare(n, a, 30, "violence"),
       void flt("¡Civil herido!", n, 3, a, "#ff6a6a")
     );
   ("ai" !== e &&
@@ -12866,7 +12777,7 @@ function punch() {
         (o.stmCd = 0),
         stumble(o, a, s, 5),
         o.civ &&
-          (scare(t.x, t.z, 14),
+          (scare(t.x, t.z, 14, "violence"),
           tm - (void 0 === o.repT ? -99 : o.repT) > 6 &&
             ((o.repT = tm), report("assault", n.x, n.z)))));
 }
@@ -12945,7 +12856,7 @@ function rocketSpawn(t, o, e, n, a, s, r) {
     INTERIORS.shot(),
     shotFired(i.x, i.z),
     FOES.hear(i.x, i.z, 55, "shot"),
-    scare(i.x, i.z, 45),
+    scare(i.x, i.z, 45, "shot"),
     sfxShot(5));
 }
 function rocketHit(t) {
@@ -13441,7 +13352,7 @@ function shotExtras(t, o, e, n) {
     INTERIORS.shot(),
     shotFired(a.x, a.z),
     FOES.hear(a.x, a.z, 38, "shot"),
-    scare(a.x, a.z, 45),
+    scare(a.x, a.z, 45, "shot"),
     sfxShot(cur));
 }
 function fireAimed(t) {
@@ -17943,7 +17854,7 @@ function update(t, o) {
       t && zoneToast(s.name + (stars > 0 ? " · a cubierto" : "")));
   }
   if (
-    (inCar && inCar.sp > 16 && scare(n.x, n.z, 12),
+    (PEOPLE.tick(t),
     npcStep(t, n, e),
     sirenYield(t),
     npcCollide(t, n, e),
@@ -20776,7 +20687,7 @@ function fightAI(t, o) {
       2.2,
     ),
       sfxFoe(s.x, s.z),
-      scare(s.x, s.z, 26),
+      scare(s.x, s.z, 26, "fight"),
       o && ((e.hp -= 20), e.hp <= 0 && killEnemy(e, !1, "ai")));
   }
   return !0;
@@ -21232,7 +21143,7 @@ const siren = (t, o, e, n) => {
         return (
           dust(e.x, 0, e.z, 10, 4),
           noise(0.6, 500, 0.12, "lowpass", 0.7),
-          scare(e.x, e.z, 9),
+          scare(e.x, e.z, 9, "crash"),
           "Hay un herido: acércate a pie para auxiliarlo"
         );
       },
@@ -21422,7 +21333,7 @@ const siren = (t, o, e, n) => {
           (t.A = s),
           (t.B = r),
           (t.k0 = PROG.stats.kills),
-          scare(e.x, e.z, 30),
+          scare(e.x, e.z, 30, "fight"),
           "Dos bandas a tiros: intervén o aléjate"
         );
       },
