@@ -3884,12 +3884,12 @@ function nextPhase() {
     void 0 === todTo && (todTo = 0.05),
     msg(
       todTo < 0.2
-        ? "☀ Amanece: día"
+        ? "Amanece: día"
         : todTo < 0.55
-          ? "🌇 Atardecer"
+          ? "Atardecer"
           : todTo < 0.9
-            ? "🌙 Noche"
-            : "🌅 Madrugada",
+            ? "Noche"
+            : "Madrugada",
       1200,
     ));
 }
@@ -4560,7 +4560,7 @@ function audioTick() {
 function setMusic(t, o) {
   ((STY.mu = t ? 1 : 0),
     saveCfg(),
-    o || msg(t ? "🎵 Música activada" : "🎵 Música apagada", 1e3),
+    o || msg(t ? "Música activada" : "Música apagada", 1e3),
     refreshCfg());
 }
 function engineAudio(t) {
@@ -4786,9 +4786,9 @@ let msgT = 0;
 function msg(t, o) {
   const e = $("msg");
   ((e.textContent = t),
-    (e.style.opacity = 1),
+    (e.className = "on"),
     clearTimeout(msgT),
-    (msgT = setTimeout(() => (e.style.opacity = 0), o || 2e3)));
+    (msgT = setTimeout(() => (e.className = ""), o || 2e3)));
 }
 const fv = new THREE.Vector3();
 function flt(t, o, e, n, a) {
@@ -4899,7 +4899,7 @@ function applyCrime(t, o, e) {
   const a = pp();
   ((WANT.x = a.x),
     (WANT.z = a.z),
-    flt("🚨 " + n.t, o, 4.4, e, "#ff6a6a"),
+    flt(n.t, o, 4.4, e, "#ff6a6a"),
     tone(880, 440, 0.22, "square", 0.035));
 }
 function report(t, o, e) {
@@ -4918,10 +4918,10 @@ function report(t, o, e) {
   a
     ? WANT.pend.some((o) => o.k == t) ||
       (WANT.pend.push({ k: t, x: o, z: e, t: 2, w: a }),
-      flt("📱 ¡Testigo!", a.g.position.x, 3.8, a.g.position.z, "#ffd33d"),
+      flt("¡Testigo!", a.g.position.x, 3.8, a.g.position.z, "#ffd33d"),
       sfx([900, 700, 900]))
     : tm - WANT.quietT > 8 &&
-      ((WANT.quietT = tm), flt("🤫 Sin testigos", o, 3.8, e, "#9ff6ff"));
+      ((WANT.quietT = tm), flt("Sin testigos", o, 3.8, e, "#9ff6ff"));
 }
 function shotFired(t, o) {
   const e = WANT.shots;
@@ -5744,7 +5744,7 @@ function motoUpdate(t) {
           (o.sh = 1.6),
           (shake = Math.max(shake, 0.9)),
           (camDip = Math.max(camDip, 0.4)),
-          msg("💥 ¡Saliste volando de la moto!", 1600));
+          msg("¡Saliste volando de la moto!", 1600));
       }
     }
   }
@@ -5954,7 +5954,7 @@ function boom(t, o, e) {
   (snd(45, 0.7, "sawtooth", 0.2),
     snd(90, 0.4, "square", 0.1),
     (shake = Math.max(shake, 0.9)),
-    flt("💥", t, 3.5, o, "#ffb04d"));
+    flt("", t, 3.5, o, "#ffb04d"));
   const n = pp(),
     a = Math.hypot(n.x - t, n.y || 0, n.z - o);
   a < 10 && e !== inCar && hp > 0 && hurt(Math.round(28 * (1 - a / 10)), t, o);
@@ -6025,7 +6025,7 @@ function stuntLand(t, o) {
         (nitro = Math.min(100, nitro + 25 * o)),
         combo("Giro aéreo ×" + t, 45 * o),
         banner(
-          "🌀 Giro " + 360 * o + "° ×" + t,
+          "Giro " + 360 * o + "° ×" + t,
           "+$" + e + " · nitro +" + 25 * o,
           "#ffd33d",
         ),
@@ -6527,8 +6527,8 @@ function launchBoat(t, o, e) {
       ((CDW.trickTip = tm),
       msg(
         document.body.classList.contains("tc")
-          ? "🤸 En el aire: joystick = giros y mortales · SPRINT = superman"
-          : "🤸 En el aire: A/D = 360 · W/S = mortal · Shift = superman. Suelta antes de caer",
+          ? "En el aire: joystick = giros y mortales · SPRINT = superman"
+          : "En el aire: A/D = 360 · W/S = mortal · Shift = superman. Suelta antes de caer",
         2600,
       )),
     !0
@@ -6596,7 +6596,7 @@ function landBoat(t) {
       (cbN = 0),
       (cbT = 0),
       boatDmg(t, 7),
-      void (inBoat === t && msg("💦 ¡Aterrizaje chueco!", 1100))
+      void (inBoat === t && msg("¡Aterrizaje chueco!", 1100))
     );
   shake = Math.max(shake, 0.15 + 0.2 * f);
   const p = [];
@@ -6615,7 +6615,7 @@ function landBoat(t) {
       (tired = !1),
       combo(o, h),
       sfx([600, 850, 1150, 1500]),
-      msg("🤸 " + o + " Aterrizaje limpio", 1300),
+      msg(o + " Aterrizaje limpio", 1300),
       (t.tricks = (t.tricks || 0) + 1));
   } else
     o.t > 0.95 &&
@@ -7361,7 +7361,7 @@ function spawnCopBoat(t) {
     )
       return (
         mkBoat("lancha", n, a, s, { police: !0, out: 0 }),
-        msg("🚤 ¡Lancha policial a la vista!", 1800),
+        msg("¡Lancha policial a la vista!", 1800),
         !0
       );
   }
@@ -8620,7 +8620,7 @@ function endMission(t) {
       sfx([523, 659, 784, 1047]),
       flt("+$" + t, pp().x, 4, pp().z, "#7dff8a"),
       note(
-        "✔ MISIÓN COMPLETADA",
+        "MISIÓN COMPLETADA",
         e +
           " · +$" +
           t +
@@ -8635,7 +8635,7 @@ function endMission(t) {
     (PROG.stats.fail++,
       msg(
         6 == o.ty
-          ? "Misión fallida · vuelve al marcador ★ para reintentar"
+          ? "Misión fallida · vuelve al marcador para reintentar"
           : "Misión fallida",
         2400,
       ),
@@ -8774,7 +8774,7 @@ function missionUpdate(t, o) {
     : ((mis.wp = e),
       ($("mis").style.display = "block"),
       ($("mis").textContent =
-        MT[mis.ty] + " · " + n + " · ⏱ " + Math.ceil(mis.t) + "s"),
+        MT[mis.ty] + " · " + n + " · " + Math.ceil(mis.t) + "s"),
       e
         ? ((wpM.visible = !0), wpM.position.set(e.x, 8, e.z))
         : (wpM.visible = !1));
@@ -8827,10 +8827,10 @@ function pickups(t, o) {
         (tired = !1),
         (boost = 6),
         inCar && (nitro = Math.min(100, nitro + 50)),
-        flt("⚡ ¡Adrenalina!", n.x, n.y + 3, n.z, "#ff8cf5"));
+        flt("¡Adrenalina!", n.x, n.y + 3, n.z, "#ff8cf5"));
     else if ("chest" == n.t)
       ((money += n.v),
-        flt("🧰 Cofre +$" + n.v, n.x, n.y + 2.8, n.z, "#ffc04d"),
+        flt("Cofre +$" + n.v, n.x, n.y + 2.8, n.z, "#ffc04d"),
         n.y < 0
           ? comboCd("¡Botín a flote!", 20, 6)
           : n.y >= 1.5 && !inCar && comboCd("Tesoro en las alturas", 25, 6));
@@ -9790,8 +9790,8 @@ function startHang(t) {
       ((CDW.hangTip = tm),
       msg(
         document.body.classList.contains("tc")
-          ? "✊ Colgada · SALTO o adelante: trepar · atrás: soltar"
-          : "✊ Colgada · Espacio o W: trepar · S: soltarte",
+          ? "Colgada · SALTO o adelante: trepar · atrás: soltar"
+          : "Colgada · Espacio o W: trepar · S: soltarte",
         2400,
       )));
 }
@@ -9900,8 +9900,8 @@ function startSwim(t) {
       ((CDW.swimTip = tm),
       msg(
         document.body.classList.contains("tc")
-          ? "🏊 Nadando"
-          : "🏊 Nadando · Shift: rápido · Espacio: subir a tierra",
+          ? "Nadando"
+          : "Nadando · Shift: rápido · Espacio: subir a tierra",
         2200,
       )));
 }
@@ -11171,8 +11171,8 @@ function ladOn(t, o) {
       ((CDW.ladTip = tm),
       msg(
         document.body.classList.contains("tc")
-          ? "🪜 Joystick: subir/bajar · SALTO: soltarse"
-          : "🪜 W/S: subir y bajar · Shift: rápido · Espacio: soltarse",
+          ? "Joystick: subir/bajar · SALTO: soltarse"
+          : "W/S: subir y bajar · Shift: rápido · Espacio: soltarse",
         2400,
       )));
 }
@@ -11641,7 +11641,7 @@ function enterPocket(t) {
     }),
     fadeFx(),
     tone(300, 760, 0.18, "square", 0.04),
-    zoneToast("🚪 " + r + (stars > 0 ? " · a cubierto" : "")));
+    zoneToast(r + (stars > 0 ? " · a cubierto" : "")));
 }
 function leaveRoom() {
   const t = PS.pk;
@@ -11668,7 +11668,7 @@ function pocketExit(t) {
         (face = camA = Math.atan2(-e.n[0], -e.n[1])),
         fadeFx(),
         sfx([400, 600, 900]),
-        void msg("🛗 Azotea · " + Math.round(n.top) + " m", 1500)
+        void msg("Azotea · " + Math.round(n.top) + " m", 1500)
       );
   }
   (resetPS(0),
@@ -11866,8 +11866,8 @@ function boardHeli() {
     sfx([300, 420, 560]),
     msg(
       document.body.classList.contains("tc")
-        ? "🚁 SALTO: ascender · SPRINT: descender · joystick: volar y girar"
-        : "🚁 Espacio: ascender · Shift: descender · W/S: avanzar · A/D: girar · F: bajar",
+        ? "SALTO: ascender · SPRINT: descender · joystick: volar y girar"
+        : "Espacio: ascender · Shift: descender · W/S: avanzar · A/D: girar · F: bajar",
       4200,
     ));
 }
@@ -11933,7 +11933,7 @@ function exitHeli() {
       (player.visible = !0),
       (PS.gr = !1),
       (PS.jumped = !0),
-      msg("🚀 ¡Salto con jetpack! Mantén Espacio", 1700),
+      msg("¡Salto con jetpack! Mantén Espacio", 1700),
       !0
     );
   }
@@ -12112,11 +12112,11 @@ function jetEquip(t) {
     (t.beam.visible = !1),
     (jetMesh.visible = !0),
     sfx([500, 700, 950, 1300]),
-    flt("🚀 ¡JETPACK!", t.x, t.y + 4, t.z, "#ff9a3d"),
+    flt("¡JETPACK!", t.x, t.y + 4, t.z, "#ff9a3d"),
     msg(
       document.body.classList.contains("tc")
-        ? "🚀 Jetpack: salta y mantén SALTO para volar · SPRINT en el aire: planear"
-        : "🚀 Jetpack: salta y mantén Espacio para volar · Shift en el aire: planear · el combustible se recarga",
+        ? "Jetpack: salta y mantén SALTO para volar · SPRINT en el aire: planear"
+        : "Jetpack: salta y mantén Espacio para volar · Shift en el aire: planear · el combustible se recarga",
       4800,
     ));
 }
@@ -12311,11 +12311,11 @@ function takeOrb(t) {
     sfxOrb(orbN),
     fxAdd(t.x, t.y, t.z, 4587504, 2.6, 0.4, !1, 0),
     PS.gr || inCar || PS.heli || combo("Orbe al vuelo", 15),
-    banner("◈ Orbe " + orbN + "/" + ORBS.length, "+$" + o, "#45fff0"),
+    banner("Orbe " + orbN + "/" + ORBS.length, "+$" + o, "#45fff0"),
     orbN == ORBS.length
-      ? ((money += 5e3), msg("🏆 ¡TODOS LOS ORBES NEÓN! +$5000", 3600))
+      ? ((money += 5e3), msg("¡TODOS LOS ORBES NEÓN! +$5000", 3600))
       : orbN % 10 == 0 &&
-        ((money += 500), msg("◈ " + orbN + " orbes · bono +$500", 2200)));
+        ((money += 500), msg(orbN + " orbes · bono +$500", 2200)));
 }
 function sfxOrb(t) {
   const o = 620 * Math.pow(2, (t % 8) / 12);
@@ -12933,7 +12933,7 @@ function hudUpdate() {
     ((HUDC.stars = stars), ($("stars").innerHTML = ""));
     for (let t = 0; t < 5; t++) {
       const o = document.createElement("span");
-      ((o.textContent = t < stars ? "★" : "☆"),
+      ((o.innerHTML = ICON("star")),
         t < stars && (o.className = "f"),
         $("stars").appendChild(o));
     }
@@ -13376,7 +13376,7 @@ function aimUpdate(t) {
     ? AIM.warned ||
       ((AIM.warned = !0),
       msg(
-        "✋ Manos vacías: saca un arma para apuntar (" +
+        "Manos vacías: saca un arma para apuntar (" +
           (document.body.classList.contains("tc")
             ? "botón ARMA"
             : PAD.on && PAD.last
@@ -13900,12 +13900,12 @@ function padPoll(t) {
       padRelease(),
       padClearFocus(),
       document.body.classList.remove("pad"),
-      msg("🎮 Mando desconectado · sigue con teclado o táctil", 2600))
+      msg("Mando desconectado · sigue con teclado o táctil", 2600))
     );
   PAD.on ||
     ((PAD.on = !0),
     (PAD.prev = []),
-    msg("🎮 Mando conectado · botón Menú: ajustes y controles", 3200));
+    msg("Mando conectado · botón Menú: ajustes y controles", 3200));
   const e = o.buttons,
     n = (t) => (e[t] ? e[t].value : 0),
     a = e.map((t, o) =>
@@ -14038,6 +14038,21 @@ function padMenu(t, o, e) {
         (padClearFocus(),
         WARD.on && o(1) ? (leaveWard(), refreshCfg()) : closeCfg()));
 }
+/* traduce una pista de teclado a los botones táctiles visibles en ese momento */
+function touchTip(t) {
+  if (!t) return t;
+  // al volante los botones ya dicen qué hacen
+  if (t.includes("Espacio: derrape · Shift: nitro")) return "";
+  if (t.startsWith("Shift: turbo")) return "En el aire: joystick = trucos";
+  if (t.includes("W/S: avanzar · A/D: girar")) return "Joystick: volar y girar";
+  return t
+    .replace("Pulsa F", () => "Toca " + CONTEXT.useLabel())
+    .replace("Pulsa G", () => "Toca " + CONTEXT.actLabel())
+    .replace("A/D: gira", "joystick: gira")
+    .replace("W/S: trepar", "Joystick: trepar")
+    .replace("Shift:", "SPRINT:")
+    .replace(/Espacio/g, "SALTO");
+}
 function padTip(t) {
   return t
     .replace(
@@ -14071,7 +14086,7 @@ function applyCode() {
     return (
       ($("codemsg").className = ""),
       void ($("codemsg").textContent = t.value.trim()
-        ? "✖ Código incorrecto"
+        ? "Código incorrecto"
         : "Escribe un código")
     );
   ((t.value = ""), t.blur(), closeCfg(), cheatOn());
@@ -14084,14 +14099,14 @@ function cheatOn() {
     (WANT.pend.length = 0),
     cheatTick(),
     banner(
-      "🥜 ¡CACAHUATE!",
+      "¡CACAHUATE!",
       "Todas las armas · invencible · sin límites",
       "#ffd33d",
     ),
     later(1800, () => {
       CHEAT.on &&
         msg(
-          "🥜 TRUCOS ACTIVADOS · en Ajustes tienes herramientas de prueba",
+          "TRUCOS ACTIVADOS · en Ajustes tienes herramientas de prueba",
           3600,
         );
     }),
@@ -14139,7 +14154,7 @@ function testTool(t) {
         (stars = 0),
         (prevStars = 0),
         (WANT.pend.length = 0),
-        msg("★ Búsqueda eliminada", 1400));
+        msg("Búsqueda eliminada", 1400));
     else if ("off" == t) cheatOff();
     else if ("die" == t) (cheatOff(), hurt(999));
     else if ("lake" == t)
@@ -14148,7 +14163,7 @@ function testTool(t) {
         pushOut(player.position, 0.6, 0),
         (face = camA = -1.75),
         (player.rotation.y = face),
-        msg("🎡 Laguna Neón: el lanzacohetes está en la isla", 3e3));
+        msg("Laguna Neón: el lanzacohetes está en la isla", 3e3));
     else if ("ramp" == t) {
       warpOut();
       const t = RP[0],
@@ -14157,7 +14172,7 @@ function testTool(t) {
         (player.visible = !1),
         player.position.copy(o.g.position),
         (camA = 0),
-        msg("🏁 Acelera de frente: la rampa se despliega sola", 3200));
+        msg("Acelera de frente: la rampa se despliega sola", 3200));
     } else if ("wramp" == t) {
       const t = BOATS.find(
           (t) => "moto" == t.ty && !t.ai && !t.police && !t.dead,
@@ -14176,7 +14191,7 @@ function testTool(t) {
         (t.ay = 0),
         player.position.copy(t.g.position),
         boardBoat(t),
-        msg("🌊 Acelera hacia la rampa naranja", 3e3));
+        msg("Acelera hacia la rampa naranja", 3e3));
     }
 }
 function refreshInv() {
@@ -14191,28 +14206,28 @@ function refreshInv() {
           else {
             const t = WSPOTS.find((t) => t.w == o);
             $("invnote").textContent =
-              "🔒 " + WP[o].n + (t ? " · está en: " + t.place : "");
+              "Bloqueada: " + WP[o].n + (t ? " · está en: " + t.place : "");
           }
           refreshInv();
         }));
     }
   for (const o of t.querySelectorAll("button")) {
     const t = +o.dataset.wp;
-    ((o.textContent =
-      (OWN[t] ? WP[t].ic + " " : "🔒 ") +
-      WKEY(t) +
-      " " +
+    ((o.innerHTML =
+      ICON(OWN[t] ? WP[t].ic : "lock") +
+      "<span>" +
       WP[t].n +
       (OWN[t] && t != HANDS
         ? " (" + (AM[t] === 1 / 0 ? "∞" : AM[t]) + ")"
-        : "")),
+        : "") +
+      "</span>"),
       (o.className = t == cur ? "sel" : OWN[t] ? "" : "lk"));
   }
 }
 const WP = [
   {
     n: "Pistola",
-    ic: "🔫",
+    ic: "pistol",
     dmg: 30,
     cd: 0.35,
     pel: 1,
@@ -14222,7 +14237,7 @@ const WP = [
   },
   {
     n: "Subfusil",
-    ic: "🔫",
+    ic: "gun",
     dmg: 12,
     cd: 0.09,
     pel: 1,
@@ -14232,7 +14247,7 @@ const WP = [
   },
   {
     n: "Escopeta",
-    ic: "💥",
+    ic: "gun",
     dmg: 14,
     cd: 0.8,
     pel: 6,
@@ -14242,7 +14257,7 @@ const WP = [
   },
   {
     n: "Rifle de asalto",
-    ic: "🎖",
+    ic: "gun",
     dmg: 22,
     cd: 0.13,
     pel: 1,
@@ -14252,7 +14267,7 @@ const WP = [
   },
   {
     n: "Francotirador",
-    ic: "🎯",
+    ic: "aim",
     dmg: 130,
     cd: 1.25,
     pel: 1,
@@ -14262,7 +14277,7 @@ const WP = [
   },
   {
     n: "Lanzacohetes",
-    ic: "🚀",
+    ic: "rocket",
     dmg: 0,
     cd: 1.25,
     pel: 1,
@@ -14273,7 +14288,7 @@ const WP = [
   },
   {
     n: "Manos libres",
-    ic: "✋",
+    ic: "hands",
     dmg: 22,
     cd: 0.42,
     pel: 0,
@@ -14302,7 +14317,7 @@ function setWeapon(t) {
         ((cur = t), (cd = Math.max(cd, 0.18)), sfxReload(), gunLook()),
       !0)
     : (msg(
-        "🔒 Aún no tienes " + WP[t].n + " · búscala en el mapa (rombo naranja)",
+        "Aún no tienes " + WP[t].n + " · búscala en el mapa (rombo naranja)",
         2e3,
       ),
       !1);
@@ -14321,7 +14336,7 @@ function queueJump() {
 function toggleMute() {
   ((muted = !muted),
     AG && (AG.gain.value = muted ? 0 : STY.vol || 1),
-    msg(muted ? "🔇 Sonido apagado" : "🔊 Sonido activado", 900));
+    msg(muted ? "Sonido apagado" : "Sonido activado", 900));
 }
 (addEventListener("keydown", (t) => {
   if (((gesture = !0), t.target && "code" == t.target.id))
@@ -14415,14 +14430,10 @@ function toggleMute() {
     (t) => {
       ((gesture = !0),
         mapOpen || cfgOpen || APP.inMenu || audio(),
-        "touch" == t.pointerType && document.body.classList.add("tc"),
         DEATH.on && (t.stopPropagation(), t.preventDefault(), deathSkip()));
     },
     !0,
   ),
-  window.matchMedia &&
-    matchMedia("(pointer:coarse)").matches &&
-    document.body.classList.add("tc"),
   c.addEventListener("contextmenu", (t) => t.preventDefault()));
 let pin = null;
 const pinD = () => Math.hypot(pin.x - drag.x, pin.y - drag.y);
@@ -14514,7 +14525,7 @@ function mouseButtons(t) {
         ? (pin = null)
         : drag &&
           t.pointerId === drag.id &&
-          (0 !== drag.btn || drag.m || drag.shot || fire(),
+          (0 !== drag.btn || drag.m || drag.shot || (!drag.mouse && !LAYOUT.state.tapFire) || fire(),
           (drag = null),
           (pin = null)));
   }),
@@ -15032,12 +15043,12 @@ let zoneT = 0,
   zoneN2 = 0;
 function zoneToast(t) {
   const o = $("zone");
-  ((o.textContent = t), (o.style.opacity = 1), (zoneHide = 2.6));
+  ((o.textContent = plain(t)), (o.className = "on"), (zoneHide = 2.6));
 }
 function zoneUpdate(t, o) {
   if (
     (zoneHide > 0 &&
-      ((zoneHide -= o), zoneHide <= 0 && ($("zone").style.opacity = 0)),
+      ((zoneHide -= o), zoneHide <= 0 && ($("zone").className = "")),
     (zoneT -= o),
     zoneT > 0)
   )
@@ -15413,15 +15424,15 @@ function navUpdate(t, o) {
       (destG.userData.d.position.y = 6 + 0.5 * Math.sin(3 * tm))),
     !e)
   )
-    return ((chev.count = 0), (n.className = "hud"), void (NAV.path = null));
+    return ((chev.count = 0), (n.className = ""), void (NAV.path = null));
   const a = Math.hypot(e.x - o.x, e.z - o.z);
   if (e.user && a < (inCar ? 7 : inBoat ? 9 : 4) && hp > 0)
     return (
       clearDest(),
-      msg("📍 ¡Llegaste a tu destino!", 1700),
+      msg("¡Llegaste a tu destino!", 1700),
       sfx([700, 950]),
       (chev.count = 0),
-      void (n.className = "hud")
+      void (n.className = "")
     );
   NAV.t -= t;
   let s = pathDist(o);
@@ -15474,7 +15485,7 @@ function navUpdate(t, o) {
   }
   ((chev.count = l),
     (chev.instanceMatrix.needsUpdate = !0),
-    (n.className = "hud on"));
+    (n.className = "on"));
   const p = wrap(Math.atan2(r - o.x, i - o.z) - camA);
   ($("navar").setAttribute(
     "transform",
@@ -15662,7 +15673,7 @@ function mapPOIs() {
         x: e.x,
         z: e.z,
         k: "mis",
-        n: "Misión: " + MT[e.ty] + (PROG.side[o] ? " ✔ completada" : ""),
+        n: "Misión: " + MT[e.ty] + (PROG.side[o] ? " completada" : ""),
         pri: 3,
       });
     }
@@ -15673,7 +15684,7 @@ function mapPOIs() {
         x: EVT.cur.x,
         z: EVT.cur.z,
         k: "event",
-        n: "⚠ Evento: " + EVT.cur.D.n,
+        n: "Evento: " + EVT.cur.D.n,
         pri: 3.5,
       }),
     BM.f.mis &&
@@ -15683,7 +15694,7 @@ function mapPOIs() {
         x: STM.x,
         z: STM.z,
         k: "story",
-        n: "★ Historia " + (PROG.story + 1) + ": " + STORY[PROG.story].n,
+        n: "Historia " + (PROG.story + 1) + ": " + STORY[PROG.story].n,
         pri: 4,
       }),
     BM.f.shop)
@@ -15924,7 +15935,7 @@ function drawBigMap() {
           f(l, u, 11.5 * a * r, MCOL.story),
           s("★", l, u + 0.5 * a, 14 * r, "#fff"));
       else if ("mis" == c.k) {
-        const t = /✔/.test(c.n);
+        const t = /completada/.test(c.n);
         (f(l, u, 10 * a * r, t ? "#35e07a" : MCOL.mis),
           s(t ? "✔" : "★", l, u + 0.5 * a, 11 * r, "#3a2800"));
       } else if ("wpn" == c.k)
@@ -16059,13 +16070,13 @@ function bmInfo() {
     s("▸ " + n.n + " · " + Math.round(Math.hypot(n.x - o.x, n.z - o.z)) + " m"),
     e
       ? s(
-          "🚩 Destino: " +
+          "Destino: " +
             e.label +
             " · " +
             Math.round(Math.hypot(e.x - o.x, e.z - o.z)) +
             " m en línea recta",
         )
-      : mis && s("◎ Misión activa: " + MT[mis.ty]),
+      : mis && s("Misión activa: " + MT[mis.ty]),
     s(
       a
         ? "Toca para marcar destino · arrastra y pellizca"
@@ -17250,13 +17261,13 @@ function setStyle(t, o) {
   ((STY.cur = t),
     applyStyle(),
     saveCfg(),
-    o || msg("🎨 Estilo: " + SNAMES[t], 1300));
+    o || msg("Estilo: " + SNAMES[t], 1300));
 }
 function setQuality(t, o) {
   ((STY.q = t),
     applyStyle(),
     saveCfg(),
-    o || msg("⚙ Calidad: " + QNAMES[t], 1300));
+    o || msg("Calidad: " + QNAMES[t], 1300));
 }
 const nextStyle = () => {
     const t = ["ps1", "clean", "ps2"];
@@ -17288,12 +17299,12 @@ function setWeather(t, o) {
     o ||
       msg(
         ("storm" == t
-          ? "⛈ "
+          ? ""
           : "rain" == t
-            ? "🌧 "
+            ? ""
             : "clear" == t
-              ? "☀ "
-              : "🌦 ") +
+              ? ""
+              : "") +
           "Clima: " +
           WXN[t],
         1500,
@@ -17313,8 +17324,8 @@ function weatherUpdate(t) {
             (WX.t = 45 + 45 * Math.random()),
             msg(
               "storm" == WX.cur
-                ? "⛈ Se acerca una tormenta"
-                : "🌧 Empieza a llover",
+                ? "Se acerca una tormenta"
+                : "Empieza a llover",
               1800,
             ))
           : ((WX.cur = "clear"), (WX.t = 110 + 100 * Math.random()))))
@@ -17937,13 +17948,9 @@ function refreshCfg() {
   (($("cfgmus").textContent = "Música: " + (STY.mu ? "Sí" : "No")),
     ($("cfgtnext").style.display = $("cfgtskip").style.display =
       TUT.on ? "" : "none"),
-    ($("cfgsens").textContent =
-      "Giro de cámara: " + Math.round(100 * (STY.sens || 1)) + " %"),
-    ($("cfgasens").textContent =
-      "Mira: " + Math.round(100 * (STY.asens || 1)) + " %"),
     ($("cfgvol").textContent =
       "Volumen: " + Math.round(100 * (STY.vol || 1)) + " %"),
-    ($("cfgtut").textContent = TUT.on ? "↺ Reiniciar" : "🎓 Jugar el tutorial"),
+    ($("cfgtut").textContent = TUT.on ? "Reiniciar" : "Jugar el tutorial"),
     refreshInv(),
     refreshGarage(),
     refreshSave(),
@@ -17951,8 +17958,8 @@ function refreshCfg() {
     ($("cfgabort").style.display = mis ? "" : "none"),
     ($("padinfo").textContent =
       (PAD.on
-        ? "🎮 Mando conectado. "
-        : "🎮 Mando: conéctalo y pulsa un botón. ") +
+        ? "Mando conectado. "
+        : "Mando: conéctalo y pulsa un botón. ") +
       "Stick izq. mover · stick der. cámara (R3 centra) · A saltar/freno · B sprint · X acción (en coche: nitro) · Y subir/bajar · RT disparar/acelerar · LT apuntar/frenar · LB/RB arma · cruceta ↑ misión, ↓ manos · Vista mapa · Menú ajustes"),
     ($("cfgnote").textContent =
       ("ps1" == STY.cur
@@ -18261,10 +18268,10 @@ function update(t, o) {
     t && (n.y || 0) < t.H - 0.4 && (s = t);
   }
   if (s !== curInt && ((curInt = s), s)) {
-    discover("int:" + s.type, "🏠 " + s.name);
+    discover("int:" + s.type, s.name);
     const t = tm - (CDW["int" + s.x + s.z] || -99) > 20;
     ((CDW["int" + s.x + s.z] = tm),
-      t && zoneToast("🏠 " + s.name + (stars > 0 ? " · a cubierto" : "")));
+      t && zoneToast(s.name + (stars > 0 ? " · a cubierto" : "")));
   }
   if (
     (inCar && inCar.sp > 16 && scare(n.x, n.z, 12),
@@ -18274,7 +18281,7 @@ function update(t, o) {
     wantUpdate(t, n, e),
     stars > 0 && (PS.swim || inBoat) && (PS.escT = tm),
     (stars = Math.min(5, Math.ceil(heat / 40))),
-    stars > prevStars && msg("★ Nivel de búsqueda " + stars, 1800),
+    stars > prevStars && msg("Nivel de búsqueda " + stars, 1800),
     0 == stars && prevStars > 0 && e)
   ) {
     const t = 150 * prevStars;
@@ -18572,12 +18579,12 @@ function update(t, o) {
           : stamina < 30
             ? "#ff9a3d"
             : "#c6ff3d"),
-    ($("fatiga").className = tired ? "lb on" : "lb"),
+    ($("fatiga").className = tired ? "stat stm tired" : "stat stm"),
     ($("stt").textContent =
       boost > 0
-        ? "· ⚡ ADRENALINA " + Math.ceil(boost) + "s"
+        ? "Adrenalina " + Math.ceil(boost) + " s"
         : tired
-          ? "· FATIGA"
+          ? "Fatiga"
           : ""),
     ($("cmb").style.display = cbN > 0 ? "block" : "none"),
     cbN > 0 &&
@@ -18597,7 +18604,6 @@ function update(t, o) {
     ($("keys").style.display = "none"),
     ($("hchip").style.display = "block")),
     ($("tod").textContent =
-      "◈ " +
       orbN +
       "/" +
       ORBS.length),
@@ -18606,8 +18612,8 @@ function update(t, o) {
     ($("sea").style.display = e && PS.swim && seaDist > 40 ? "block" : "none"),
     PS.swim && seaDist > 52
       ? ($("sea").textContent =
-          "⚠ ¡MAR ADENTRO! La corriente te hace daño: regresa")
-      : ($("sea").textContent = "⚠ ¡Corriente fuerte! Regresa a la orilla"),
+          "¡MAR ADENTRO! La corriente te hace daño: regresa")
+      : ($("sea").textContent = "¡Corriente fuerte! Regresa a la orilla"),
     ($("wp").textContent = PS.heli
       ? "Helicóptero"
       : PS.pk
@@ -18622,8 +18628,8 @@ function update(t, o) {
               : "Al volante"
             : (PS.swim
                 ? document.body.classList.contains("tc")
-                  ? "🏊 "
-                  : "🏊 Nadando · "
+                  ? ""
+                  : "Nadando · "
                 : "") +
               WP[cur].n +
               " (" +
@@ -18632,7 +18638,7 @@ function update(t, o) {
               (cur == HANDS
                 ? ""
                 : " · " + (AM[cur] === 1 / 0 ? "∞" : AM[cur])) +
-              (AIM.on ? " · ◎ APUNTANDO" : "")),
+              (AIM.on ? " · APUNTANDO" : "")),
     ($("kl").style.display = kills > 0 ? "" : "none"),
     ($("kl").textContent = "Abatidos: " + kills));
   const g = !inCar && !inBoat && e && nearBoat(player.position);
@@ -18654,84 +18660,66 @@ function update(t, o) {
   if (!mis && (n.y || 0) > -0.7)
     for (const t of MK)
       Math.hypot(t.x - n.x, t.z - n.z) < 5 &&
-        (T = "📍 Pulsa G: misión «" + MT[t.ty] + "»");
+        (T = "Pulsa G: misión «" + MT[t.ty] + "»");
   if (
     (!mis &&
       PROG.story < STORY.length &&
       Math.hypot(STM.x - n.x, STM.z - n.z) < 5 &&
-      (T = "📍 Pulsa G: ★ HISTORIA «" + STORY[PROG.story].n + "»"),
+      (T = "Pulsa G: HISTORIA «" + STORY[PROG.story].n + "»"),
     (n.y || 0) > -0.7)
   )
     for (const t of SH)
       Math.hypot(t.x - n.x, t.z - n.z) < 5 &&
-        (T = "🛒 Pulsa G: " + t.n + " ($" + shopCost(t) + ")");
+        (T = "Pulsa G: " + t.n + " ($" + shopCost(t) + ")");
   const S = nearSpot();
-  S && (T = "👉 Pulsa G: " + SPOTN[S.t]);
+  S && (T = "\u2063Pulsa G: " + SPOTN[S.t]);
   const z = document.body.classList.contains("tc");
   let v = "";
   PS.heli
     ? (v =
-        "🚁 Espacio: subir · Shift: bajar · W/S: avanzar · A/D: girar · F: bajar")
+        "Espacio: subir · Shift: bajar · W/S: avanzar · A/D: girar · F: bajar")
     : PS.lad
-      ? (v = "🪜 W/S: trepar · Shift: rápido · Espacio: soltarse")
+      ? (v = "W/S: trepar · Shift: rápido · Espacio: soltarse")
       : PS.pk
-        ? (v = "🚪 Camina a SALIR o al ascensor de la AZOTEA")
+        ? (v = "Camina a SALIR o al ascensor de la AZOTEA")
         : inCar
           ? inCar.stunt &&
             inCar.y > 0.35 &&
-            (v = "🌀 A/D: gira en el aire y aterriza alineado")
+            (v = "A/D: gira en el aire y aterriza alineado")
           : inBoat ||
             PS.swim ||
             !e ||
             (heliNear()
-              ? (v = "👉 Pulsa F para pilotar el helicóptero")
+              ? (v = "\u2063Pulsa F para pilotar el helicóptero")
               : PS.gr && ladTop(player.position)
-                ? (v = "👉 Pulsa F para bajar por la escalera")
+                ? (v = "\u2063Pulsa F para bajar por la escalera")
                 : nearDoor(2.3) &&
-                  (v = "👉 Pulsa F o empuja la puerta para entrar"));
+                  (v = "\u2063Pulsa F o empuja la puerta para entrar"));
   let w =
     T ||
     (EVT.cur && EVT.cur.tip) ||
     v ||
     (inCar
       ? inCar.moto
-        ? "🏍 Espacio: derrape · Shift: nitro · F: bajar · pasa entre bolardos"
+        ? "Espacio: derrape · Shift: nitro · F: bajar · pasa entre bolardos"
         : "Espacio: derrape · Shift: nitro · F: bajar"
       : inBoat
         ? "Shift: turbo · Espacio: saltar (rápido) o frenar · F: bajar · en el aire: A/D, W/S y Shift = trucos"
         : g
-          ? "👉 Pulsa F para subir a la " +
+          ? "\u2063Pulsa F para subir a la " +
             ("moto" == g.ty ? "moto de agua" : "lancha") +
             (PS.swim && PS.canOut ? " · Espacio: subir a tierra" : "")
           : PS.swim
             ? PS.canOut
-              ? "⬆ Espacio: subir a tierra"
-              : "🏊 Shift: nado rápido · Espacio: impulso · puedes disparar"
+              ? "\u2063Espacio: subir a tierra"
+              : "Shift: nado rápido · Espacio: impulso · puedes disparar"
             : b
-              ? "👉 Pulsa F para subir al coche"
+              ? "\u2063Pulsa F para subir al coche"
               : "");
-  (z &&
-    (w = w
-      .replace("Pulsa F", "Toca SUBIR")
-      .replace("Pulsa G", "Toca MISIÓN")
-      .replace(
-        "Espacio: derrape · Shift: nitro · F: bajar",
-        "SALTO: derrape · SPRINT: nitro · SUBIR: bajar",
-      )
-      .replace(
-        "Shift: turbo · Espacio: saltar (rápido) o frenar · F: bajar · en el aire: A/D, W/S y Shift = trucos",
-        "SPRINT: turbo · SALTO: saltar o frenar · en el aire: joystick = trucos",
-      )
-      .replace("Shift: bajar", "SPRINT: bajar")
-      .replace("W/S: avanzar · A/D: girar", "joystick: volar")
-      .replace("A/D: gira", "joystick: gira")
-      .replace("W/S: trepar", "Joystick: trepar")
-      .replace("F: bajar", "SUBIR: bajar")
-      .replace("Shift:", "SPRINT:")
-      .replace(/Espacio/g, "SALTO")),
+  (z && (w = touchTip(w)),
     PAD.on && PAD.last && (w = padTip(w)),
     w !== tipLast ? ((tipLast = w), (tipAge = 0)) : (tipAge += o),
-    w && !T && !/^(👉|⬆)/.test(w) && tipAge > 7 && (w = ""),
+    w && !T && !/^\u2063/.test(w) && tipAge > 7 && (w = ""),
     ($("tip").textContent = w),
     ($("help").className =
       "hud" + (w ? "" : " empty") + (hideHelp ? " nk" : "")),
@@ -19494,9 +19482,9 @@ function wardUI() {
         '<i style="background:' +
         i +
         '">' +
-        (null === t[2] ? ("off" == t[0] || "no" == t[0] ? "✕" : "★") : "") +
+        (null === t[2] ? ICON("off" == t[0] || "no" == t[0] ? "close" : "star") : "") +
         "</i><small>" +
-        (s ? "✔" : a ? "" : "$" + t[3]) +
+        (s ? ICON("check") : a ? "" : "$" + t[3]) +
         "</small>"),
         e.addEventListener("click", () => wardPick(o, t)),
         (e.dataset.k = o + ":" + t[0]),
@@ -19515,7 +19503,7 @@ function wardUI() {
     ((s.id = "wbuybtn"),
       (s.textContent =
         money >= n[3]
-          ? "🛒 Comprar y usar · $" + n[3]
+          ? "Comprar y usar · $" + n[3]
           : "Te faltan $" + Math.ceil(n[3] - money)),
       (s.disabled = money < n[3]),
       s.addEventListener("click", wardBuy),
@@ -19533,7 +19521,7 @@ function wardPick(t, o) {
       ? ((PROG.cos.eq[t] = o[0]),
         (WARD.try = null),
         COSV++,
-        (WARD.msg = "✔ Puesto: " + COS[t].n + " · " + o[1]),
+        (WARD.msg = "Puesto: " + COS[t].n + " · " + o[1]),
         autoSoon(),
         sfxUI())
       : ((WARD.try = [t, o[0]]), sfxUI()),
@@ -19551,7 +19539,7 @@ function wardBuy() {
     (PROG.cos.eq[t] = o),
     (WARD.try = null),
     COSV++,
-    (WARD.msg = "🛍 Comprado: " + COS[t].n + " · " + e[1]),
+    (WARD.msg = "Comprado: " + COS[t].n + " · " + e[1]),
     sfx([600, 900, 1200]),
     autoSoon(),
     wardShow(),
@@ -19687,7 +19675,7 @@ const PM = { money: 0, x: 0, z: 0, mode: "", t: 0 },
       col: 16723858,
       hp: 90,
       free: !0,
-      n: "🏍 Moto Centella",
+      n: "Moto Centella",
     },
   },
   sideTotal = () => MK.length,
@@ -19711,11 +19699,11 @@ function unlock(t) {
   const o = UNL[t];
   return (
     note(
-      "🔓 " + o.n,
+      o.n,
       "veh" == o.k
-        ? "Pídelo en ⚙ Ajustes → Garaje"
+        ? "Pídelo en Ajustes → Garaje"
         : "look" == o.k
-          ? "Gratis en ⚙ Ajustes → Vestidor"
+          ? "Gratis en Ajustes → Vestidor"
           : "Mejora activada",
       "#ffd33d",
     ),
@@ -19734,24 +19722,24 @@ function checkUnlocks() {
     rampCount() >= 6 && unlock("nitro"),
     PROG.stats.kills >= 20 && unlock("armero"),
     PROG.stats.kills >= 10 &&
-      payOnce("k10", 500, "⚔ Actividad de combate", "10 pandilleros abatidos"),
+      payOnce("k10", 500, "Actividad de combate", "10 pandilleros abatidos"),
     PROG.stats.kills >= 40 &&
-      payOnce("k40", 2e3, "⚔ Actividad de combate", "40 pandilleros abatidos"),
+      payOnce("k40", 2e3, "Actividad de combate", "40 pandilleros abatidos"),
     placeCount() >= PLACES.length &&
       payOnce(
         "expl",
         2500,
-        "🧭 Explorador total",
+        "Explorador total",
         "Descubriste toda la ciudad",
       ),
     RP.length &&
       Object.keys(PROG.ramps).filter((t) => "r" == t[0]).length >= RP.length &&
-      payOnce("ramps", 1500, "🌀 Saltador total", "Todas las rampas de calle"),
+      payOnce("ramps", 1500, "Saltador total", "Todas las rampas de calle"),
     sideCount() >= sideTotal() &&
       payOnce(
         "sides",
         3e3,
-        "🏆 Ciudad dominada",
+        "Ciudad dominada",
         "Todas las misiones secundarias",
       ));
 }
@@ -19762,8 +19750,8 @@ function discover(t, o) {
     PROG.stats.play > 8 &&
       ((money += 120),
       note(
-        "📍 Lugar descubierto",
-        o + " · +$120 · " + placeCount() + "/" + PLACES.length,
+        "Lugar descubierto",
+        plain(o) + " · +$120 · " + placeCount() + "/" + PLACES.length,
         "#45fff0",
       ),
       autoSoon()),
@@ -19775,7 +19763,7 @@ function rampDone(t) {
       ((PROG.ramps[t] = 1),
       (money += 100),
       note(
-        "🌀 Rampa nueva",
+        "Rampa nueva",
         ("r" == t[0] ? "Rampa de calle" : "Rampa de agua") +
           " · +$100 · " +
           rampCount() +
@@ -19788,7 +19776,7 @@ function rampDone(t) {
 }
 function summonVeh(t) {
   const o = VEHU[t];
-  if (!o || (!o.free && !PROG.unlock[t])) return "🔒 Aún no está desbloqueado";
+  if (!o || (!o.free && !PROG.unlock[t])) return "Aún no está desbloqueado";
   if (
     inCar ||
     inBoat ||
@@ -19835,7 +19823,7 @@ function summonVeh(t) {
     dust(n.x, 0, n.z, 14, 4),
     sfx([400, 600, 900]),
     msg(
-      (o.moto ? "" : "🚗 ") +
+      (o.moto ? "" : "") +
         (o.n || UNL[t].n) +
         " listo a " +
         Math.round(a) +
@@ -20125,7 +20113,7 @@ function startStory() {
     st: -1,
   }),
     note(
-      "★ HISTORIA " + (t + 1) + "/" + STORY.length + " · " + o.n,
+      "HISTORIA " + (t + 1) + "/" + STORY.length + " · " + o.n,
       o.brief,
       "#ff4fd8",
     ));
@@ -20227,7 +20215,7 @@ function storyUpdate(t, o) {
     ((r = " · " + (e.n - t) + "/" + e.n), (a = 0 == t));
   } else
     "lose" == e.k &&
-      (stars > 0 && (r = " · " + "★".repeat(stars)),
+      (stars > 0 && (r = " · búsqueda " + stars),
       (a = mis.stT > 1.5 && heat <= 0));
   if (
     ((RINGM.visible = "ring" == e.k),
@@ -20248,7 +20236,6 @@ function storyUpdate(t, o) {
   ((mis.wp = s),
     ($("mis").style.display = "block"),
     ($("mis").textContent =
-      "★ " +
       n.n +
       " (" +
       (mis.i + 1) +
@@ -20257,7 +20244,7 @@ function storyUpdate(t, o) {
       ") · " +
       e.txt +
       r +
-      (mis.timed ? " · ⏱ " + Math.ceil(mis.t) + "s" : "")),
+      (mis.timed ? " · " + Math.ceil(mis.t) + "s" : "")),
     s && "ring" != e.k
       ? ((wpM.visible = !0),
         wpM.position.set(
@@ -20273,16 +20260,16 @@ function storyReward(t) {
     void 0 !== o.weapon &&
       (giveWeapon(o.weapon),
       note(
-        "🎁 Recompensa",
+        "Recompensa",
         WP[o.weapon].n + " añadida a tu inventario",
         "#ff7a1f",
       )),
     o.ammo &&
-      (addAmmo(1), note("🎁 Recompensa", "Munición para tus armas", "#ff7a1f")),
+      (addAmmo(1), note("Recompensa", "Munición para tus armas", "#ff7a1f")),
     o.unlock && unlock(o.unlock),
     PROG.story >= STORY.length &&
       note(
-        "👑 HISTORIA COMPLETADA",
+        "HISTORIA COMPLETADA",
         "Eres la leyenda de Ciudad Neón",
         "#ffd33d",
       ));
@@ -20329,7 +20316,7 @@ function refreshProg() {
     o = t.shots ? Math.min(100, Math.round((t.hits / t.shots) * 100)) : 0,
     e = (t, o) => "<tr><td>" + t + "</td><td>" + o + "</td></tr>";
   let n =
-    "<h4>★ Historia " +
+    "<h4>Historia " +
     Math.min(PROG.story, STORY.length) +
     "/" +
     STORY.length +
@@ -20339,9 +20326,9 @@ function refreshProg() {
         '<li class="' +
         (o < PROG.story ? "ok" : o == PROG.story ? "now" : "lk") +
         '">' +
-        (o < PROG.story ? "✔ " : o == PROG.story ? "▶ " : "🔒 ") +
+        ICON(o < PROG.story ? "check" : o == PROG.story ? "play" : "lock") +
         (o <= PROG.story ? t.n : "Capítulo " + (o + 1)) +
-        (o == PROG.story ? " <em>— marcador ★ rosa en el mapa</em>" : "") +
+        (o == PROG.story ? " <em>— marcador rosa en el mapa</em>" : "") +
         "</li>",
     ).join("") +
     "</ul>";
@@ -20364,7 +20351,7 @@ function refreshProg() {
             '<li class="' +
             (PROG.unlock[t] ? "ok" : "lk") +
             '">' +
-            (PROG.unlock[t] ? "✔ " : "🔒 ") +
+            ICON(PROG.unlock[t] ? "check" : "lock") +
             UNL[t].n +
             (PROG.unlock[t] ? "" : " <em>— " + UNL[t].how + "</em>") +
             "</li>",
@@ -20723,7 +20710,7 @@ const TUT_CPS = [
           " o " +
           kb("C"),
         "Mantén LT para apuntar y dispara con RT a los 3 hologramas",
-        "Toca ◎ APUNTAR, arrastra para centrar la mira en cada holograma y toca FUEGO",
+        "Toca APUNTAR, arrastra para centrar la mira en cada holograma y toca FUEGO",
       ],
       ok: () => TUT.holos.length && TUT.holos.every((t) => t.hit && t.k <= 0),
       info: () => TUT.n + "/3",
@@ -20736,7 +20723,7 @@ const TUT_CPS = [
       txt: [
         "Guarda el arma con " + kb("0"),
         "Guarda el arma con la cruceta ↓",
-        "Toca ARMA hasta volver a «Manos libres»",
+        "Toca GUARDAR para volver a las manos libres",
       ],
       ok: () => !armed(),
     },
@@ -20787,7 +20774,7 @@ const TUT_CPS = [
           kb("Shift") +
           " nitro. En moto cruzas los paseos por el hueco central.",
         "Pasa por los 4 aros: RT acelera, LT frena, stick gira, X nitro. En moto cruzas los paseos.",
-        "Pasa por los 4 aros: joystick arriba acelera, abajo frena y a los lados gira. SPRINT es el nitro.",
+        "Pasa por los 4 aros: joystick arriba acelera, abajo frena y a los lados gira. NITRO acelera de golpe.",
       ],
       ok: (t) => {
         if (!TUT.cps.length) return !0;
@@ -20819,7 +20806,7 @@ const TUT_CPS = [
       txt: [
         "Frena con " + kb("S") + " y bájate con " + kb("F"),
         "Frena con LT y bájate con Y",
-        "Frena y toca SUBIR para bajar",
+        "Frena y toca SALIR para bajar",
       ],
       ok: () => !inCar,
     },
@@ -20845,12 +20832,12 @@ function tutText() {
   TUT.txt !== e &&
     ((TUT.txt = e),
     ($("tutn").textContent =
-      "🎓 Paso " + (TUT.i + 1) + " de " + TSTEPS.length + " · " + t.n),
+      "Tutorial · paso " + (TUT.i + 1) + " de " + TSTEPS.length + " · " + t.n),
     ($("tutt").innerHTML = t.txt[o]),
     ($("tutbar").style.width = (TUT.i / TSTEPS.length) * 100 + "%"),
     ($("tutskip").innerHTML =
-      "⏭ Saltar tutorial" + (0 == o ? " <i>Retroceso</i>" : "")),
-    ($("tutnext").innerHTML = "⏩ Saltar paso" + (0 == o ? " <i>P</i>" : "")),
+      "Saltar tutorial" + (0 == o ? " <i>Retroceso</i>" : "")),
+    ($("tutnext").innerHTML = "Saltar paso" + (0 == o ? " <i>P</i>" : "")),
     ($("tuthint").textContent =
       1 == o ? "Con mando: Menú → Saltar paso o Saltar tutorial" : ""));
 }
@@ -20929,21 +20916,21 @@ function tutSkipAll() {
     tutSeen(),
     (SAVE.hold = !1),
     TUT.helpWas && setHelp(!0),
-    msg("⏭ Tutorial saltado · puedes repetirlo en ⚙ Ajustes", 3600));
+    msg("Tutorial saltado · puedes repetirlo en Ajustes", 3600));
 }
 function tutFinish() {
   (tutStop(), tutSeen(), (SAVE.hold = !1));
   const t = !PROG.paid.tut && TUT.skips <= 3;
   (t && ((PROG.paid.tut = 1), (money += 300)),
     banner(
-      "🎓 ¡Tutorial completado!",
+      "¡Tutorial completado!",
       t ? "+$300 para estrenar el Vestidor" : "La ciudad es tuya",
       "#45fff0",
     ),
     sfx([523, 659, 784, 1047]),
     later(2300, () =>
       msg(
-        "★ El marcador rosa inicia la historia · ⚙ Ajustes → Vestidor para personalizarte",
+        "El marcador rosa inicia la historia · Ajustes → Vestidor para personalizarte",
         5200,
       ),
     ),
@@ -20976,7 +20963,7 @@ function tutUpdate(t, o, e) {
         ((TUT.done = 0.95),
         (TUT.tg = null),
         $("tut").classList.add("ok"),
-        ($("tutt").innerHTML = "✔ ¡Muy bien!"),
+        ($("tutt").innerHTML = ICON("check") + " ¡Muy bien!"),
         sfx([660, 990, 1320])));
   const a = tutMarker(),
     s = TUT.tg;
@@ -20994,7 +20981,7 @@ function tutUpdate(t, o, e) {
     r =
       '<span class="ar" style="transform:rotate(' +
       Math.round(57.2958 * -o) +
-      'deg)">⬆</span> ' +
+      'deg)">' + ICON("up") + "</span> " +
       Math.round(t) +
       " m" +
       (r ? " · " + r : "");
@@ -21018,7 +21005,7 @@ function tutAnswer(t) {
     t
       ? tutStart()
       : (tutSeen(),
-        msg("Tutorial saltado · lo tienes en ⚙ Ajustes cuando quieras", 3400)));
+        msg("Tutorial saltado · lo tienes en Ajustes cuando quieras", 3400)));
 }
 for (const [t, o] of [
   ["tutyes", () => tutAnswer(!0)],
@@ -21035,8 +21022,6 @@ for (const [t, o] of [
     }));
 }
 for (const [t, o, e] of [
-  ["cfgsens", "sens", SENS],
-  ["cfgasens", "asens", SENS],
   ["cfgvol", "vol", VOLS],
 ])
   $(t).addEventListener("click", () => {
@@ -21337,7 +21322,7 @@ function useSpot() {
             t.maxHp || ("van" == t.ty ? 140 : "sport" == t.ty ? 80 : 100)),
           t.bm.color.set(t.col0),
           (nitro = 100),
-          e("🔧 Reparado y con nitro · −$120"))
+          e("Reparado y con nitro · −$120"))
       : msg("Mete aquí tu vehículo para repararlo", 2200);
   } else if ("arcade" == t.t) pay(20) && arcadeStart(t);
   else if ("hotel" == t.t)
@@ -21350,19 +21335,19 @@ function useSpot() {
             (tired = !1),
             nextPhase(),
             fadeFx(),
-            e("🛏 Descansada · −$80"),
+            e("Descansada · −$80"),
             autoSoon())
           : delete CDW.hotel);
   else if ("almacen" == t.t) {
     if (ready("box" + t.id, 180)) {
       const t = Math.random();
-      if (t < 0.4 && ammoOwned().length) (addAmmo(0.3), e("📦 Munición"));
+      if (t < 0.4 && ammoOwned().length) (addAmmo(0.3), e("Munición"));
       else if (t < 0.55 && hp < 100)
-        ((hp = Math.min(100, hp + 30)), e("📦 Botiquín +30 HP"));
+        ((hp = Math.min(100, hp + 30)), e("Botiquín +30 HP"));
       else {
         const t = 10 * rnd(6, 19);
         ((money += t),
-          flt("📦 +$" + t, o.x, (o.y || 0) + 3.6, o.z, "#ffd33d"),
+          flt("+$" + t, o.x, (o.y || 0) + 3.6, o.z, "#ffd33d"),
           sfxPickup("cash"));
       }
     }
@@ -21374,7 +21359,7 @@ function useSpot() {
       e.desk = !0;
       const n = 40 + 10 * Math.floor(12 * Math.abs(Math.sin(33.7 * t)));
       ((money += n),
-        flt("🗄 +$" + n, o.x, (o.y || 0) + 3.6, o.z, "#ffd33d"),
+        flt("+$" + n, o.x, (o.y || 0) + 3.6, o.z, "#ffd33d"),
         sfxPickup("cash"),
         autoSoon());
     }
@@ -21384,12 +21369,12 @@ function useSpot() {
         ((boost = Math.max(boost, 10)),
         (stamina = 100),
         (tired = !1),
-        e("🥤 Adrenalina 10 s · −$40"))
+        e("Adrenalina 10 s · −$40"))
       : "sofa" == t.t &&
         (hp >= 100
           ? msg("No necesitas descansar", 1500)
           : ready("sofa", 90) &&
-            ((hp = Math.min(100, hp + 40)), e("🛋 +40 HP")));
+            ((hp = Math.min(100, hp + 40)), e("+40 HP")));
   return !0;
 }
 function arcadeStart(t) {
@@ -21405,7 +21390,7 @@ function arcadePress() {
   if (arc.t < arc.go)
     return (
       (arc.res = 1),
-      arcadeShow("✖ ¡Muy pronto!", "bad"),
+      arcadeShow("¡Muy pronto!", "bad"),
       void sfx([300, 180])
     );
   const t = arc.t - arc.go;
@@ -21431,7 +21416,7 @@ function arcadeUpdate(t) {
         : (arc.beep || ((arc.beep = 1), tone(1300, 1300, 0.1, "square", 0.05)),
           arcadeShow("¡YA! Pulsa G", "go"),
           arc.t > arc.go + 1.5 &&
-            ((arc.res = 1), arcadeShow("✖ Demasiado lento", "bad"))),
+            ((arc.res = 1), arcadeShow("Demasiado lento", "bad"))),
       (arc.end = arc.t));
 }
 function spotUpdate(t) {
@@ -21623,7 +21608,7 @@ const siren = (t, o, e, n) => {
         ) {
           if (
             ((t.help = (t.help || 0) + t.dt),
-            (t.tip = "🩹 Auxiliando… quédate a su lado"),
+            (t.tip = "Auxiliando… quédate a su lado"),
             t.help > 1.6)
           )
             return (
@@ -21883,7 +21868,7 @@ const siren = (t, o, e, n) => {
               !inBoat &&
               ((t.joy = (t.joy || 0) + t.dt),
               (t.tip =
-                "🎶 Disfrutando la fiesta " +
+                "Disfrutando la fiesta " +
                 Math.min(100, ((t.joy / 5) * 100) | 0) +
                 " %"),
               t.joy > 5 && !t.paidP)
@@ -21966,11 +21951,11 @@ const siren = (t, o, e, n) => {
               (e.m.visible = !1),
               t.n++,
               (money += 40),
-              flt("★ +$40", e.x, e.y + 3, e.z, "#ffe45c"),
+              flt("+$40", e.x, e.y + 3, e.z, "#ffe45c"),
               tone(700 + 90 * t.n, 1100 + 90 * t.n, 0.12, "square", 0.04)));
         if (
           ((t.tip = ""),
-          (t.hud = "★ " + t.n + "/" + t.stars.length),
+          (t.hud = t.n + "/" + t.stars.length),
           t.n == t.stars.length)
         )
           return { rw: 320, t: "¡Todas las estrellas!" };
@@ -22102,7 +22087,7 @@ function evStart(t) {
   const a = pp();
   return (
     evBanner(
-      "⚠ " + o.n,
+      o.n,
       n + " · " + Math.round(Math.hypot(e.x - a.x, e.z - a.z)) + " m",
     ),
     sfx([880, 660, 880]),
@@ -22223,7 +22208,7 @@ function evUpdate(t, o, e) {
   a && "object" == typeof a
     ? ((money += a.rw),
       (PROG.stats.events = (PROG.stats.events || 0) + 1),
-      note("✔ " + a.t, "+$" + a.rw, "#35e07a"),
+      note(a.t, "+$" + a.rw, "#35e07a"),
       flt("+$" + a.rw, e.x, (e.y || 0) + 4, e.z, "#7dff8a"),
       (n.done = !0),
       (n.t = a.linger || 0.5),
@@ -22275,12 +22260,12 @@ function startDeath() {
     (cbN = cbT = 0),
     hideBanner(),
     clearTimeout(msgT),
-    ($("msg").style.opacity = 0),
+    ($("msg").className = ""),
     ($("dinfo").textContent =
       (DEATH.why ? DEATH.why + " · " : "") +
       "$" +
       money +
-      " · ◈ " +
+      " · " +
       orbN +
       " orbes · " +
       kills +

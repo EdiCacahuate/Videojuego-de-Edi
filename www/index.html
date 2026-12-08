@@ -12,53 +12,94 @@
 
 <!-- HUD y avisos del juego -->
 <div class="layer" id="ui-hud">
-<div id="evmsg"></div><div id="arc"></div><div id="saving">💾 guardado</div><div id="tutask"><b>🎓 ¿Quieres un tutorial rápido?</b><small>Aprende a moverte, apuntar y usar la moto · unos 3 minutos<br>Puedes saltarlo cuando quieras y repetirlo desde Ajustes</small><div><button id="tutyes">▶ Hacer tutorial <i>Enter · A</i></button><button id="tutno">⏭ Saltar <i>Retroceso · B</i></button></div></div>
-<div id="tut"><div class="tp"><u id="tutbar"></u></div><b id="tutn"></b><div id="tutt"></div><div id="tutx"></div><div class="tbt"><button id="tutnext"></button><button id="tutskip"></button></div><small id="tuthint"></small></div>
 <div id="xh"><i class="sc"></i><i class="d"></i><i class="l t"></i><i class="l b"></i><i class="l a"></i><i class="l z"></i><b class="hm"></b></div><div id="flash"></div><div id="dmg"><i></i></div>
+<div id="slow"></div><div id="vig"></div>
+
+<!-- estado del personaje -->
 <div class="hud" id="st">
-  <div class="stat vida"><div class="lb">VIDA <b id="hpn">100</b></div><div id="bar"><div id="hp"></div></div></div>
-  <div class="stat"><div class="lb" id="fatiga">ESTAMINA <b id="stn">100</b> <span id="stt"></span></div><div class="mb stm"><div id="stam"></div></div></div>
-  <div id="nitw"><div class="lb" id="nitl">NITRO</div><div class="mb"><div id="nit"></div></div></div>
+  <div class="stat vida"><i data-icon="plus"></i><div id="bar"><div id="hp"></div></div><b id="hpn">100</b></div>
+  <div class="stat stm" id="fatiga"><i data-icon="sprint"></i><div class="mb"><div id="stam"></div></div><b id="stn">100</b></div>
+  <div id="stt"></div>
+  <div id="nitw" class=""><i data-icon="nitro"></i><div class="mb"><div id="nit"></div></div><b id="nitl">NITRO</b></div>
   <div id="cash"><div id="money"></div><span id="delta"></span></div>
   <div id="wanted"><div id="stars"></div><div id="wst"></div></div>
-  <div id="weapon"><i id="wicon" data-mode="hands"></i><div><div id="wp"></div><div id="slots"></div></div></div>
+  <div id="weapon"><i id="wicon"></i><div><div id="wp"></div><div id="slots"></div></div></div>
+  <div id="clock"><i id="sky"></i><b id="clockt">21:00</b><span id="orbs"><i data-icon="orb"></i><em id="tod"></em></span></div>
   <div id="kl"></div>
-  <div id="clock" data-sky="luna"><i></i><b id="clockt">21:00</b><span id="clockp">NOCHE</span><em id="tod"></em></div>
 </div>
 <div class="hud" id="map"><canvas id="mc" width="160" height="160"></canvas></div>
-<div class="hud" id="msg"></div><div id="zone"></div><div class="hud" id="mis" style="top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:none;text-align:center;max-width:44vw"></div>
-<div class="hud" id="help"><span id="keys"><kbd>WASD</kbd> mover/conducir · <kbd>Shift</kbd> sprint/nitro · <kbd>Espacio</kbd> saltar / freno de mano · junto a un borde te cuelgas: <kbd>Espacio</kbd>/adelante trepa, atrás suelta<br>🌊 <kbd>Shift</kbd> nado rápido/turbo · <kbd>Espacio</kbd> en lancha o moto acuática: saltar (rápido) o frenar (lento) · en el aire: <kbd>A</kbd><kbd>D</kbd> giro, <kbd>W</kbd><kbd>S</kbd> mortal, <kbd>Shift</kbd> superman<br><kbd>0</kbd> manos · <kbd>1</kbd>-<kbd>6</kbd> sacar arma · mantén <kbd>Clic der.</kbd>/<kbd>K</kbd> apuntar · <kbd>Clic</kbd>/<kbd>C</kbd> disparar · <kbd>F</kbd> subir/bajar · <kbd>G</kbd> misión/tienda/usar<br>🎥 arrastra para orbitar · <kbd>Q</kbd><kbd>E</kbd> girar · <kbd>R</kbd><kbd>X</kbd> subir/bajar cámara · rueda o pellizco: zoom · <kbd>Z</kbd> centrar<br><kbd>Tab</kbd> mapa · <kbd>O</kbd> ajustes · <kbd>V</kbd> estilo · <kbd>B</kbd> calidad · <kbd>T</kbd> clima · <kbd>N</kbd> hora · <kbd>M</kbd> sonido · <kbd>H</kbd> ayuda<br>🏙 empuja una puerta de neón (o <kbd>F</kbd>) para entrar · empuja una escalera o ducto para trepar · paneles ⌃ = jump pad<br>🚁 <kbd>F</kbd> pilotar · <kbd>Espacio</kbd> subir · <kbd>Shift</kbd> bajar · 🚀 salta y mantén <kbd>Espacio</kbd>; <kbd>Shift</kbd> planea · 🌀 en rampas: <kbd>A</kbd><kbd>D</kbd> giran el coche (solo aparecen al conducir)<br>🎮 compatible con mando tipo Xbox: controles en Ajustes<br></span><span id="tip"></span></div>
-<div class="hud" id="spd"><div id="spn">0</div><div class="lb">KM/H</div><div id="tach"></div><div class="spr"><span id="spg"></span><span id="spi"></span></div></div><div id="banner"><b id="bant"></b><span id="bans"></span></div>
-<div class="hud" id="cmb"><div id="cmbt"></div><div id="cmbbar"></div></div><div id="slow"></div><div id="sea"></div>
-<div id="nav" class="hud"><svg viewBox="-12 -12 24 24" width="26" height="26"><path id="navar" d="M0-10 8 8 0 4-8 8Z" fill="#ff4fd8" stroke="#000" stroke-width="1.2"/></svg><span id="navt"></span></div>
+
+<!-- avisos: una sola columna, así no se enciman. El orden aquí es la prioridad (ver hud.css) -->
+<div id="feed">
+  <div id="tutask"><b>¿Quieres un tutorial rápido?</b><small>Moverte, apuntar y usar la moto en unos 3 minutos</small><div><button id="tutyes">Hacer tutorial <i>Enter · A</i></button><button id="tutno">Saltar <i>Retroceso · B</i></button></div></div>
+  <div id="tut"><div class="tp"><u id="tutbar"></u></div><b id="tutn"></b><div id="tutt"></div><div id="tutx"></div><div class="tbt"><button id="tutnext"></button><button id="tutskip"></button></div><small id="tuthint"></small></div>
+  <div id="sea"></div>
+  <div id="banner"><b id="bant"></b><span id="bans"></span></div>
+  <div id="msg"></div>
+  <div id="evmsg"></div>
+  <div id="zone"></div>
+  <div id="mis" style="display:none"></div>
+  <div id="nav"><svg viewBox="-12 -12 24 24" width="16" height="16"><path id="navar" d="M0-10 8 8 0 4-8 8Z" fill="#ff4fd8"/></svg><span id="navt"></span></div>
+  <div id="cmb" style="display:none"><div id="cmbt"></div><div id="cmbbar"></div></div>
+</div>
+<div id="arc"></div>
+<div id="saving"><i data-icon="save"></i></div>
+
+<div class="hud" id="help"><span id="keys"><kbd>WASD</kbd> mover/conducir · <kbd>Shift</kbd> sprint/nitro · <kbd>Espacio</kbd> saltar / freno de mano · junto a un borde te cuelgas: <kbd>Espacio</kbd>/adelante trepa, atrás suelta<br><kbd>Shift</kbd> nado rápido/turbo · <kbd>Espacio</kbd> en lancha o moto acuática: saltar (rápido) o frenar (lento) · en el aire: <kbd>A</kbd><kbd>D</kbd> giro, <kbd>W</kbd><kbd>S</kbd> mortal, <kbd>Shift</kbd> superman<br><kbd>0</kbd> manos · <kbd>1</kbd>-<kbd>6</kbd> sacar arma · mantén <kbd>Clic der.</kbd>/<kbd>K</kbd> apuntar · <kbd>Clic</kbd>/<kbd>C</kbd> disparar · <kbd>F</kbd> subir/bajar · <kbd>G</kbd> misión/tienda/usar<br>arrastra para orbitar · <kbd>Q</kbd><kbd>E</kbd> girar · <kbd>R</kbd><kbd>X</kbd> subir/bajar cámara · rueda o pellizco: zoom · <kbd>Z</kbd> centrar<br><kbd>Tab</kbd> mapa · <kbd>O</kbd> ajustes · <kbd>V</kbd> estilo · <kbd>B</kbd> calidad · <kbd>T</kbd> clima · <kbd>N</kbd> hora · <kbd>M</kbd> sonido · <kbd>H</kbd> ayuda<br>empuja una puerta de neón (o <kbd>F</kbd>) para entrar · empuja una escalera o ducto para trepar · paneles = jump pad<br><kbd>F</kbd> pilotar · <kbd>Espacio</kbd> subir · <kbd>Shift</kbd> bajar · salta y mantén <kbd>Espacio</kbd>; <kbd>Shift</kbd> planea · en rampas: <kbd>A</kbd><kbd>D</kbd> giran el coche (solo aparecen al conducir)<br>compatible con mando tipo Xbox: controles en Ajustes<br></span><span id="tip"></span></div>
+<div class="hud" id="spd"><div id="spn">0</div><div class="lb">KM/H</div><div id="tach"></div><div class="spr"><span id="spg"></span><span id="spi"></span></div></div>
 <div id="bigmap"><canvas id="bmc"></canvas>
-<div id="bmtop" class="mp"><b>MAPA · EN PAUSA</b><button data-m="in" title="Acercar">＋</button><button data-m="out" title="Alejar">－</button><button data-m="me">◎ Centrar</button><button data-m="all">Ver todo</button><button data-m="clear">✕ Destino</button><button data-m="close">Cerrar</button></div>
+<div id="bmtop" class="mp"><b>Mapa en pausa</b><button data-m="in" title="Acercar" aria-label="Acercar"><i data-icon="plus"></i></button><button data-m="out" title="Alejar" aria-label="Alejar"><i data-icon="minus"></i></button><button data-m="me">Centrar</button><button data-m="all">Ver todo</button><button data-m="clear">Quitar destino</button><button data-m="close"><i data-icon="close"></i>Cerrar</button></div>
 <div id="bmx"></div><div id="bmleg" class="mp"></div><div id="bminfo" class="mp"></div></div>
-<div id="vig"></div><button id="gear" class="hbtn" aria-label="Ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4l.6 3 2 .9 2.6-1.7 2.8 2.8-1.7 2.6.8 2 3 .6v4l-3 .6-.9 2 1.7 2.6-2.8 2.8-2.6-1.7-2 .8-.6 3h-4l-.6-3-2-.9-2.6 1.7-2.8-2.8 1.7-2.6-.8-2-3-.6v-4l3-.6.9-2L2 7l2.8-2.8 2.6 1.7 2-.8zM12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z" fill-rule="evenodd"/></svg><span class="lbl"> Ajustes</span></button><button id="hchip" class="hbtn">H: ayuda</button>
+<button id="gear" class="hbtn" aria-label="Ajustes"><i data-icon="gear"></i></button><button id="hchip" class="hbtn">H: controles</button>
 </div>
 
 <!-- Ajustes, progreso, vestidor y transiciones -->
 <div class="layer" id="ui-panels">
-<div id="cfg"><div class="mp box"><b>⚙ AJUSTES · EN PAUSA</b>
+<div id="cfg"><div class="mp box">
+<div class="chead"><b>Ajustes</b><button data-c="close" id="cfgclose">Volver al juego</button></div>
+<div class="ctabs" role="tablist"><button data-tab="juego" class="ingame">Partida</button><button data-tab="controles">Controles</button><button data-tab="graficos">Gráficos</button><button data-tab="sonido">Sonido</button><button data-tab="mas" class="ingame">Más</button></div>
+<div class="cbody">
+
+<section data-page="juego">
+<div class="row"><span>Partida</span><button data-c="save">Guardar</button><button data-c="load" id="cfgload">Cargar guardado</button><button data-c="loadauto" id="cfgloada">Cargar automático</button><button data-c="auto" id="cfgauto">Autoguardado: Sí</button><button data-c="newgame">Nueva partida</button></div><small id="saveinfo"></small><small id="savenote"></small>
+<div class="row"><span>Progreso</span><button data-c="prog">Ver progreso</button><button data-c="abort" id="cfgabort">Abandonar misión</button><button data-w="open" id="cfgward">Vestidor</button></div>
+<div class="row" id="inv"><span>Armas</span></div><small id="invnote"></small>
+<div class="row" id="garow"></div><small id="garnote"></small>
+</section>
+
+<section data-page="controles">
+<div class="row touchonly"><span>Botones</span><button id="cfgedit">Editar controles</button><button id="cfgtap">Tocar para disparar: No</button><button id="cfgvib"></button></div>
+<div class="row"><span>Cámara</span><label>Giro <input type="range" id="rsens" min="0" max="6" step="1"><output id="osens"></output></label><label>Mira <input type="range" id="rasens" min="0" max="6" step="1"><output id="oasens"></output></label></div>
+<div class="row kbonly"><span>Teclado</span><button data-c="help">Ver controles</button></div>
+<div class="row ingame"><span>Tutorial</span><button data-w="x" id="cfgtut">Jugar el tutorial</button><button data-w="x" id="cfgtnext">Saltar paso</button><button data-w="x" id="cfgtskip">Saltar tutorial</button></div>
+<small id="padinfo"></small>
+</section>
+
+<section data-page="graficos">
 <div class="row"><span>Estilo</span><button data-st="ps1">PS1 clásico</button><button data-st="clean">PS1 limpio</button><button data-st="ps2">PS2 / Dreamcast</button></div>
 <div class="row"><span>Calidad</span><button data-q="0">Baja</button><button data-q="1">Media</button><button data-q="2">Alta</button></div>
 <div class="row"><span>Clima</span><button data-wx="auto">Auto</button><button data-wx="clear">Despejado</button><button data-wx="rain">Lluvia</button><button data-wx="storm">Tormenta</button></div>
-<div class="row ingame" id="inv"><span>Armas</span></div><small id="invnote"></small>
-<div class="row ingame"><span>Código</span><input id="code" type="text" maxlength="24" placeholder="Código secreto" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"><button data-c="code">Aplicar</button></div><small id="codemsg"></small>
-<div class="row ingame" id="trows"><span>Pruebas</span><button data-t="wanted">Quitar estrellas</button><button data-t="lake">Ir a la laguna</button><button data-t="ramp">Probar rampa</button><button data-t="wramp">Rampa de agua</button><button data-t="die">Probar muerte</button><button data-t="off">Apagar trucos</button></div>
-<div class="row ingame"><span>Partida</span><button data-c="save">💾 Guardar</button><button data-c="load" id="cfgload">📂 Cargar guardado</button><button data-c="loadauto" id="cfgloada">↩ Cargar automático</button><button data-c="auto" id="cfgauto">Autoguardado: Sí</button><button data-c="newgame">✚ Nueva partida</button></div><small id="saveinfo"></small><small id="savenote"></small>
-<div class="row ingame"><span>Progreso</span><button data-c="prog">📋 Ver progreso</button><button data-c="abort" id="cfgabort">Abandonar misión</button></div>
-<div class="row ingame"><span>Estilo propio</span><button data-w="open" id="cfgward">🎨 Vestidor: ropa, pintura, neón y estela</button></div>
-<div class="row ingame" id="garow"></div><small id="garnote"></small>
-<div class="row"><span>Comodidad</span><button data-w="x" id="cfgsens"></button><button data-w="x" id="cfgasens"></button><button data-w="x" id="cfgvol"></button><button id="cfgvib"></button></div>
-<div class="row ingame"><span>Tutorial</span><button data-w="x" id="cfgtut">🎓 Jugar el tutorial</button><button data-w="x" id="cfgtnext">⏩ Saltar paso</button><button data-w="x" id="cfgtskip">⏭ Saltar tutorial</button></div>
-<div class="row"><span>Más</span><button data-c="time">Cambiar hora</button><button data-c="mute" id="cfgmute">Sonido</button><button data-c="music" id="cfgmus">Música</button><button data-c="help">Ver controles</button><button id="cfgmenu">🏠 Menú principal</button><button data-c="close" id="cfgclose"><b>Volver al juego</b></button></div>
-<small id="cfgnote"></small><small id="padinfo"></small></div>
-<div class="mp box" id="progbox"><b>📋 PROGRESO</b> <button data-c="progclose">Volver</button><div id="progb"></div></div>
-<div class="mp box" id="wardbox"><div class="whead"><b>🎨 VESTIDOR</b><em id="wmoney"></em><button data-w="close">✔ Listo</button></div>
-<div class="row" id="wtabs"><button data-w="tab:ropa">👗 Personaje</button><button data-w="tab:veh">🏍 Vehículos</button></div>
+<div class="row ingame"><span>Hora</span><button data-c="time">Cambiar hora</button></div>
+<small id="cfgnote"></small>
+</section>
+
+<section data-page="sonido">
+<div class="row"><span>General</span><button data-c="mute" id="cfgmute">Sonido</button><button data-c="music" id="cfgmus">Música</button></div>
+<div class="row"><span>Volumen</span><button data-w="x" id="cfgvol"></button></div>
+</section>
+
+<section data-page="mas">
+<div class="row"><span>Código</span><input id="code" type="text" maxlength="24" placeholder="Código secreto" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"><button data-c="code">Aplicar</button></div><small id="codemsg"></small>
+<div class="row" id="trows"><span>Pruebas</span><button data-t="wanted">Quitar estrellas</button><button data-t="lake">Ir a la laguna</button><button data-t="ramp">Probar rampa</button><button data-t="wramp">Rampa de agua</button><button data-t="die">Probar muerte</button><button data-t="off">Apagar trucos</button></div>
+<div class="row"><span>Salir</span><button id="cfgmenu">Menú principal</button></div>
+</section>
+
+</div></div>
+<div class="mp box" id="progbox"><b>Progreso</b> <button data-c="progclose">Volver</button><div id="progb"></div></div>
+<div class="mp box" id="wardbox"><div class="whead"><b>Vestidor</b><em id="wmoney"></em><button data-w="close"><i data-icon="check"></i>Listo</button></div>
+<div class="row" id="wtabs"><button data-w="tab:ropa"><i data-icon="shirt"></i>Personaje</button><button data-w="tab:veh"><i data-icon="car"></i>Vehículos</button></div>
 <div class="row" id="wveh"><span>Ver en</span><button data-w="veh:moto">Moto</button><button data-w="veh:auto">Auto</button></div>
-<div id="wslots"></div><div id="wbuy"></div></div></div><div id="cheatb">🥜 TRUCOS ACTIVOS</div>
+<div id="wslots"></div><div id="wbuy"></div></div></div><div id="cheatb">TRUCOS ACTIVOS</div>
 <div id="fade"></div><div id="death"><div class="veil"></div><div class="scan"></div><div class="tear"></div><div class="blk"></div><div class="dt"><b data-t="ELIMINADO">ELIMINADO</b><span data-t="DESCONECTADO">DESCONECTADO</span><i id="dinfo"></i><em id="dskip"></em><u>RECONECTANDO…</u></div></div>
 </div>
 
@@ -91,25 +132,44 @@
 <div id="wipe" aria-hidden="true"><i></i><i></i></div>
 </div>
 
-<!-- Controles táctiles -->
+<!-- Controles táctiles: qué se ve lo decide touch.js; dónde, ui/layout.js -->
 <div class="layer" id="ui-touch">
 <div id="touch">
   <div id="joy"><i></i></div>
   <div id="tb">
-    <button data-h="KeyC" id="bfire">FUEGO</button>
-    <button data-a="jump" id="bjump">SALTO</button>
-    <button data-h="ShiftLeft" id="bsprint">SPRINT</button>
-    <button data-a="aim" id="taim">APUNTAR</button>
-    <button data-a="car" id="bcar">SUBIR</button>
-    <button data-a="weapon" id="bweapon">ARMA</button>
-    <button data-a="mission" id="bmission">MISIÓN</button>
+    <button data-h="KeyC" id="bfire"><i data-icon="fire"></i><span>FUEGO</span></button>
+    <button data-a="jump" id="bjump"><i data-icon="jump"></i><span>SALTO</span></button>
+    <button data-h="ShiftLeft" id="bsprint"><i data-icon="sprint"></i><span>SPRINT</span></button>
+    <button data-a="aim" id="taim"><i data-icon="aim"></i><span>APUNTAR</span></button>
+    <button data-a="car" id="bcar"><i data-icon="car"></i><span>SUBIR</span></button>
+    <button data-a="weapon" id="bweapon"><i data-icon="swap"></i><span>ARMA</span></button>
+    <button data-a="holster" id="bholster"><i data-icon="holster"></i><span>GUARDAR</span></button>
+    <button data-a="mission" id="bmission"><i data-icon="flag"></i><span>MISIÓN</span></button>
   </div>
   <div id="tutil">
-    <button id="bmore" aria-label="Más opciones" aria-expanded="false">⋯</button>
+    <button id="bmore" aria-label="Más opciones" aria-expanded="false"><i data-icon="more"></i></button>
     <div id="tdrawer">
-      <button data-k="KeyN">HORA</button>
-      <button data-a="mute">SONIDO</button>
-      <button data-a="menu">MENÚ</button>
+      <button data-k="KeyN"><i data-icon="time"></i><span>Hora</span></button>
+      <button data-a="mute"><i data-icon="sound"></i><span>Sonido</span></button>
+      <button data-a="menu"><i data-icon="home"></i><span>Menú</span></button>
+    </div>
+  </div>
+</div>
+<div id="hudedit" aria-label="Editor de controles">
+  <div id="hestage"></div>
+  <div id="hepanel" class="mp">
+    <div class="herow"><b>Editar controles</b><button id="hefold">Ocultar panel</button><button id="hedone"><i data-icon="check"></i>Listo</button></div>
+    <div class="hebody">
+      <div class="herow"><button data-profile="clasico">Clásico</button><button data-profile="compacto">Compacto</button><button data-profile="personalizado">Personalizado</button></div>
+      <div class="herow"><button data-group="foot">A pie</button><button data-group="armed">Con arma</button><button data-group="ride">Vehículo</button></div>
+      <div class="herow"><button id="helefty"><i data-icon="mirror"></i>Zurdo</button><button id="helabels">Nombres</button><button id="hereset"><i data-icon="reset"></i>Restaurar</button></div>
+      <label class="herow">Transparencia general <input type="range" id="heall" min="25" max="100"></label>
+      <div class="herow"><em id="hename"></em></div>
+      <div class="hesel">
+        <label class="herow">Tamaño <input type="range" id="hesize" min="34" max="170"></label>
+        <label class="herow">Opacidad <input type="range" id="heopacity" min="15" max="100"></label>
+        <div class="herow"><button id="hehide">Ocultar</button></div>
+      </div>
     </div>
   </div>
 </div>
@@ -118,6 +178,8 @@
 <script src="three.min.js"></script>
 <script src="vendor/GLTFLoader.js"></script>
 <script src="vendor/SkeletonUtils.js"></script>
+<script src="js/ui/icons.js"></script>
+<script src="js/ui/platform.js"></script>
 <script src="js/state.js"></script>
 <script src="js/core.js"></script>
 <script src="js/save.js"></script>
@@ -129,8 +191,11 @@
 <script src="js/world/city.js"></script>
 <script src="js/world/visual.js"></script>
 <script src="js/ui/menu_scene.js"></script>
+<script src="js/ui/layout.js"></script>
 <script src="js/ui/hud.js"></script>
 <script src="js/touch.js"></script>
+<script src="js/ui/editor.js"></script>
+<script src="js/ui/settings.js"></script>
 <script src="js/menu.js"></script>
 <script src="js/boot.js"></script>
 </body></html>

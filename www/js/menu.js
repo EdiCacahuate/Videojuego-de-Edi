@@ -41,7 +41,7 @@
       // save.js ya reinició el mundo: no queda una partida válida en memoria
       APP.session = false;
       APP.toMenu();
-      $("mnote").textContent = "⚠ No se pudo cargar la partida guardada";
+      $("mnote").textContent = "No se pudo cargar la partida guardada";
     }
   }
 
@@ -51,8 +51,8 @@
     newGame();
     msg(
       document.body.classList.contains("tc")
-        ? "🏖 Playa de frente · toca el minimapa para planear tu ruta"
-        : "🏖 La playa está de frente (norte) · Tab: mapa · O: ajustes",
+        ? "Playa de frente · toca el minimapa para planear tu ruta"
+        : "La playa está de frente (norte) · Tab: mapa · O: ajustes",
       5000,
     );
   }

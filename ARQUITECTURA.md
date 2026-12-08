@@ -4,10 +4,12 @@
 | Archivo | Responsabilidad |
 |---|---|
 | `www/index.html` | Estructura, agrupada en `ui-hud`, `ui-panels`, `ui-menu`, `ui-touch` |
-| `www/css/base.css` | Estilos originales de paneles, mapa, muerte y efectos |
-| `www/css/hud.css` | Paleta, HUD, minimapa, joystick, botones e iconos |
+| `www/css/base.css` | Lienzo, mapa grande, Ajustes en pestañas, vestidor, muerte y mira |
+| `www/css/hud.css` | Estado, minimapa, columna de avisos `#feed`, tutorial, guía y velocímetro |
 | `www/css/menu.css` | Menú principal, logotipo y transiciones |
-| `www/css/touch.css` | Posición y tamaño de los controles táctiles |
+| `www/css/touch.css` | Aspecto de joystick, botones y editor de controles |
+| `www/js/ui/icons.js` | Iconos SVG propios: `ICON("car")` o `<i data-icon="car">` |
+| `www/js/ui/platform.js` | `PLATFORM.input`: táctil, teclado o mando (clases `tc` / `kb`) |
 | `www/js/state.js` | `APP`: menú / jugando / mapa / ajustes / muerte |
 | `www/js/core.js` | Mundo, simulación, render, audio, HUD, mapa, ajustes, tutorial, teclado y mando |
 | `www/js/save.js` | Ranuras, guardar, cargar, nueva partida, autoguardado |
@@ -19,8 +21,11 @@
 | `www/js/world/city.js` | Remates, locales, letreros, mobiliario, papel picado, ajolote |
 | `www/js/world/visual.js` | Engancha lo anterior a cada cuadro dibujado |
 | `www/js/ui/menu_scene.js` | Cámara cinematográfica del menú |
-| `www/js/ui/hud.js` | Reloj, inventario, aviso de dinero, botón sugerido, vibración |
-| `www/js/touch.js` | Joystick, botones, grupo ⋯, modo vehículo |
+| `www/js/ui/layout.js` | Posición y tamaño de cada control, perfiles, `cn_controls`, `plain()` |
+| `www/js/ui/hud.js` | Reloj, datos temporales, aviso de dinero, botón sugerido, vibración |
+| `www/js/touch.js` | `CONTEXT` (qué se puede hacer) y `TOUCH` (joystick y botones según la situación) |
+| `www/js/ui/editor.js` | Editor de controles |
+| `www/js/ui/settings.js` | Pestañas de Ajustes, sensibilidad, tocar para disparar |
 | `www/js/menu.js` | Botones del menú y confirmaciones |
 | `www/js/boot.js` | Arranque: muestra el menú, carga modelos y viste la ciudad |
 
@@ -41,12 +46,18 @@ Son scripts clásicos (sin bundler) que comparten el ámbito global. **El orden 
 
 ## Contrato que la interfaz debe respetar
 - No cambiar los `id` ni los atributos `data-*` (el JavaScript los usa).
-- Clases de `body` que controlan visibilidad: `in-menu`, `tc` (táctil), `veh`, `drv`, `mapon`, `dead`, `warding`, `tutor`, `aiming`, `pad`.
-- Los textos FUEGO, SALTO, SPRINT, APUNTAR, ARMA, SUBIR, MISIÓN y MAPA aparecen en el tutorial y las pistas.
-- Botones táctiles: mínimo 44 px y respetar `--sal`, `--sar`, `--sat`, `--sab` (áreas seguras).
+- Clases de `body` que controlan visibilidad: `in-menu`, `tc` (táctil), `kb`, `veh`, `drv`, `mapon`, `dead`, `warding`, `tutor`, `asking`, `aiming`, `pad`, `editing`, `drawer`.
+- Sin emojis ni pictogramas en la interfaz: usa `ICON()`.
+- **Los nombres de zona en `zoneName()` y `PLACES` llevan un emoji porque son claves de las partidas v7. No los cambies;** muéstralos con `plain()`.
+- Un aviso nuevo va dentro de `#feed` (nunca con posición fija propia). Su lugar en el HTML es su prioridad.
+- Los nombres de los botones salen de `TOUCH.face()`; el tutorial y las pistas deben usar los mismos.
+- La pista que empieza con `\u2063` es una acción disponible y no caduca.
+- Un botón nuevo necesita su entrada en `LAYOUT` para cada grupo donde aparezca.
+- Respetar `--sal`, `--sar`, `--sat`, `--sab` (áreas seguras) y procurar 44 px de zona táctil.
 
 ## Guardado
-`localStorage`: `cn7_auto`, `cn7_save` (formato `v:7`, sin cambios), `cn4` (ajustes) y `cn_ui` (vibración).
+`localStorage`: `cn7_auto`, `cn7_save` (formato `v:7`, sin cambios), `cn4` (ajustes), `cn_ui` (vibración)
+y `cn_controls` (perfil de controles; si está dañado se vuelve a Clásico).
 
 ## Deuda pendiente
 `core.js` se recuperó del código minificado: las variables locales tienen nombres de una letra y sigue siendo un archivo grande.
