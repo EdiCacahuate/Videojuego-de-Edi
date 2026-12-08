@@ -75,6 +75,12 @@ Son scripts clásicos (sin bundler) que comparten el ámbito global. **El orden 
 - `CITY.benches` y `CITY.sights` (de `world/city.js`) son las bancas y los aparadores que usan para sentarse y mirar. Una banca nueva debe quedar fuera del arroyo (la calle empieza a 23 m del centro de la manzana; las aceras y rutas van a 21,7 m).
 - `PEOPLE.populate()` reubica a quienes quedaron muy lejos, fuera de la vista, sin crear personajes nuevos.
 
+## Retos y progresión
+- `js/world/activities.js` (`ACTS`): los 8 retos opcionales (parkour, precisión, carrera, acrobacias, tiro, oleadas, rastreo). Para añadir uno, agrega una entrada a `LIST` con `play: { start, update, stop? }` y termina con `finish(valor)` o `abort(motivo)`. `low: true` = gana el número más bajo; `medals` = [bronce, plata, oro].
+- Las plataformas de parkour existen solo mientras dura el reto (`addBox` al empezar, se retiran al terminar). Con un reto en marcha no se guarda.
+- `js/world/progress.js`: `RECORDS`, `STUNTS` (derrapes y saltos), `VINYLS` (25 coleccionables; el índice se guarda, no reordenar), `EXTRAS` (accesorios y premios del vestidor) y el panel de progreso.
+- Los marcadores y escondites se calculan antes de que `CITY.build()` ponga el mobiliario: si añades objetos grandes al escenario, revisa que no los tapen.
+
 ## Calidad gráfica
 - Todo parámetro que cambie según el equipo vive en `QUALITY.PROFILES`. No uses `STY.q` en código nuevo.
 - Jugador: `STY.pro` (`auto`, `eco`, `bal`, `high`, `max`) y `STY.fps` (0 según perfil, 30 o 60).
@@ -86,6 +92,7 @@ Son scripts clásicos (sin bundler) que comparten el ámbito global. **El orden 
 - Toda la música y los efectos se sintetizan en el juego: no hay archivos con licencias de terceros.
 
 ## Guardado
+- `prog.rec`, `prog.med` y `prog.col` (récords, medallas, vinilos) se añadieron dentro de v7; un guardado sin ellos carga vacío.
 `localStorage`: `cn7_auto`, `cn7_save` (formato `v:7`, sin cambios), `cn4` (ajustes), `cn_ui` (vibración)
 y `cn_controls` (perfil de controles; si está dañado se vuelve a Clásico).
 

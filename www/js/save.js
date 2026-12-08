@@ -93,6 +93,7 @@ function snapshotSave() {
 }
 function saveBlock() {
   if (!APP.session) return "No hay ninguna partida en curso"; /* [APP] */
+  if (ACTS.busy()) return "No se puede guardar durante un reto";
   return CHEAT.on || SAVE.cheated
     ? "Con el truco activado no se guarda (carga o empieza una partida nueva)"
     : hp <= 0 || DEATH.on
@@ -185,7 +186,10 @@ function applySave(t) {
     (o.side = copyObj(e.side)),
     (o.places = copyObj(e.places)),
     (o.ramps = copyObj(e.ramps)),
-    (o.paid = copyObj(e.paid)));
+    (o.paid = copyObj(e.paid)),
+    (o.rec = copyObj(e.rec)), // récords, medallas y vinilos: ausentes en guardados anteriores
+    (o.med = copyObj(e.med)),
+    (o.col = copyObj(e.col)));
   for (const t in copyObj(e.unlock)) UNL[t] && (o.unlock[t] = 1);
   (Object.assign(o.stats, copyObj(e.stats)),
     Array.isArray(e.orbs) &&

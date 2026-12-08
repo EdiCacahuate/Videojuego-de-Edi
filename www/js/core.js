@@ -8539,6 +8539,7 @@ function tryMission() {
   if (!((t.y || 0) < -0.7)) {
     for (const o of SH)
       if (Math.hypot(o.x - t.x, o.z - t.z) < 5) return void shop(o);
+    if (ACTS.busy() || ACTS.use()) return;
     if (!mis && !PS.pk)
       if (PROG.story < STORY.length && Math.hypot(STM.x - t.x, STM.z - t.z) < 5)
         startStory();
@@ -14379,6 +14380,8 @@ function fire() {
       n < t && ((t = n), (i = !0), (r = Math.atan2(e.x - o.x, e.z - o.z)));
     }
   }
+  const g = ACTS.assist(o, face); // galería: orienta el disparo a una diana
+  null !== g && ((r = g), (i = !0));
   ((face = r),
     (player.rotation.y = face),
     e &&
@@ -15560,7 +15563,10 @@ function drawBigMap() {
         const t = /completada/.test(c.n);
         (f(l, u, 10 * a * r, t ? "#35e07a" : MCOL.mis),
           s(t ? "✔" : "★", l, u + 0.5 * a, 11 * r, "#3a2800"));
-      } else if ("wpn" == c.k)
+      } else if ("act" == c.k)
+        (f(l, u, 10 * a * r, c.medal > 2 ? "#ffd33d" : "#b26bff"),
+          s("R", l, u + 0.5 * a, 11 * r, "#1b0b33"));
+      else if ("wpn" == c.k)
         (f(l, u, 8 * a * r, MCOL.wpn), s("W", l, u + 0.5 * a, 9 * r, "#fff"));
       else if ("gun" == c.k || "spray" == c.k)
         (p(l, u, 7 * a * r, MCOL[c.k]),
@@ -17855,6 +17861,7 @@ function update(t, o) {
   }
   if (
     (PEOPLE.tick(t),
+    PROGRESS.update(t),
     npcStep(t, n, e),
     sirenYield(t),
     npcCollide(t, n, e),
@@ -18253,6 +18260,8 @@ function update(t, o) {
         (T = "Pulsa G: " + t.n + " ($" + shopCost(t) + ")");
   const S = nearSpot();
   S && (T = "\u2063Pulsa G: " + SPOTN[S.t]);
+  const Q = !T && !mis && !ACTS.busy() && ACTS.nearest();
+  Q && (T = "\u2063Pulsa G: reto «" + Q.n + "»");
   const z = document.body.classList.contains("tc");
   let v = "";
   PS.heli
@@ -19186,6 +19195,9 @@ const newProg = () => ({
   places: {},
   ramps: {},
   orbs: [],
+  rec: {},
+  med: {},
+  col: {},
   unlock: {},
   cos: newCos(),
   paid: {},
@@ -21748,6 +21760,7 @@ function evUpdate(t, o, e) {
   if (!n) {
     if (
       mis ||
+      ACTS.busy() ||
       hp <= 0 ||
       stars >= 2 ||
       PS.pk ||

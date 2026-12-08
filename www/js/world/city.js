@@ -240,7 +240,7 @@ const CITY = (() => {
   const SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]];
   function roofClear(b, half) {
     const inside = (o) => Math.abs(o.x - b.x) < half && Math.abs(o.z - b.z) < half;
-    return !PK.some(inside) && !ORBS.some(inside) && !boxes.some(
+    return !PK.some(inside) && !ORBS.some(inside) && !VINYLS.items.some(inside) && !boxes.some(
       (o) => o.h > b.h + 0.3 && o.x0 < b.x + half && o.x1 > b.x - half && o.z0 < b.z + half && o.z1 > b.z - half,
     );
   }

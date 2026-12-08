@@ -42,7 +42,8 @@ const CONTEXT = (() => {
     if ((p.y || 0) < -0.7) return null;
     const near = (m) => Math.hypot(m.x - p.x, m.z - p.z) < 5;
     if (SH.some(near)) return "TIENDA";
-    if (mis || PS.pk) return null;
+    if (mis || PS.pk || ACTS.busy()) return null;
+    if (ACTS.nearest()) return "RETO";
     if (PROG.story < STORY.length && near(STM)) return "MISIÓN";
     return MK.some(near) ? "MISIÓN" : null;
   }
