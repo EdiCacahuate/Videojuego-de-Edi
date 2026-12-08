@@ -385,7 +385,7 @@ const PEOPLE = (() => {
     // coches que se le vienen encima
     for (const car of cars) {
       const c = car.g.position;
-      if (Math.abs(c.x - p.x) > 11 || Math.abs(c.z - p.z) > 11 || car.dead || car.y > 1.2) continue;
+      if (Math.abs(c.x - p.x) > 11 || Math.abs(c.z - p.z) > 11 || car.dead || Math.abs((car.y || 0) - p.y) > 1.2) continue;
       const speed = Math.hypot(car.vx || 0, car.vz || 0);
       if (speed < 4.5) continue;
       const dx = car.vx / speed,

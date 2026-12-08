@@ -116,6 +116,17 @@ Son scripts clásicos (sin bundler) que comparten el ámbito global. **El orden 
 - El puente plano original se sigue creando y luego se retira: así no cambia la secuencia aleatoria de la ciudad ni las posiciones guardadas.
 - Para el relieve futuro: añadir superficies a `SPANS` (hoy `h(z)` solo depende de z).
 
+## Desniveles (`world/terrain.js`)
+
+- Calles con cuesta (`HILLS`), un paso elevado en el cruce (30, 150) con la calle transversal por debajo,
+  lomas en terreno abierto (`MOUNDS`) y un camino escondido en la costa norte (`TRAIL`).
+- La altura sale de `SPANS`; la malla se genera con la misma función. El suelo base sigue en y = 0.
+- `spanAt(x, z, altura)`: los tramos `high` solo cuentan para quien ya va arriba. Quien consulte el suelo
+  de algo que puede estar sobre o bajo el tablero debe pasar su altura.
+- El nodo del cruce lleva `over = "x"`: el tránsito solo sigue derecho y la avenida no respeta semáforo ahí.
+- Choques entre vehículos y personas comparan alturas, no solo la posición en planta.
+- En cuestas con `kick`, el coche de la jugadora despega al pasar la cresta a más de 18 m/s (cuenta como rampa).
+
 ## Motociclistas del tráfico
 
 `world/riders.js` reemplaza `mkRider`: usa el mismo personaje que los peatones, con casco. Brazos y piernas se calculan hacia el manubrio y los apoyapiés de `buildMoto`; si cambias la moto, actualiza `GRIP` y `PEG`.

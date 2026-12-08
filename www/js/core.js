@@ -273,11 +273,12 @@ function water(x, z) {
 // tableros elevados (puentes): los llena world/relief.js al construir la ciudad
 const SPANS = [],
   OLDSPAN = []; // mallas del puente plano original, que relief.js retira
-function spanAt(x, z) {
+// `at` = altura de quien pregunta; los tableros `high` solo cuentan para quien ya va arriba
+function spanAt(x, z, at) {
   for (const s of SPANS)
     if (x > s.x0 && x < s.x1 && z > s.z0 && z < s.z1) {
       const y = s.h(z, x);
-      if (y > 0) return y;
+      if (y > 0 && !(s.high && !(at >= y - 1))) return y;
     }
   return 0;
 }
@@ -2697,7 +2698,7 @@ function groundAt(x, z, y) {
         dz = z - clamp(z, b.z0, b.z1);
       if (dx * dx + dz * dz < 0.2) g = b.h;
     }
-  const s = spanAt(x, z);
+  const s = spanAt(x, z, y);
   if (s > g && s <= y + STEP) g = s;
   return g;
 }
@@ -5361,7 +5362,6 @@ function npcCollide(dt, P, alive) {
   // contra la carrocería de los coches (dos círculos por vehículo)
   for (const o of cars) {
     const cp = o.g.position;
-    if (o.y > 1.2) continue;
     const fx = Math.sin(o.h),
       fz = Math.cos(o.h),
       cx = Math.floor(cp.x / 2),
@@ -5373,7 +5373,7 @@ function npcCollide(dt, P, alive) {
         for (const j of arr) {
           const e = L[j],
             q = e.g.position;
-          if (q.y > 2) continue;
+          if (Math.abs(q.y - o.y) > 1.4) continue; // solo quien está a su altura
           for (const off of [-1.2, 1.2]) {
             const sx = cp.x + fx * off,
               sz = cp.z + fz * off,
@@ -6317,7 +6317,7 @@ function drive(c, thr, st, hb, dt, idle) {
   }
   c.g.rotation.y = c.h + (c.spin || 0);
   // altura del suelo bajo el coche (puentes) y velocidad vertical que impone la pendiente
-  const gy = spanAt(p.x, p.z),
+  const gy = spanAt(p.x, p.z, c.y),
     was = c.gy || 0,
     rise = Math.abs(gy - was) < 0.3 && dt > 0 ? (gy - was) / dt : 0;
   if (c.up || c.y > was + 0.002 || c.vy > 0) {
@@ -6348,8 +6348,8 @@ function drive(c, thr, st, hb, dt, idle) {
   {
     const high = carH(c),
       slope =
-        (spanAt(p.x + Math.sin(c.h) * 1.2, p.z + Math.cos(c.h) * 1.2) -
-          spanAt(p.x - Math.sin(c.h) * 1.2, p.z - Math.cos(c.h) * 1.2)) /
+        (spanAt(p.x + Math.sin(c.h) * 1.2, p.z + Math.cos(c.h) * 1.2, c.y) -
+          spanAt(p.x - Math.sin(c.h) * 1.2, p.z - Math.cos(c.h) * 1.2, c.y)) /
         2.4,
       pt =
         high > 0.12
@@ -6443,7 +6443,7 @@ function carCar() {
         pb = b.g.position,
         dx = pb.x - pa.x,
         dz = pb.z - pa.z;
-      if (Math.abs(dx) > 3 || Math.abs(dz) > 3) continue;
+      if (Math.abs(dx) > 3 || Math.abs(dz) > 3 || Math.abs(pb.y - pa.y) > 2.2) continue;
       const d = Math.hypot(dx, dz),
         need = (a.moto ? 0.75 : 1.4) + (b.moto ? 0.75 : 1.4);
       if (d >= need || d < 0.01) continue;
@@ -7975,7 +7975,7 @@ function laneSeg(c, s) {
           Math.min(trimOf(o.dir > 0 ? o.e.a : o.e.b, o.e), o.e.len * 0.46),
         ),
         dt2 = q.tx * A.tx + q.tz * A.tz;
-      if (dt2 < -0.5) continue;
+      if (dt2 < -0.5 || (B.over && dt2 < 0.8)) continue;
       const w = dt2 > 0.8 ? 2.6 : 1;
       opt.push({ e: o.e, dir: o.dir, w, dt2 });
       tw += w;
@@ -8137,7 +8137,7 @@ function aiCar(c, dt) {
     );
   };
   for (const o of cars)
-    if (o !== c && chk(o.g.position)) {
+    if (o !== c && Math.abs(o.y - c.y) < 2 && chk(o.g.position)) {
       blk = true;
       break;
     }
@@ -8146,18 +8146,18 @@ function aiCar(c, dt) {
     !inCar &&
     !inBoat &&
     hp > 0 &&
-    player.position.y > -0.5 &&
-    player.position.y < 1.8 &&
+    player.position.y > c.y - 0.5 &&
+    player.position.y < c.y + 1.8 &&
     chk(player.position)
   )
     blk = true;
   if (!blk)
     for (const e of enemies)
-      if (!e.dead && chk(e.g.position)) {
+      if (!e.dead && Math.abs(e.g.position.y - c.y) < 2 && chk(e.g.position)) {
         blk = true;
         break;
       }
-  if (!blk && c.pan <= 0 && w.b && w.b.light) {
+  if (!blk && c.pan <= 0 && w.b && w.b.light && w.b.over !== w.ax) {
     const d = Math.hypot(w.b.x - p.x, w.b.z - p.z),
       lg = lightOf(w.ax);
     if (
@@ -13517,7 +13517,7 @@ function freeCam(P, dist, cyy, lky, ub, indoor, rdt) {
     ly = lky + Math.max(0, 0.14 - el) * r * 1.5;
   if (!indoor && ub < 0.5) cy = Math.max(cy, (water(cx, cz) ? WY : 0) + 0.7);
   {
-    const deck = spanAt(cx, cz);
+    const deck = spanAt(cx, cz, lky);
     if (deck && lky > deck) cy = Math.max(cy, deck + 0.7);
   }
   cam.position.set(

@@ -237,7 +237,7 @@ const RELIEF = (() => {
   function carry() {
     for (const e of enemies) {
       const p = e.g.position,
-        s = e.dead ? 0 : spanAt(p.x, p.z);
+        s = e.dead ? 0 : spanAt(p.x, p.z, p.y);
       if (s > 0 && (e.onSpan || (p.y < s && p.y > -0.5))) {
         p.y = s;
         e.onSpan = true;
@@ -248,7 +248,7 @@ const RELIEF = (() => {
     }
     if (!inCar && !inBoat && !PS.heli && !PS.swim && hp > 0) {
       const p = player.position,
-        s = spanAt(p.x, p.z);
+        s = spanAt(p.x, p.z, p.y);
       if (s > 0 && p.y < s - 0.36 && p.y > -0.4) p.y = s;
     }
   }
