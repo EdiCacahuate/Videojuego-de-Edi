@@ -27,7 +27,7 @@ jobs:
 
       - name: Compilar release
         working-directory: android
-        run: ./gradlew assembleRelease --no-daemon
+        run: chmod +x gradlew && ./gradlew assembleRelease --no-daemon
 
       - name: Firmar y alinear
         env:
