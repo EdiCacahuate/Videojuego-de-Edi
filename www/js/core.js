@@ -36,23 +36,36 @@ function resize() {
 const hemi = new THREE.HemisphereLight(16777215, 5596757, 0.85);
 scene.add(hemi);
 const STY = {
-  cur: "ps2",
-  q: matchMedia("(pointer:coarse)").matches ? 0 : 1,
+  cur: "ps2", // estilo único (las pruebas internas y el CSS lo siguen consultando)
+  q: 1, // 0..2, lo fija el perfil de calidad
+  pro: "auto",
+  fps: 0,
   wx: "auto",
-  mu: 1,
   au: 1,
+  vol: 1, // volumen general
+  vm: 0.8, // música
+  vs: 1, // efectos
+  mute: 0,
 };
 try {
   const t = JSON.parse(localStorage.getItem("cn4") || "null");
   if (t) {
-    (["ps1", "clean", "ps2"].includes(t.cur) && (STY.cur = t.cur),
-      [0, 1, 2].includes(t.q) && (STY.q = t.q),
-      ["auto", "clear", "rain", "storm"].includes(t.wx) && (STY.wx = t.wx),
-      0 === t.mu && (STY.mu = 0),
-      0 === t.au && (STY.au = 0),
-      1 === t.tut && (STY.tut = 1));
-    for (const o of ["sens", "asens", "vol"])
+    if ("auto" === t.pro || QUALITY.KEYS.includes(t.pro)) STY.pro = t.pro;
+    else {
+      // versiones anteriores solo tenían Baja/Media/Alta: se respeta una elección distinta de la de fábrica
+      const factory = matchMedia("(pointer:coarse)").matches ? 0 : 1;
+      if ([0, 1, 2].includes(t.q) && t.q !== factory) STY.pro = ["eco", "bal", "high"][t.q];
+    }
+    (30 === t.fps || 60 === t.fps) && (STY.fps = t.fps);
+    ["auto", "clear", "rain", "storm"].includes(t.wx) && (STY.wx = t.wx);
+    0 === t.au && (STY.au = 0);
+    1 === t.tut && (STY.tut = 1);
+    1 === t.mute && (STY.mute = 1);
+    for (const o of ["sens", "asens"])
       "number" == typeof t[o] && t[o] >= 0.2 && t[o] <= 2 && (STY[o] = t[o]);
+    for (const o of ["vol", "vm", "vs"])
+      "number" == typeof t[o] && t[o] >= 0 && t[o] <= 1 && (STY[o] = t[o]);
+    0 === t.mu && void 0 === t.vm && (STY.vm = 0); // "Música: No" de antes
   }
 } catch (t) {}
 const HDH = [],
@@ -4085,8 +4098,7 @@ function audio() {
   try {
     if (!ac) {
       ((ac = new (window.AudioContext || window.webkitAudioContext)()),
-        (AG = ac.createGain()),
-        (AG.gain.value = muted ? 0 : STY.vol || 1));
+        (AG = ac.createGain())); // AG = canal de efectos
       {
         const t = ac.createDynamicsCompressor();
         ((t.threshold.value = -14),
@@ -4094,7 +4106,7 @@ function audio() {
           (t.ratio.value = 5),
           (t.attack.value = 0.004),
           (t.release.value = 0.2),
-          AG.connect(t),
+          MIXER.build(t),
           t.connect(ac.destination));
       }
       NZ = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
@@ -4168,6 +4180,7 @@ function audio() {
     }
     return (
       "suspended" != ac.state || document.hidden || ac.resume(),
+      MIXER.settle(),
       "running" == ac.state ? ac : null
     );
   } catch (t) {
@@ -4345,9 +4358,7 @@ const pv = (t) => 1 + (2 * Math.random() - 1) * t;
 let ENG = null,
   HEA = null,
   JTA = null,
-  MG = null,
   musT = 0;
-const MUS = { step: 0, next: 0, i: 0, bpm: 92 };
 function noiseLoop() {
   const t = ac.createBufferSource();
   return ((t.buffer = NZ), (t.loop = !0), t.start(0, 0.8 * Math.random()), t);
@@ -4421,148 +4432,15 @@ function audioBuild() {
       s = noiseLoop();
     (s.connect(n), s.connect(a), (JTA = { g: e, bp: n, lp: a }));
   }
-  ((MG = t(0.9, AG)),
-    (MUS.next = 0),
-    musT || (musT = setInterval(audioTick, 40)));
-}
-const CHORDS = [
-    { r: 45, t: [0, 3, 7] },
-    { r: 41, t: [0, 4, 7] },
-    { r: 48, t: [0, 4, 7] },
-    { r: 43, t: [0, 4, 7] },
-  ],
-  mhz = (t) => 440 * Math.pow(2, (t - 69) / 12);
-function mv(t, o, e, n, a, s, r, i) {
-  const c = ac.createOscillator(),
-    l = ac.createGain();
-  ((c.type = t),
-    c.frequency.setValueAtTime(o, e),
-    i && c.frequency.exponentialRampToValueAtTime(i, e + n),
-    l.gain.setValueAtTime(1e-4, e),
-    l.gain.linearRampToValueAtTime(a, e + (s || 0.008)),
-    l.gain.exponentialRampToValueAtTime(4e-4, e + n));
-  let f = c;
-  if (r) {
-    const t = ac.createBiquadFilter();
-    ((t.type = "lowpass"), (t.frequency.value = r), c.connect(t), (f = t));
-  }
-  (f.connect(l), l.connect(MG), c.start(e), c.stop(e + n + 0.02));
-}
-function mn(t, o, e, n, a) {
-  const s = ac.createBufferSource(),
-    r = ac.createBiquadFilter(),
-    i = ac.createGain();
-  ((s.buffer = NZ),
-    (r.type = n),
-    (r.frequency.value = a),
-    (r.Q.value = 0.9),
-    i.gain.setValueAtTime(e, t),
-    i.gain.exponentialRampToValueAtTime(4e-4, t + o),
-    s.connect(r),
-    r.connect(i),
-    i.connect(MG),
-    s.start(t, 0.6 * Math.random(), o + 0.02));
-}
-function musStep(t, o, e) {
-  const n = t % 16,
-    a = Math.floor(t / 16),
-    s = CHORDS[a % 4],
-    r = 60 / MUS.bpm / 4,
-    i = e > 0.3;
-  if (0 == n)
-    for (const t of s.t)
-      for (const e of [-0.07, 0.07])
-        mv(
-          "sawtooth",
-          mhz(s.r + 12 + t + e),
-          o,
-          16.5 * r,
-          0.0065,
-          r * (i ? 1 : 4),
-          i ? 1250 : 760,
-        );
-  if (i) {
-    if (
-      (n % 4 == 0 && mv("sine", 135, o, 0.16, 0.12 * e + 0.03, 0.002, 0, 42),
-      (4 != n && 12 != n) ||
-        (mn(o, 0.14, 0.05, "bandpass", 1900),
-        mv("triangle", 190, o, 0.09, 0.028, 0.002, 0, 120)),
-      mn(o, 0.035, n % 4 == 2 ? 0.022 : 0.009, "highpass", 7200),
-      n % 2 == 0 &&
-        mv(
-          "sawtooth",
-          mhz(s.r - 12 + (n % 4 == 2 ? 12 : 0)),
-          o,
-          1.7 * r,
-          0.048,
-          0.006,
-          520 + 380 * e,
-        ),
-      e > 0.5)
-    ) {
-      const t = [0, s.t[1], 7, 12, s.t[1] + 12, 19, 12, 7];
-      mv("square", mhz(s.r + 24 + t[n % 8]), o, 0.9 * r, 0.011, 0.004, 2400);
-    }
-    a % 4 == 3 &&
-      n >= 12 &&
-      mn(o, 0.08, 0.03 + 0.008 * (n - 12), "bandpass", 900 + 250 * (n - 12));
-  } else if (
-    ((0 != n && 10 != n) || mv("sine", 110, o, 0.2, 0.055, 0.003, 0, 40),
-    8 == n && mn(o, 0.1, 0.016, "bandpass", 2100),
-    n % 4 == 2 && mn(o, 0.03, 0.007, "highpass", 7600),
-    (0 != n && 6 != n && 8 != n && 14 != n) ||
-      mv(
-        "sawtooth",
-        mhz(s.r - 12 + (14 == n ? 12 : 0)),
-        o,
-        r * (0 == n ? 5 : 2),
-        0.034,
-        0.012,
-        360,
-      ),
-    3 == n || 11 == n || (14 == n && a % 2))
-  ) {
-    const t = s.t[(3 * a + n) % 3];
-    mv(
-      "triangle",
-      mhz(s.r + 24 + t + (11 == n && a % 4 > 1 ? 12 : 0)),
-      o,
-      5 * r,
-      0.016,
-      0.02,
-    );
-  }
+  musT || (musT = setInterval(audioTick, 40));
 }
 function audioTick() {
   if (!ac || "running" != ac.state) return;
-  const t = ac.currentTime;
-  if (mapOpen)
+  // con el mapa o los ajustes abiertos no deben quedar motores ni sirenas sonando
+  if (mapOpen || cfgOpen)
     for (const o of [ENG.g, HEA.g, HEA.wg, JTA.g, moA.g, moB.g, skG, siG])
-      o.gain.setTargetAtTime(0, t, 0.08);
-  const o = DEATH.on,
-    e = !o && stars > 0 && hp > 0 ? Math.min(1, 0.45 + 0.14 * stars) : 0;
-  if (
-    ((MUS.i += (e - MUS.i) * (e > MUS.i ? 0.09 : 0.025)),
-    MUS.i < 0.01 && (MUS.i = 0),
-    (MUS.bpm = 92 + 28 * Math.min(1, 1.6 * MUS.i)),
-    MG.gain.setTargetAtTime(
-      STY.mu && !o ? (mapOpen ? 0.45 : 0.9) : 0,
-      t,
-      o ? 0.25 : 0.4,
-    ),
-    STY.mu && !o)
-  )
-    for (MUS.next < t - 0.1 && (MUS.next = t + 0.06); MUS.next < t + 0.2;)
-      (musStep(MUS.step, MUS.next, MUS.i),
-        (MUS.next += 60 / MUS.bpm / 4),
-        MUS.step++);
-  else MUS.next = 0;
-}
-function setMusic(t, o) {
-  ((STY.mu = t ? 1 : 0),
-    saveCfg(),
-    o || msg(t ? "Música activada" : "Música apagada", 1e3),
-    refreshCfg());
+      o.gain.setTargetAtTime(0, ac.currentTime, 0.08);
+  (MUSIC.tick(), SOUND.tick());
 }
 function engineAudio(t) {
   if (!ENG) return;
@@ -4656,7 +4534,12 @@ function sfxStep(t) {
   const o = 1 & stepN ? 1 : 0.82,
     e = player.position,
     n = (t ? 0.12 : 0.07) * pv(0.2);
-  e.y > 2
+  // suelo mojado: cada paso salpica un poco
+  WX.wet > 0.45 && !curInt && !PS.pk && noise(0.07, 3600 * pv(0.2), 0.3 * n * WX.wet, "highpass");
+  curInt || PS.pk
+    ? (noise(0.035, 520 * o * pv(0.2), 0.8 * n, "lowpass"),
+      tone(128 * o * pv(0.1), 70, 0.06, "triangle", t ? 0.05 : 0.03))
+    : e.y > 2
     ? (noise(0.04, 1900 * o * pv(0.22), 0.75 * n, "bandpass", 2.2),
       tone(175 * o * pv(0.12), 80, 0.05, "sine", t ? 0.045 : 0.025))
     : beachZone(e.x, e.z)
@@ -4780,9 +4663,6 @@ function sfxReconnect() {
 function sfx(t) {
   t.forEach((t, o) => later(90 * o, () => tone(t, 40, 0.12, "square", 0.05)));
 }
-document.addEventListener("visibilitychange", () => {
-  ac && (document.hidden || APP.inMenu ? ac.suspend() : ac.resume()); /* [APP] */
-});
 let msgT = 0;
 function msg(t, o) {
   const e = $("msg");
@@ -12792,7 +12672,6 @@ function hideBanner() {
 }
 const CF = { pitch: 0, zoom: 1, lift: 0, pull: 1 },
   SENS = [0.4, 0.6, 0.8, 1, 1.25, 1.5, 1.8],
-  VOLS = [0.25, 0.5, 0.75, 1],
   camLook = (t, o) => {
     const e = (AIM.on ? STY.asens : STY.sens) || 1;
     if (((t *= e), (o *= e), AIM.on)) {
@@ -14169,9 +14048,7 @@ function queueJump() {
     : inBoat && hp > 0 && (inBoat.hop = !0);
 }
 function toggleMute() {
-  ((muted = !muted),
-    AG && (AG.gain.value = muted ? 0 : STY.vol || 1),
-    msg(muted ? "Sonido apagado" : "Sonido activado", 900));
+  msg(MIXER.toggle() ? "Sonido activado" : "Sonido apagado", 900);
 }
 (addEventListener("keydown", (t) => {
   if (((gesture = !0), t.target && "code" == t.target.id))
@@ -14198,11 +14075,9 @@ function toggleMute() {
           ? (leaveWard(), refreshCfg())
           : "Escape" == t.code || "KeyO" == t.code
             ? closeCfg()
-            : "KeyV" != t.code || t.repeat
-              ? "KeyB" != t.code || t.repeat
-                ? "KeyT" != t.code || t.repeat || nextWeather()
-                : nextQuality()
-              : nextStyle())
+            : "KeyB" != t.code || t.repeat
+              ? "KeyT" != t.code || t.repeat || nextWeather()
+              : nextQuality())
       );
     if ("Tab" == t.code)
       return (t.preventDefault(), void (t.repeat || toggleMap()));
@@ -14246,7 +14121,6 @@ function toggleMute() {
         ("KeyZ" == t.code && camReset(),
           "KeyN" == t.code && nextPhase(),
           "KeyM" == t.code && toggleMute(),
-          "KeyV" != t.code || t.repeat || nextStyle(),
           "KeyB" != t.code || t.repeat || nextQuality(),
           "KeyT" != t.code || t.repeat || nextWeather(),
           "KeyH" != t.code || t.repeat || setHelp(hideHelp),
@@ -16113,12 +15987,6 @@ const toggleMap = () => (mapOpen ? closeMap() : openMap());
       mapOpen && (bmResize(), bmClamp(), drawBigMap());
     }));
 }
-const SNAMES = {
-    ps1: "PS1 clásico",
-    clean: "PS1 limpio",
-    ps2: "PS2 / Dreamcast",
-  },
-  QNAMES = ["Baja", "Media", "Alta"];
 function hdCanvas(t) {
   const o = document.createElement("canvas");
   ((o.width = o.height = 128), t(o.getContext("2d")));
@@ -16890,7 +16758,7 @@ function marksUpdate(t) {
         _bo.updateMatrix(),
         blobs.setMatrixAt(o++, _bo.matrix));
     },
-    s = 0 == STY.q ? 45 : 80,
+    s = QUALITY.cfg.blobs,
     r = (o) => Math.abs(o.x - t.x) < s && Math.abs(o.z - t.z) < s;
   if (n) {
     for (const t of cars) {
@@ -16975,10 +16843,7 @@ function marksUpdate(t) {
 const TEXSEEN = new Map();
 function texFilters() {
   const t = STY.cur,
-    o = Math.min(
-      renderer.capabilities.getMaxAnisotropy(),
-      "ps2" == t ? (2 == STY.q ? 8 : 1 == STY.q ? 4 : 2) : 4,
-    ),
+    o = Math.min(renderer.capabilities.getMaxAnisotropy(), QUALITY.cfg.aniso),
     e = new Set();
   scene.traverse((t) => {
     const o = t.material
@@ -17024,51 +16889,34 @@ function texFilters() {
         (n.needsUpdate = !0)));
   }
 }
-const FOGK = {
-  ps1: [1, 1, 1, 1, 0],
-  clean: [0.72, 0.9, 0.84, 0.94, 0.09],
-  ps2: [0.55, 0.82, 0.74, 0.94, 0.18],
-};
+const FOGK = [0.55, 0.82, 0.74, 0.94, 0.18];
 function renderHeight() {
-  const t = STY.q,
-    o = STY.cur;
-  if ("ps1" == o) return 240;
-  const e = "clean" == o ? [300, 360, 432][t] : [360, 540, 720][t];
   return Math.min(
-    e,
+    QUALITY.cfg.height,
     Math.max(240, Math.round(c.clientHeight * (window.devicePixelRatio || 1))),
   );
 }
 function applyStyle() {
-  const t = STY.cur,
-    o = STY.q;
-  ((HDON = "ps2" == t),
-    (FK = FOGK[t]),
-    SNAP.value.set(
-      "ps1" == t ? 320 : "clean" == t ? 640 : 0,
-      "ps1" == t ? 240 : "clean" == t ? 480 : 0,
-    ),
-    document.body.classList.remove(
-      "s-ps1",
-      "s-clean",
-      "s-ps2",
-      "q0",
-      "q1",
-      "q2",
-    ),
-    document.body.classList.add("s-" + t, "q" + o),
-    facades("ps2" == t),
+  QUALITY.init(renderer);
+  const t = QUALITY.cfg;
+  ((STY.q = t.q),
+    (HDON = !0),
+    (FK = [FOGK[0] * t.fog, FOGK[1] * t.fog, FOGK[2], FOGK[3], FOGK[4]]),
+    SNAP.value.set(0, 0),
+    document.body.classList.remove("q0", "q1", "q2"),
+    document.body.classList.add("s-ps2", "q" + t.q),
+    facades(!0),
     (RH = renderHeight()),
-    "ps1" != t && o > 0 && (DETG || mkDetail()),
-    DETG && (DETG.visible = "ps2" == t && o > 0),
-    "ps1" == t || AOM || mkAO(),
-    AOM && (AOM.visible = "ps1" != t));
+    t.detail && !DETG && mkDetail(),
+    DETG && (DETG.visible = t.detail),
+    AOM || mkAO(),
+    (AOM.visible = !0));
   for (const t of HDH) hdApply(t);
   for (const t of HDX) t.visible = HDON;
   for (const t of cars) carStyle(t);
-  ((GU.uDet.value = "ps2" == t ? 1 : "clean" == t ? 0.45 : 0),
-    (shadow.material.map = "ps1" == t ? null : softTx),
-    (shadow.material.opacity = "ps1" == t ? 0.38 : 0.75),
+  ((GU.uDet.value = t.ground),
+    (shadow.material.map = softTx),
+    (shadow.material.opacity = 0.75),
     (shadow.material.needsUpdate = !0),
     texFilters(),
     styleExtras(),
@@ -17083,34 +16931,33 @@ function saveCfg() {
       JSON.stringify({
         cur: STY.cur,
         q: STY.q,
+        pro: STY.pro,
+        fps: STY.fps,
         wx: STY.wx,
-        mu: STY.mu,
+        mu: STY.vm > 0 ? 1 : 0,
         au: STY.au,
         tut: STY.tut || 0,
         sens: STY.sens || 1,
         asens: STY.asens || 1,
-        vol: STY.vol || 1,
+        vol: STY.vol,
+        vm: STY.vm,
+        vs: STY.vs,
+        mute: STY.mute,
       }),
     );
   } catch (t) {}
 }
-function setStyle(t, o) {
-  ((STY.cur = t),
+function setProfile(t, o) {
+  ((STY.pro = t),
+    PERF.reset(),
     applyStyle(),
     saveCfg(),
-    o || msg("Estilo: " + SNAMES[t], 1300));
+    o || msg("Calidad: " + ("auto" === t ? "Automática" : QUALITY.PROFILES[t].name), 1300));
 }
-function setQuality(t, o) {
-  ((STY.q = t),
-    applyStyle(),
-    saveCfg(),
-    o || msg("Calidad: " + QNAMES[t], 1300));
-}
-const nextStyle = () => {
-    const t = ["ps1", "clean", "ps2"];
-    setStyle(t[(t.indexOf(STY.cur) + 1) % 3]);
-  },
-  nextQuality = () => setQuality((STY.q + 1) % 3);
+const nextQuality = () => {
+  const t = ["auto", ...QUALITY.KEYS];
+  setProfile(t[(t.indexOf(STY.pro) + 1) % t.length]);
+};
 let ATMOS = !1;
 const WX = {
     k: 0,
@@ -17411,12 +17258,12 @@ const rflTx = (() => {
 const _ro = new THREE.Object3D();
 function reflUpdate() {
   const t = WX.wet * clamp(1.6 * (night - 0.15), 0, 1);
-  if (((rflM.opacity = 0.82 * t), (rfl.visible = t > 0.03), !rfl.visible))
+  const a = QUALITY.cfg.refl;
+  if (((rflM.opacity = 0.82 * t), (rfl.visible = t > 0.03 && a > 0), !rfl.visible))
     return void (rfl.count = 0);
   let o = 0;
   const e = cam.position.x,
-    n = cam.position.z,
-    a = 0 == STY.q ? 50 : 90;
+    n = cam.position.z;
   for (const [t, s, r] of RFL) {
     if (o >= 90) break;
     if (Math.abs(t - e) > a || Math.abs(s - n) > a || water(t, s)) continue;
@@ -17589,7 +17436,7 @@ function atmosUpdate(t, o) {
       (RU.uA.value = (0.22 + 0.2 * WX.k) * Math.min(1, 3 * WX.k)),
       rain.geometry.setDrawRange(
         0,
-        2 * Math.round([420, 900, 1600][STY.q] * clamp(WX.k, 0.15, 1)),
+        2 * Math.round(QUALITY.cfg.rain * clamp(WX.k, 0.15, 1)),
       )),
     "ps1" != STY.cur && starM.opacity > 0 && (starM.opacity *= 1 - WX.k),
     "ps1" == STY.cur && (starM.opacity = Math.min(starM.opacity, 1 - WX.k)),
@@ -17652,7 +17499,7 @@ function postSetup(t, o) {
       stencilBuffer: !1,
     },
     n =
-      2 == STY.q &&
+      QUALITY.cfg.msaa > 0 &&
       renderer.capabilities.isWebGL2 &&
       THREE.WebGLMultisampleRenderTarget;
   ((POST.rt = n
@@ -17666,8 +17513,8 @@ function postSetup(t, o) {
         o,
         Object.assign({}, e, { depthBuffer: !0 }),
       )),
-    n && (POST.rt.samples = 4),
-    (POST.ms = n ? 4 : 0),
+    n && (POST.rt.samples = QUALITY.cfg.msaa),
+    (POST.ms = n ? QUALITY.cfg.msaa : 0),
     (POST.b1 = new THREE.WebGLRenderTarget(
       Math.max(2, t >> 2),
       Math.max(2, o >> 2),
@@ -17697,7 +17544,7 @@ function renderFrame() {
     (mBright.uniforms.th.value = 0.975 - 0.39 * night),
     (mBright.uniforms.sw.value = 0.07 + 0.93 * night),
     pass(mBright, POST.b1));
-  for (let e = 0; e < (2 == STY.q ? 2 : 1); e++)
+  for (let e = 0; e < QUALITY.cfg.blur; e++)
     ((mBlur.uniforms.t.value = POST.b1.texture),
       mBlur.uniforms.d.value.set((1 + e) / t, 0),
       pass(mBlur, POST.b2),
@@ -17710,8 +17557,8 @@ function renderFrame() {
     e.px.value.set(1 / POST.w, 1 / POST.h),
     (e.bk.value = 0.22 + 0.9 * night + WX.wet * night * 0.2),
     (e.aa.value = POST.ms ? 0 : 1),
-    (e.sat.value = "ps2" == STY.cur ? 1.13 : 1.17),
-    (e.con.value = "ps2" == STY.cur ? 1.05 : 1.07),
+    (e.sat.value = 1.13),
+    (e.con.value = 1.05),
     (e.vig.value = 0.3),
     pass(mComp, null));
 }
@@ -17720,7 +17567,7 @@ function styleExtras() {
   ((sky.visible = t),
     (ocean.visible = t),
     (seaM.visible = foamM.visible = !t),
-    t && (ocean.geometry = oceanGeo([70, 100, 140][STY.q])),
+    t && (ocean.geometry = oceanGeo(QUALITY.cfg.ocean)),
     (SU.uOct.value = STY.q > 0 ? 1 : 0),
     (pm.s.transparent = t),
     (pm.s.opacity = t ? 0.55 : 1),
@@ -17733,7 +17580,7 @@ function styleExtras() {
   ((wkM.map = t ? glowTx : null),
     (wkM.opacity = t ? 0.68 : 0.42),
     (wkM.needsUpdate = !0),
-    (POST.on = t && STY.q > 0),
+    (POST.on = QUALITY.cfg.post),
     document.body.classList.toggle("post", POST.on),
     POST.on || postFree());
 }
@@ -17776,17 +17623,14 @@ function closeCfg() {
 function refreshCfg() {
   for (const t of document.querySelectorAll("#cfg button")) {
     const o = t.dataset;
-    o.st
-      ? (t.className = o.st == STY.cur ? "sel" : "")
-      : void 0 !== o.q
-        ? (t.className = +o.q === STY.q ? "sel" : "")
+    o.pro
+      ? (t.className = o.pro == STY.pro ? "sel" : "")
+      : void 0 !== o.fps
+        ? (t.className = +o.fps === STY.fps ? "sel" : "")
         : o.wx && (t.className = o.wx == STY.wx ? "sel" : "");
   }
-  (($("cfgmus").textContent = "Música: " + (STY.mu ? "Sí" : "No")),
-    ($("cfgtnext").style.display = $("cfgtskip").style.display =
+  (($("cfgtnext").style.display = $("cfgtskip").style.display =
       TUT.on ? "" : "none"),
-    ($("cfgvol").textContent =
-      "Volumen: " + Math.round(100 * (STY.vol || 1)) + " %"),
     ($("cfgtut").textContent = TUT.on ? "Reiniciar" : "Jugar el tutorial"),
     refreshInv(),
     refreshGarage(),
@@ -17798,25 +17642,15 @@ function refreshCfg() {
         ? "Mando conectado. "
         : "Mando: conéctalo y pulsa un botón. ") +
       "Stick izq. mover · stick der. cámara (R3 centra) · A saltar/freno · B sprint · X acción (en coche: nitro) · Y subir/bajar · RT disparar/acelerar · LT apuntar/frenar · LB/RB arma · cruceta ↑ misión, ↓ manos · Vista mapa · Menú ajustes"),
-    ($("cfgnote").textContent =
-      ("ps1" == STY.cur
-        ? "PS1 clásico: 240p, vértices temblorosos y scanlines. "
-        : "clean" == STY.cur
-          ? "PS1 limpio: más resolución, menos ruido a lo lejos y temblor suave. "
-          : "PS2 / Dreamcast: modelos y fachadas con más detalle, sin temblor ni scanlines. ") +
-      (0 == STY.q
-        ? "Calidad baja: ideal para celulares."
-        : 1 == STY.q
-          ? "Calidad media: equilibrada."
-          : "Calidad alta: más resolución y efectos; pide un equipo potente.")));
+    ($("cfgnote").textContent = QUALITY.describe()));
 }
 for (const t of document.querySelectorAll("#cfg button"))
   t.addEventListener("click", () => {
     const o = t.dataset;
-    (o.st
-      ? setStyle(o.st, !0)
-      : void 0 !== o.q
-        ? setQuality(+o.q, !0)
+    (o.pro
+      ? setProfile(o.pro, !0)
+      : void 0 !== o.fps
+        ? ((STY.fps = +o.fps), saveCfg())
         : o.wx
           ? setWeather(o.wx, !0)
           : "time" == o.c
@@ -17825,11 +17659,7 @@ for (const t of document.querySelectorAll("#cfg button"))
                 [0.47, 0.62, 0.93, 0.05].find((t) => t > tod + 0.005) ?? 0.05),
               (todTo = null),
               dayUpdate(0))
-            : "music" == o.c
-              ? (sfxUI(), setMusic(!STY.mu, !0))
-              : "mute" == o.c
-                ? (toggleMute(), ac && "running" == ac.state && ac.suspend())
-                : "help" == o.c
+            : "help" == o.c
                   ? (closeCfg(), setHelp(!0))
                   : "close" == o.c
                     ? closeCfg()
@@ -20860,17 +20690,6 @@ for (const [t, o] of [
       (e.blur(), o());
     }));
 }
-for (const [t, o, e] of [
-  ["cfgvol", "vol", VOLS],
-])
-  $(t).addEventListener("click", () => {
-    const t = e.indexOf(STY[o] || 1);
-    ((STY[o] = e[(t + 1) % e.length]),
-      AG && (AG.gain.value = muted ? 0 : STY.vol || 1),
-      saveCfg(),
-      refreshCfg(),
-      sfxUI());
-  });
 for (const t of ["cfgtut", "cfgtnext", "cfgtskip"])
   $(t).addEventListener("click", () => {
     "cfgtut" == t

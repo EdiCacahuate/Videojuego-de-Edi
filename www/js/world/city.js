@@ -176,6 +176,7 @@ const CITY = (() => {
   const lights = [];
   const groundLight = (x, z, hex, w, d, rot) => lights.push({ x, z, hex, w, d, rot: rot || 0 });
   let lightMaterial = null;
+  let pools = [];
   function buildGroundLights() {
     const texture = canvasTexture(64, 64, (g) => {
       const r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
@@ -196,7 +197,7 @@ const CITY = (() => {
     });
     lightMaterial.defines = { NOSNAP: "" };
     const plane = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
-    instanced(plane, lightMaterial, lights, (dummy, l) => {
+    pools = instanced(plane, lightMaterial, lights, (dummy, l) => {
       dummy.position.set(l.x, 0.09, l.z);
       dummy.rotation.set(0, l.rot, 0);
       dummy.scale.set(l.w, 1, l.d);
@@ -212,7 +213,8 @@ const CITY = (() => {
       groups.get(key).push(item);
     }
     const dummy = new THREE.Object3D(),
-      tint = new THREE.Color();
+      tint = new THREE.Color(),
+      made = [];
     for (const [key, items] of groups) {
       const [i, k] = key.split(",").map(Number);
       const g = geometry.clone();
@@ -227,7 +229,9 @@ const CITY = (() => {
       });
       mesh.frustumCulled = true;
       scene.add(mesh);
+      made.push(mesh);
     }
+    return made;
   }
 
   /* ---------- edificios ---------- */
@@ -603,7 +607,7 @@ const CITY = (() => {
         g.computeBoundingSphere();
         const mesh = new THREE.Mesh(g, materials[kind]);
         mesh.matrixAutoUpdate = false;
-        mesh.userData.noLod = true;
+        mesh.userData.farOnly = true; // solo se descartan si quedan detrás de la niebla
         scene.add(mesh);
       }
       buckets[kind].clear();
@@ -612,6 +616,9 @@ const CITY = (() => {
 
   return {
     info,
+    get pools() {
+      return pools;
+    },
     get landmark() {
       return landmark;
     },
@@ -643,6 +650,7 @@ const CITY = (() => {
       // las pantallas "respiran" y a veces parpadean
       materials.board.color.setScalar(lit * (Math.sin(now / 97) > 0.995 ? 0.5 : 0.92 + 0.08 * Math.sin(now / 600)));
       if (lightMaterial) lightMaterial.opacity = night * (0.3 + 0.22 * WX.k);
+      for (const mesh of pools) mesh.visible = QUALITY.cfg.pools;
       if (holo) {
         holo.visible = beam.visible = night > 0.15;
         holo.rotation.y = Math.atan2(cam.position.x - holo.position.x, cam.position.z - holo.position.z);

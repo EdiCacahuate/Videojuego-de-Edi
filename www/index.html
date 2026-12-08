@@ -46,7 +46,7 @@
 <div id="arc"></div>
 <div id="saving"><i data-icon="save"></i></div>
 
-<div class="hud" id="help"><span id="keys"><kbd>WASD</kbd> mover/conducir · <kbd>Shift</kbd> sprint/nitro · <kbd>Espacio</kbd> saltar / freno de mano · junto a un borde te cuelgas: <kbd>Espacio</kbd>/adelante trepa, atrás suelta<br><kbd>Shift</kbd> nado rápido/turbo · <kbd>Espacio</kbd> en lancha o moto acuática: saltar (rápido) o frenar (lento) · en el aire: <kbd>A</kbd><kbd>D</kbd> giro, <kbd>W</kbd><kbd>S</kbd> mortal, <kbd>Shift</kbd> superman<br><kbd>0</kbd> manos · <kbd>1</kbd>-<kbd>6</kbd> sacar arma · mantén <kbd>Clic der.</kbd>/<kbd>K</kbd> apuntar · <kbd>Clic</kbd>/<kbd>C</kbd> disparar · <kbd>L</kbd> recargar · <kbd>F</kbd> subir/bajar · <kbd>G</kbd> misión/tienda/usar<br>arrastra para orbitar · <kbd>Q</kbd><kbd>E</kbd> girar · <kbd>R</kbd><kbd>X</kbd> subir/bajar cámara · rueda o pellizco: zoom · <kbd>Z</kbd> centrar<br><kbd>Tab</kbd> mapa · <kbd>O</kbd> ajustes · <kbd>V</kbd> estilo · <kbd>B</kbd> calidad · <kbd>T</kbd> clima · <kbd>N</kbd> hora · <kbd>M</kbd> sonido · <kbd>H</kbd> ayuda<br>empuja una puerta de neón (o <kbd>F</kbd>) para entrar · empuja una escalera o ducto para trepar · paneles = jump pad<br><kbd>F</kbd> pilotar · <kbd>Espacio</kbd> subir · <kbd>Shift</kbd> bajar · salta y mantén <kbd>Espacio</kbd>; <kbd>Shift</kbd> planea · en rampas: <kbd>A</kbd><kbd>D</kbd> giran el coche (solo aparecen al conducir)<br>compatible con mando tipo Xbox: controles en Ajustes<br></span><span id="tip"></span></div>
+<div class="hud" id="help"><span id="keys"><kbd>WASD</kbd> mover/conducir · <kbd>Shift</kbd> sprint/nitro · <kbd>Espacio</kbd> saltar / freno de mano · junto a un borde te cuelgas: <kbd>Espacio</kbd>/adelante trepa, atrás suelta<br><kbd>Shift</kbd> nado rápido/turbo · <kbd>Espacio</kbd> en lancha o moto acuática: saltar (rápido) o frenar (lento) · en el aire: <kbd>A</kbd><kbd>D</kbd> giro, <kbd>W</kbd><kbd>S</kbd> mortal, <kbd>Shift</kbd> superman<br><kbd>0</kbd> manos · <kbd>1</kbd>-<kbd>6</kbd> sacar arma · mantén <kbd>Clic der.</kbd>/<kbd>K</kbd> apuntar · <kbd>Clic</kbd>/<kbd>C</kbd> disparar · <kbd>L</kbd> recargar · <kbd>F</kbd> subir/bajar · <kbd>G</kbd> misión/tienda/usar<br>arrastra para orbitar · <kbd>Q</kbd><kbd>E</kbd> girar · <kbd>R</kbd><kbd>X</kbd> subir/bajar cámara · rueda o pellizco: zoom · <kbd>Z</kbd> centrar<br><kbd>Tab</kbd> mapa · <kbd>O</kbd> ajustes · <kbd>B</kbd> calidad · <kbd>T</kbd> clima · <kbd>N</kbd> hora · <kbd>M</kbd> sonido · <kbd>H</kbd> ayuda<br>empuja una puerta de neón (o <kbd>F</kbd>) para entrar · empuja una escalera o ducto para trepar · paneles = jump pad<br><kbd>F</kbd> pilotar · <kbd>Espacio</kbd> subir · <kbd>Shift</kbd> bajar · salta y mantén <kbd>Espacio</kbd>; <kbd>Shift</kbd> planea · en rampas: <kbd>A</kbd><kbd>D</kbd> giran el coche (solo aparecen al conducir)<br>compatible con mando tipo Xbox: controles en Ajustes<br></span><span id="tip"></span></div>
 <div class="hud" id="spd"><div id="spn">0</div><div class="lb">KM/H</div><div id="tach"></div><div class="spr"><span id="spg"></span><span id="spi"></span></div></div>
 <div id="bigmap"><canvas id="bmc"></canvas>
 <div id="bmtop" class="mp"><b>Mapa en pausa</b><button data-m="in" title="Acercar" aria-label="Acercar"><i data-icon="plus"></i></button><button data-m="out" title="Alejar" aria-label="Alejar"><i data-icon="minus"></i></button><button data-m="me">Centrar</button><button data-m="all">Ver todo</button><button data-m="clear">Quitar destino</button><button data-m="close"><i data-icon="close"></i>Cerrar</button></div>
@@ -77,16 +77,19 @@
 </section>
 
 <section data-page="graficos">
-<div class="row"><span>Estilo</span><button data-st="ps1">PS1 clásico</button><button data-st="clean">PS1 limpio</button><button data-st="ps2">PS2 / Dreamcast</button></div>
-<div class="row"><span>Calidad</span><button data-q="0">Baja</button><button data-q="1">Media</button><button data-q="2">Alta</button></div>
+<div class="row"><span>Calidad</span><button data-pro="auto">Automática</button><button data-pro="eco">Económico</button><button data-pro="bal">Equilibrado</button><button data-pro="high">Alto</button><button data-pro="max">Máximo</button></div>
+<div class="row"><span>Cuadros</span><button data-fps="0">Según perfil</button><button data-fps="30">30 FPS (ahorra batería)</button><button data-fps="60">60 FPS</button></div>
 <div class="row"><span>Clima</span><button data-wx="auto">Auto</button><button data-wx="clear">Despejado</button><button data-wx="rain">Lluvia</button><button data-wx="storm">Tormenta</button></div>
 <div class="row ingame"><span>Hora</span><button data-c="time">Cambiar hora</button></div>
 <small id="cfgnote"></small>
 </section>
 
 <section data-page="sonido">
-<div class="row"><span>General</span><button data-c="mute" id="cfgmute">Sonido</button><button data-c="music" id="cfgmus">Música</button></div>
-<div class="row"><span>Volumen</span><button data-w="x" id="cfgvol"></button></div>
+<div class="row mix"><span>General</span><label><input type="range" id="rvol" min="0" max="10" step="1" aria-label="Volumen general"><output id="ovol"></output></label></div>
+<div class="row mix"><span>Música</span><label><input type="range" id="rvm" min="0" max="10" step="1" aria-label="Volumen de la música"><output id="ovm"></output></label></div>
+<div class="row mix"><span>Efectos</span><label><input type="range" id="rvs" min="0" max="10" step="1" aria-label="Volumen de los efectos"><output id="ovs"></output></label></div>
+<div class="row"><span>Sonido</span><button id="cfgmute">Silenciar todo</button><button id="cfgtest">Probar efectos</button></div>
+<small id="musnote"></small>
 </section>
 
 <section data-page="mas">
@@ -182,13 +185,18 @@
 <script src="vendor/SkeletonUtils.js"></script>
 <script src="js/ui/icons.js"></script>
 <script src="js/ui/platform.js"></script>
+<script src="js/engine/quality.js"></script>
 <script src="js/state.js"></script>
 <script src="js/core.js"></script>
+<script src="js/audio/mixer.js"></script>
+<script src="js/audio/music.js"></script>
+<script src="js/audio/ambience.js"></script>
 <script src="js/save.js"></script>
 <script src="js/ai/foes.js"></script>
 <script src="js/combat/reload.js"></script>
 <script src="js/world/interiors.js"></script>
 <script src="js/engine/perf.js"></script>
+<script src="js/engine/shadows.js"></script>
 <script src="js/engine/assets.js"></script>
 <script src="js/engine/entities.js"></script>
 <script src="js/world/atmosphere.js"></script>

@@ -64,6 +64,8 @@
       HUD.vibrate(10);
       $(id).blur();
       fn();
+      if (id === "mno") SOUND.ui("back");
+      else if (id !== "cfgmenu") SOUND.ui("ok");
     });
 
   click("mresume", () => {

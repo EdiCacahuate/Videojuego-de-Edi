@@ -11,9 +11,14 @@
 | `www/js/ui/icons.js` | Iconos SVG propios: `ICON("car")` o `<i data-icon="car">` |
 | `www/js/ui/platform.js` | `PLATFORM.input`: táctil, teclado o mando (clases `tc` / `kb`) |
 | `www/js/state.js` | `APP`: menú / jugando / mapa / ajustes / muerte |
-| `www/js/core.js` | Mundo, simulación, render, audio, HUD, mapa, ajustes, tutorial, teclado y mando |
+| `www/js/core.js` | Mundo, simulación, render, efectos de sonido base, HUD, mapa, ajustes, tutorial, teclado y mando |
 | `www/js/save.js` | Ranuras, guardar, cargar, nueva partida, autoguardado |
-| `www/js/engine/perf.js` | Nivel de detalle y resolución dinámica |
+| `www/js/engine/quality.js` | Perfiles de calidad y detección del equipo |
+| `www/js/engine/perf.js` | Nivel de detalle, límite de cuadros y resolución dinámica |
+| `www/js/engine/shadows.js` | Sombras reales (Alto y Máximo) |
+| `www/js/audio/mixer.js` | Volumen general, música y efectos; pausa y segundo plano |
+| `www/js/audio/music.js` | Música original por ambientes, con fundidos |
+| `www/js/audio/ambience.js` | Ciudad, interiores, tráfico en estéreo, puertas e interfaz |
 | `www/js/engine/assets.js` | Carga de `.glb` según `models/manifest.json` |
 | `www/js/engine/entities.js` | Modelos propios para vehículos, personaje y recogibles |
 | `www/js/world/atmosphere.js` | Paleta nocturna, cielo, ciclo y horizonte |
@@ -63,6 +68,16 @@ Son scripts clásicos (sin bundler) que comparten el ámbito global. **El orden 
 - `js/world/interiors.js` (`PLACE`, `INTERIORS`): regla de cada lugar, almacenes y salas tomadas,
   objetos que se usan y decoración. Para un lugar nuevo, añade su entrada en `PLACE.RULES`;
   para un objeto nuevo, su función en `USE`, su texto en `LABELS` y su punto en `addSpots()`.
+
+## Calidad gráfica
+- Todo parámetro que cambie según el equipo vive en `QUALITY.PROFILES`. No uses `STY.q` en código nuevo.
+- Jugador: `STY.pro` (`auto`, `eco`, `bal`, `high`, `max`) y `STY.fps` (0 según perfil, 30 o 60).
+- En `auto` se detecta el equipo y se baja de perfil si no se sostiene la fluidez; nunca sube por encima de lo detectado.
+
+## Audio
+- `AG` es el canal de efectos y `MIXER.music` el de música; nada se conecta directo a `ac.destination`.
+- Ambiente nuevo: añade canciones en `MUSIC.SONGS` y su condición en `wanted()`. Para un reto, `MUSIC.challenge(true/false)`.
+- Toda la música y los efectos se sintetizan en el juego: no hay archivos con licencias de terceros.
 
 ## Guardado
 `localStorage`: `cn7_auto`, `cn7_save` (formato `v:7`, sin cambios), `cn4` (ajustes), `cn_ui` (vibración)

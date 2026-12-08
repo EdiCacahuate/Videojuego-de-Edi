@@ -1,4 +1,4 @@
-/* Ciudad Neón · texturas dibujadas por código: fachadas (estilos PS2 y limpio) y paleta de edificios. */
+/* Ciudad Neón · texturas dibujadas por código: fachadas y paleta de edificios. */
 (() => {
   let seed = 4242;
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;

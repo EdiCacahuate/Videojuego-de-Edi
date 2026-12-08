@@ -295,6 +295,9 @@ const INTERIORS = (() => {
       msg("Mapa actualizado: orbe marcado a " + Math.round(d) + " m", 2400);
       sfx([700, 900, 1100]);
     },
+    dj() {
+      msg("El DJ pone: " + MUSIC.dj(), 2200);
+    },
     pista() {
       dance = 4;
       sfx([440, 550, 660, 880]);
@@ -326,6 +329,7 @@ const INTERIORS = (() => {
     cafe: "tomar un café",
     terminal: "rastrear señales en la terminal",
     pista: "bailar en la pista",
+    dj: "pedirle otra canción al DJ",
     estante: "revisar el estante",
   };
 
@@ -451,7 +455,10 @@ const INTERIORS = (() => {
         ["cafe", -7.8, -3],
         ["terminal", 2.5, -6],
       ],
-      club: [["pista", 0, -0.3]],
+      club: [
+        ["pista", 0, -0.3],
+        ["dj", 3.7, 5.3],
+      ],
       tienda: [["estante", -5, 1.9]],
     };
     for (const theme in ROOM_SPOTS) {
