@@ -12,10 +12,6 @@ body.post canvas#c{filter:none}
 #vig{position:fixed;inset:0;pointer-events:none;display:none;background:radial-gradient(ellipse at 50% 46%,transparent 62%,rgba(5,6,24,.34))}
 body.s-clean #vig,body.s-ps2:not(.post) #vig{display:block}
 .hud{position:fixed;background:var(--hud);border:2px solid #dfe6ff;box-shadow:3px 3px 0 #000;padding:6px 10px;font-size:13px;pointer-events:none;text-shadow:1px 1px 0 #000}
-#st{top:calc(10px + env(safe-area-inset-top,0px));left:10px;min-width:190px;line-height:1.5}
-#bar{height:10px;background:#333;border:1px solid #fff;overflow:hidden;margin-bottom:6px}
-#hp{height:100%;width:100%;background:#4cd964;transition:width .15s}
-#money{font-size:20px;font-weight:700;color:#7dff8a}#stars{font-size:22px;color:#ffd33d;letter-spacing:2px}
 #map{top:calc(10px + env(safe-area-inset-top,0px));right:10px;padding:4px}
 #map canvas{display:block;image-rendering:pixelated}
 #help{bottom:calc(10px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);text-align:center;line-height:1.5;max-width:92vw}
@@ -26,11 +22,7 @@ body.s-clean #vig,body.s-ps2:not(.post) #vig{display:block}
 .fl{position:fixed;font-weight:700;font-size:18px;pointer-events:none;text-shadow:0 1px 3px #000;transform:translateX(-50%);animation:up 1s forwards}
 @keyframes up{to{transform:translate(-50%,-55px);opacity:0}}
 kbd{background:#fff3;border:1px solid #fff8;padding:0 4px}
-.lb{font-size:10px;line-height:1.2;letter-spacing:1px}
-.mb{height:7px;background:#333;border:1px solid #fff6;overflow:hidden;margin:2px 0 4px}
-#stam,#nit{height:100%;width:100%}#stam{background:#c6ff3d}#nit{background:#4ad8ff}
 #fatiga.on{animation:blink .35s steps(2) infinite}@keyframes blink{50%{opacity:.25}}
-#tod{font-size:11px;opacity:.85}
 #map{pointer-events:auto;cursor:pointer}#map::after{content:"🗺 Tab";position:absolute;left:4px;bottom:4px;font-size:10px;background:#000a;padding:0 3px}.tc #map::after{content:"🗺 MAPA"}
 #nav{display:none;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);align-items:center;gap:8px;padding:3px 10px;white-space:nowrap}#nav.on{display:flex}#mis:not([style*="none"])~#nav{top:calc(104px + env(safe-area-inset-top,0px))}
 .tc #nav{top:calc(238px + env(safe-area-inset-top,0px));font-size:11px}@media(max-height:520px){.tc #nav{top:calc(8px + env(safe-area-inset-top,0px))!important}}
@@ -65,24 +57,10 @@ body.s-ps2 .hud{background:rgba(12,16,34,.66)}
 #help{transition:opacity .35s}
 .nk.empty{display:none}.tc #keys{display:none}.tc #help{bottom:calc(215px + env(safe-area-inset-bottom,0px));font-size:11px}.tc #help.empty{display:none}
 .tc #map canvas{width:110px;height:110px}.tc #cmb{top:calc(180px + env(safe-area-inset-top,0px))}
-.tc #st{font-size:11px;min-width:150px;max-width:calc(100vw - 168px)}.tc #money{font-size:16px}.tc #stars{font-size:17px}
-#joy{position:fixed;left:18px;bottom:calc(22px + env(safe-area-inset-bottom,0px));width:120px;height:120px;border:2px solid #dfe6ff;border-radius:50%;background:rgba(10,12,20,.4);touch-action:none}
-#joy i{position:absolute;left:36px;top:36px;width:48px;height:48px;border-radius:50%;background:#dfe6ffaa;pointer-events:none}
-#tb{position:fixed;right:10px;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(3,58px);gap:7px}
-#tb button{height:52px;font:700 10px "Courier New",monospace;color:#fff;background:rgba(10,12,20,.62);border:2px solid #dfe6ff;box-shadow:2px 2px 0 #000;touch-action:none;user-select:none;-webkit-user-select:none;padding:0}
-#tb button:active,#tb button.on{background:#ff4fd8aa}
 /* v5: HUD arcade cyberpunk */
 html,body,.hbtn,.mp button,#tb button{font-family:Orbitron,"Eurostile","Bank Gothic","Courier New",monospace}
 .hud,.mp,.hbtn{background:linear-gradient(140deg,rgba(22,8,44,.84),rgba(6,14,36,.78));border:1px solid #45fff0;border-left:3px solid #ff4fd8;box-shadow:0 0 12px rgba(69,255,240,.32),inset 0 0 18px rgba(255,79,216,.13),3px 3px 0 rgba(0,0,0,.55);text-shadow:0 0 5px rgba(69,255,240,.35),1px 1px 0 #000}
 .hud{font-size:11px}
-#st{min-width:214px;line-height:1.45}
-.lb{font-size:9px;letter-spacing:2px;color:#aef9f2;display:flex;gap:6px;align-items:center}.lb b{color:#fff;font-size:10px}#stt{color:#ffd33d}
-.mb,#bar{height:11px;position:relative;background:#140c28;border:1px solid rgba(190,220,255,.3);overflow:hidden;margin:2px 0 5px;transform:skewX(-14deg);box-shadow:0 0 7px var(--g,rgba(69,255,240,.4))}
-.mb::after,#bar::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(8.3333% - 2px),#0a0618 calc(8.3333% - 2px) 8.3333%)}
-#bar{height:13px;--g:rgba(45,255,160,.55)}#bar.low{--g:#ff2e63;animation:blink .5s steps(2) infinite}.stm{--g:rgba(198,255,61,.45)}
-#hp,#stam,#nit{height:100%;box-shadow:inset 0 4px 0 rgba(255,255,255,.38),inset 0 -3px 0 rgba(0,0,0,.25)}
-#nitw.jet .mb{--g:rgba(255,154,61,.7)}#nitw.jet #nit{background:linear-gradient(90deg,#ff7a1a,#ffd33d)}#nit{background:linear-gradient(90deg,#2f8cff,#45fff0)}
-#money{font-size:19px;font-weight:900;color:#7dffb0;text-shadow:0 0 10px rgba(45,255,160,.8),1px 1px 0 #000}
 #wanted{display:none;margin:3px 0 4px;padding:2px 0;border-top:1px solid rgba(69,255,240,.25);border-bottom:1px solid rgba(69,255,240,.25)}#wanted.on{display:block}
 #stars{font-size:25px;letter-spacing:3px;line-height:1.15;color:#6a5a88;white-space:nowrap}#stars .f{color:#ffd33d;text-shadow:0 0 8px #ffb300,0 0 18px rgba(255,120,0,.8)}
 #wanted.seen #stars .f{animation:copA .42s steps(1) infinite}#wanted.seen #stars .f:nth-child(even){animation-delay:-.21s}
@@ -90,7 +68,6 @@ html,body,.hbtn,.mp button,#tb button{font-family:Orbitron,"Eurostile","Bank Got
 #wanted.srch #stars .f{animation:blink .8s steps(2) infinite}#wanted.hid #stars .f{opacity:.55}
 #wst{font-size:9px;letter-spacing:2px}#wanted.seen #wst{color:#ff6a8a}#wanted.srch #wst{color:#ffd33d}#wanted.hid #wst{color:#7dffb0}
 #wanted.pop{animation:starPop .5s ease-out}@keyframes starPop{0%{transform:scale(1.35)}100%{transform:scale(1)}}
-#wp{font-size:10px}#kl{font-size:10px}#tod{font-size:9px;letter-spacing:1px}
 #spd{display:none;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));min-width:218px;text-align:center;padding:6px 12px 8px}#spd.on{display:block}
 #spn{font-size:46px;font-weight:900;line-height:1;font-style:italic;color:#fff;text-shadow:0 0 12px #45fff0,0 0 26px rgba(69,255,240,.6),3px 3px 0 #1a0530;font-variant-numeric:tabular-nums}
 #spd .lb{justify-content:center;margin-bottom:3px}#tach{white-space:nowrap;margin:2px 0 4px}#tach i{display:inline-block;width:6px;height:13px;margin:0 1.5px;background:#2b2350;transform:skewX(-16deg)}
@@ -109,10 +86,8 @@ body.drv #keys{display:none}@media(min-width:900px){body.drv #help{max-width:cal
 #zone{letter-spacing:3px;text-shadow:0 0 10px #ff4fd8,2px 2px 0 #000}
 #help{font-size:10px;line-height:1.7}
 #mis,#nav{font-size:11px}
-.tc #st{font-size:9px;min-width:158px}
 @media(max-width:600px){.tc #zone{top:calc(226px + env(safe-area-inset-top,0px))}.tc #banner{top:calc(252px + env(safe-area-inset-top,0px))}.tc #msg{top:46%;font-size:15px;padding:6px 10px}.tc #banner b{font-size:17px;letter-spacing:1px;padding:2px 14px}}
 @media(max-height:520px){.tc #cmb{top:calc(10px + env(safe-area-inset-top,0px));right:144px;min-width:110px;font-size:14px}.tc #banner{top:17%}.tc #msg{top:52%;font-size:14px}.tc #spd{left:180px;bottom:calc(10px + env(safe-area-inset-bottom,0px))}}.tc #money{font-size:14px}.tc #stars{font-size:18px}.tc .mb{height:8px;margin:1px 0 3px}.tc #bar{height:9px}
-#tb button{border:1px solid #45fff0;background:rgba(18,8,40,.66);box-shadow:0 0 8px rgba(69,255,240,.35);font-size:9px}#joy{border-color:#45fff0;box-shadow:0 0 12px rgba(69,255,240,.4)}#joy i{background:rgba(255,79,216,.75)}
 body.s-ps2 .hud,body.s-ps2 .mp,body.s-ps2 .hbtn,body.s-ps2 #tb button{border-radius:10px;border-width:1px}
 /* v5: transición de muerte */
 #death{position:fixed;inset:0;z-index:20;display:none;pointer-events:none;overflow:hidden;font-family:Orbitron,'Arial Black',sans-serif;text-align:center;color:#fff}
@@ -173,7 +148,6 @@ body.cheat #cheatb{display:block}body.cheat.dead #cheatb{display:none}
 body.aiming #zone,body.aiming #help{opacity:0!important}
 @media (orientation:landscape) and (max-height:520px){.tc #gear{top:calc(10px + env(safe-area-inset-top,0px));right:142px}}
 @media (max-height:520px){#banner #bant{font-size:21px!important}#banner #bans{font-size:11px!important}}
-#taim{grid-column:2/4}#taim.on{background:#ff4fd8aa}body.drv #taim{opacity:.35}
 /* v7: panel de progreso */
 #progbox{display:none}#cfg.prog .box{display:none}#cfg.prog #progbox{display:block;max-width:min(520px,94vw)}
 #progbox h4{margin:10px 0 4px;font-size:12px;color:#45fff0;letter-spacing:1px}#progbox ul{list-style:none;margin:0;padding:0;font-size:11px;line-height:1.65}

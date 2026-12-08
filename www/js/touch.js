@@ -81,6 +81,7 @@
     btn.addEventListener("pointerdown", (e) => {
       e.preventDefault();
       btn.setPointerCapture(e.pointerId);
+      HUD.vibrate(key === "KeyC" ? 14 : 8);
       // "aim" es interruptor: su estado "on" lo pinta el núcleo
       if (action !== "aim") btn.classList.add("on");
       held.set(btn, () => {

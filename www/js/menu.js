@@ -18,15 +18,24 @@
     $("mresume").hidden = !APP.session;
     $("mcontinue").hidden = !slot;
     $("minfo").textContent = slot ? slotInfo(readSlot(slot)) : "";
+    $("menu").classList.toggle("loading", !APP.ready);
     $("mnote").textContent = "";
     $("cfgclose").innerHTML = APP.inMenu
       ? "<b>Volver al menú</b>"
       : "<b>Volver al juego</b>";
   }
 
+  function wipe() {
+    const w = $("wipe");
+    w.className = "";
+    void w.offsetWidth;
+    w.className = "on";
+  }
+
   function continueGame() {
     const slot = newestSlot();
     if (!slot) return refresh();
+    wipe();
     APP.play();
     if (!loadGame(slot)) {
       // save.js ya reinició el mundo: no queda una partida válida en memoria
@@ -37,6 +46,7 @@
   }
 
   function startNew() {
+    wipe();
     APP.play();
     newGame();
     msg(
@@ -49,12 +59,17 @@
 
   const click = (id, fn) =>
     $(id).addEventListener("click", () => {
+      if (!APP.ready) return;
       gesture = true; // permite iniciar el audio
+      HUD.vibrate(10);
       $(id).blur();
       fn();
     });
 
-  click("mresume", () => APP.play());
+  click("mresume", () => {
+    wipe();
+    APP.play();
+  });
   click("mcontinue", () =>
     APP.session
       ? ask(
@@ -85,4 +100,5 @@
   });
 
   APP.onChange(refresh);
+  APP.refreshMenu = refresh;
 })();

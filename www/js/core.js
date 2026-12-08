@@ -18597,15 +18597,7 @@ function update(t, o) {
     ($("keys").style.display = "none"),
     ($("hchip").style.display = "block")),
     ($("tod").textContent =
-      ("storm" == WX.cur ? "⛈ " : "rain" == WX.cur ? "🌧 " : "") +
-      (tod < 0.42
-        ? "☀ Día"
-        : tod < 0.54
-          ? "🌇 Atardecer"
-          : tod < 0.89
-            ? "🌙 Noche"
-            : "🌅 Amanecer") +
-      " · ◈ " +
+      "◈ " +
       orbN +
       "/" +
       ORBS.length),
@@ -18617,24 +18609,22 @@ function update(t, o) {
           "⚠ ¡MAR ADENTRO! La corriente te hace daño: regresa")
       : ($("sea").textContent = "⚠ ¡Corriente fuerte! Regresa a la orilla"),
     ($("wp").textContent = PS.heli
-      ? "🚁 Helicóptero"
+      ? "Helicóptero"
       : PS.pk
-        ? "🚪 " + PS.pk.name
+        ? PS.pk.name
         : inBoat
           ? "moto" == inBoat.ty
-            ? "🛥 Moto de agua"
-            : "🚤 Lancha"
+            ? "Moto de agua"
+            : "Lancha"
           : inCar
             ? inCar.moto
-              ? "🏍 En moto"
-              : "🚗 Al volante"
+              ? "En moto"
+              : "Al volante"
             : (PS.swim
                 ? document.body.classList.contains("tc")
                   ? "🏊 "
                   : "🏊 Nadando · "
                 : "") +
-              WP[cur].ic +
-              " " +
               WP[cur].n +
               " (" +
               WKEY(cur) +

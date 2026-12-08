@@ -17,6 +17,6 @@ y guarda en Settings → Secrets: `KEYSTORE_B64` (`base64 -w0 ks.jks`) y `KEYSTO
 `npm install` · `npx cap sync android` · `npx cap open android` → Build → Build APK(s).
 
 ## Actualizar el juego
-Edita los archivos de `www/` (ver [ARQUITECTURA.md](ARQUITECTURA.md)), corre `npx cap sync android`, sube el cambio y vuelve a compilar.
+Edita los archivos de `www/` (ver [ARQUITECTURA.md](ARQUITECTURA.md); para tus modelos de Blender, [MODELOS.md](MODELOS.md)), corre `npx cap sync android`, sube el cambio y vuelve a compilar.
 
 `update_game.py` era para importar la versión de un solo HTML; ahora se detiene para no sobrescribir la estructura modular.

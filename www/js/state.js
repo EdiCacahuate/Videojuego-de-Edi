@@ -7,6 +7,8 @@ const APP = {
   session: false, // hay una partida en curso en memoria
   _subs: [],
   _cam: null,
+  _tod: null,
+  ready: false, // escenario y modelos construidos
   _drawn: 0,
 
   get state() {
@@ -46,8 +48,13 @@ const APP = {
     this._cam = this.session
       ? { p: cam.position.clone(), q: cam.quaternion.clone() }
       : null;
+    this._tod = this.session ? tod : null; // el reloj de la partida no avanza en el menú
+    tod = 0.66;
+    todTo = null;
     this.inMenu = true;
     this._drawn = 0;
+    MENU_SCENE.enter();
+    dayUpdate(0);
     if (ac && ac.state === "running") ac.suspend();
     this._emit();
     return true;
@@ -60,6 +67,10 @@ const APP = {
       cam.quaternion.copy(this._cam.q);
       this._cam = null;
     }
+    tod = this._tod ?? 0.6; // una partida arranca al caer la noche
+    this._tod = null;
+    todTo = null;
+    dayUpdate(0);
     this.inMenu = false;
     this.session = true;
     this.releaseInputs();
@@ -68,13 +79,10 @@ const APP = {
     this._emit();
   },
 
-  /* Fondo del menú: la ciudad quieta con un giro lento, ~20 fps. */
+  /* Fondo del menú: ver ui/menu_scene.js */
   menuFrame(now) {
-    if (now - this._drawn < 50) return;
+    if (now - this._drawn < 33) return;
     this._drawn = now;
-    const a = now * 0.00004;
-    cam.position.set(START.x + 34 * Math.sin(a), 16, START.z + 34 * Math.cos(a));
-    cam.lookAt(START.x, 5, START.z);
-    renderFrame();
+    MENU_SCENE.frame(now);
   },
 };

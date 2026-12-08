@@ -3,6 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Ciudad Neón</title>
 <link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/hud.css">
 <link rel="stylesheet" href="css/menu.css">
 <link rel="stylesheet" href="css/touch.css">
 </head>
@@ -14,7 +15,16 @@
 <div id="evmsg"></div><div id="arc"></div><div id="saving">💾 guardado</div><div id="tutask"><b>🎓 ¿Quieres un tutorial rápido?</b><small>Aprende a moverte, apuntar y usar la moto · unos 3 minutos<br>Puedes saltarlo cuando quieras y repetirlo desde Ajustes</small><div><button id="tutyes">▶ Hacer tutorial <i>Enter · A</i></button><button id="tutno">⏭ Saltar <i>Retroceso · B</i></button></div></div>
 <div id="tut"><div class="tp"><u id="tutbar"></u></div><b id="tutn"></b><div id="tutt"></div><div id="tutx"></div><div class="tbt"><button id="tutnext"></button><button id="tutskip"></button></div><small id="tuthint"></small></div>
 <div id="xh"><i class="sc"></i><i class="d"></i><i class="l t"></i><i class="l b"></i><i class="l a"></i><i class="l z"></i><b class="hm"></b></div><div id="flash"></div><div id="dmg"><i></i></div>
-<div class="hud" id="st"><div class="lb">VIDA <b id="hpn">100</b></div><div id="bar"><div id="hp"></div></div><div class="lb" id="fatiga">ESTAMINA <b id="stn">100</b> <span id="stt"></span></div><div class="mb stm"><div id="stam"></div></div><div id="money"></div><div id="wanted"><div id="stars"></div><div id="wst"></div></div><div id="nitw"><div class="lb" id="nitl">NITRO</div><div class="mb"><div id="nit"></div></div></div><div id="wp"></div><div id="kl"></div><div id="tod"></div></div>
+<div class="hud" id="st">
+  <div class="stat vida"><div class="lb">VIDA <b id="hpn">100</b></div><div id="bar"><div id="hp"></div></div></div>
+  <div class="stat"><div class="lb" id="fatiga">ESTAMINA <b id="stn">100</b> <span id="stt"></span></div><div class="mb stm"><div id="stam"></div></div></div>
+  <div id="nitw"><div class="lb" id="nitl">NITRO</div><div class="mb"><div id="nit"></div></div></div>
+  <div id="cash"><div id="money"></div><span id="delta"></span></div>
+  <div id="wanted"><div id="stars"></div><div id="wst"></div></div>
+  <div id="weapon"><i id="wicon" data-mode="hands"></i><div><div id="wp"></div><div id="slots"></div></div></div>
+  <div id="kl"></div>
+  <div id="clock" data-sky="luna"><i></i><b id="clockt">21:00</b><span id="clockp">NOCHE</span><em id="tod"></em></div>
+</div>
 <div class="hud" id="map"><canvas id="mc" width="160" height="160"></canvas></div>
 <div class="hud" id="msg"></div><div id="zone"></div><div class="hud" id="mis" style="top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:none;text-align:center;max-width:44vw"></div>
 <div class="hud" id="help"><span id="keys"><kbd>WASD</kbd> mover/conducir · <kbd>Shift</kbd> sprint/nitro · <kbd>Espacio</kbd> saltar / freno de mano · junto a un borde te cuelgas: <kbd>Espacio</kbd>/adelante trepa, atrás suelta<br>🌊 <kbd>Shift</kbd> nado rápido/turbo · <kbd>Espacio</kbd> en lancha o moto acuática: saltar (rápido) o frenar (lento) · en el aire: <kbd>A</kbd><kbd>D</kbd> giro, <kbd>W</kbd><kbd>S</kbd> mortal, <kbd>Shift</kbd> superman<br><kbd>0</kbd> manos · <kbd>1</kbd>-<kbd>6</kbd> sacar arma · mantén <kbd>Clic der.</kbd>/<kbd>K</kbd> apuntar · <kbd>Clic</kbd>/<kbd>C</kbd> disparar · <kbd>F</kbd> subir/bajar · <kbd>G</kbd> misión/tienda/usar<br>🎥 arrastra para orbitar · <kbd>Q</kbd><kbd>E</kbd> girar · <kbd>R</kbd><kbd>X</kbd> subir/bajar cámara · rueda o pellizco: zoom · <kbd>Z</kbd> centrar<br><kbd>Tab</kbd> mapa · <kbd>O</kbd> ajustes · <kbd>V</kbd> estilo · <kbd>B</kbd> calidad · <kbd>T</kbd> clima · <kbd>N</kbd> hora · <kbd>M</kbd> sonido · <kbd>H</kbd> ayuda<br>🏙 empuja una puerta de neón (o <kbd>F</kbd>) para entrar · empuja una escalera o ducto para trepar · paneles ⌃ = jump pad<br>🚁 <kbd>F</kbd> pilotar · <kbd>Espacio</kbd> subir · <kbd>Shift</kbd> bajar · 🚀 salta y mantén <kbd>Espacio</kbd>; <kbd>Shift</kbd> planea · 🌀 en rampas: <kbd>A</kbd><kbd>D</kbd> giran el coche (solo aparecen al conducir)<br>🎮 compatible con mando tipo Xbox: controles en Ajustes<br></span><span id="tip"></span></div>
@@ -24,7 +34,7 @@
 <div id="bigmap"><canvas id="bmc"></canvas>
 <div id="bmtop" class="mp"><b>MAPA · EN PAUSA</b><button data-m="in" title="Acercar">＋</button><button data-m="out" title="Alejar">－</button><button data-m="me">◎ Centrar</button><button data-m="all">Ver todo</button><button data-m="clear">✕ Destino</button><button data-m="close">Cerrar</button></div>
 <div id="bmx"></div><div id="bmleg" class="mp"></div><div id="bminfo" class="mp"></div></div>
-<div id="vig"></div><button id="gear" class="hbtn" aria-label="Ajustes">⚙<span class="lbl"> Ajustes</span></button><button id="hchip" class="hbtn">H: ayuda</button>
+<div id="vig"></div><button id="gear" class="hbtn" aria-label="Ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4l.6 3 2 .9 2.6-1.7 2.8 2.8-1.7 2.6.8 2 3 .6v4l-3 .6-.9 2 1.7 2.6-2.8 2.8-2.6-1.7-2 .8-.6 3h-4l-.6-3-2-.9-2.6 1.7-2.8-2.8 1.7-2.6-.8-2-3-.6v-4l3-.6.9-2L2 7l2.8-2.8 2.6 1.7 2-.8zM12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z" fill-rule="evenodd"/></svg><span class="lbl"> Ajustes</span></button><button id="hchip" class="hbtn">H: ayuda</button>
 </div>
 
 <!-- Ajustes, progreso, vestidor y transiciones -->
@@ -40,7 +50,7 @@
 <div class="row ingame"><span>Progreso</span><button data-c="prog">📋 Ver progreso</button><button data-c="abort" id="cfgabort">Abandonar misión</button></div>
 <div class="row ingame"><span>Estilo propio</span><button data-w="open" id="cfgward">🎨 Vestidor: ropa, pintura, neón y estela</button></div>
 <div class="row ingame" id="garow"></div><small id="garnote"></small>
-<div class="row"><span>Comodidad</span><button data-w="x" id="cfgsens"></button><button data-w="x" id="cfgasens"></button><button data-w="x" id="cfgvol"></button></div>
+<div class="row"><span>Comodidad</span><button data-w="x" id="cfgsens"></button><button data-w="x" id="cfgasens"></button><button data-w="x" id="cfgvol"></button><button id="cfgvib"></button></div>
 <div class="row ingame"><span>Tutorial</span><button data-w="x" id="cfgtut">🎓 Jugar el tutorial</button><button data-w="x" id="cfgtnext">⏩ Saltar paso</button><button data-w="x" id="cfgtskip">⏭ Saltar tutorial</button></div>
 <div class="row"><span>Más</span><button data-c="time">Cambiar hora</button><button data-c="mute" id="cfgmute">Sonido</button><button data-c="music" id="cfgmus">Música</button><button data-c="help">Ver controles</button><button id="cfgmenu">🏠 Menú principal</button><button data-c="close" id="cfgclose"><b>Volver al juego</b></button></div>
 <small id="cfgnote"></small><small id="padinfo"></small></div>
@@ -54,21 +64,31 @@
 
 <!-- Menú principal -->
 <div class="layer" id="ui-menu">
-<div id="menu" aria-label="Menú principal">
+<div id="menu" aria-label="Menú principal" class="loading">
+  <div id="mfade"></div>
+  <div class="mframe"></div>
   <div class="mbox" id="mmain">
-    <h1>CIUDAD NEÓN</h1>
-    <button id="mresume">▶ Reanudar</button>
-    <button id="mcontinue">📂 Continuar<small id="minfo"></small></button>
-    <button id="mnew">✚ Nueva partida</button>
-    <button id="msettings">⚙ Ajustes</button>
+    <svg id="logo" viewBox="0 0 340 112" role="img" aria-label="Ciudad Neón">
+      <path class="skyline" d="M2 104h22V90h10v14h14V78h8v-9h3v9h8v26h16V86h18v18h20V72h12v32h24V92h10v12h20V82h6V70h2v12h8v22h18V88h20v16h16V76h14v28h30V94h12v10h26"/>
+      <text class="l1" x="6" y="26">CIUDAD</text>
+      <text class="l2 back" x="2" y="88">NEÓN</text>
+      <text class="l2 tube" x="2" y="88">NEÓN</text>
+      <path class="slash" d="M222 17h102l-10 7H222z"/>
+    </svg>
+    <button id="mresume"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg><span>Reanudar</span></button>
+    <button id="mcontinue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h7l2 3h9v11H3zM9 11v6l6-3z"/></svg><span>Continuar<small id="minfo"></small></span></button>
+    <button id="mnew"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z"/></svg><span>Nueva partida</span></button>
+    <button id="msettings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h10v3H3zm14 0h4v3h-4zM15 4h3v7h-3zM3 15h4v3H3zm8 0h10v3H11zM7 13h3v7H7z"/></svg><span>Ajustes</span></button>
+    <p id="mload">Encendiendo la ciudad…</p>
     <p id="mnote" role="status"></p>
   </div>
   <div class="mbox" id="mconfirm">
     <p id="mctext"></p>
-    <button id="mno">Cancelar</button>
-    <button id="myes">Sí, continuar</button>
+    <button id="mno"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l6 6 6-6 2 2-6 6 6 6-2 2-6-6-6 6-2-2 6-6-6-6z"/></svg><span>Cancelar</span></button>
+    <button id="myes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13l3-3 4 4 8-9 3 3-11 12z"/></svg><span>Sí, continuar</span></button>
   </div>
 </div>
+<div id="wipe" aria-hidden="true"><i></i><i></i></div>
 </div>
 
 <!-- Controles táctiles -->
@@ -96,9 +116,20 @@
 </div>
 
 <script src="three.min.js"></script>
+<script src="vendor/GLTFLoader.js"></script>
+<script src="vendor/SkeletonUtils.js"></script>
 <script src="js/state.js"></script>
 <script src="js/core.js"></script>
 <script src="js/save.js"></script>
+<script src="js/engine/perf.js"></script>
+<script src="js/engine/assets.js"></script>
+<script src="js/engine/entities.js"></script>
+<script src="js/world/atmosphere.js"></script>
+<script src="js/world/textures.js"></script>
+<script src="js/world/city.js"></script>
+<script src="js/world/visual.js"></script>
+<script src="js/ui/menu_scene.js"></script>
+<script src="js/ui/hud.js"></script>
 <script src="js/touch.js"></script>
 <script src="js/menu.js"></script>
 <script src="js/boot.js"></script>
