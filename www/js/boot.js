@@ -3,6 +3,7 @@ ATMOS = true;
 applyStyle();
 Math.random = RAND0; // el mundo ya se generó con semilla fija
 applyChar(PROG.cos.eq);
+setHelp(false); // la lista de teclas se abre con H
 APP.toMenu();
 requestAnimationFrame(loop);
 

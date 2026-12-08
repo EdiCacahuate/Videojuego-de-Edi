@@ -110,7 +110,7 @@ function saveGame(t, o) {
       o
         ? saveBlip()
         : saveNote(
-            "💾 Partida guardada" +
+            "Partida guardada" +
               (mis
                 ? " (la misión en curso se reintenta desde su marcador)"
                 : ""),
@@ -120,7 +120,7 @@ function saveGame(t, o) {
   } catch (t) {
     if (!SAVE.err || !o) {
       SAVE.err = !0;
-      const t = "⚠ El navegador no permitió guardar";
+      const t = "El navegador no permitió guardar";
       o ? msg(t, 2600) : saveNote(t);
     }
     return !1;
@@ -309,7 +309,7 @@ function loadGame(t) {
     return (
       saveNote(
         o
-          ? "⚠ Ese guardado está dañado o es de otra versión"
+          ? "Ese guardado está dañado o es de otra versión"
           : "No hay ninguna partida en ese espacio",
       ),
       !1
@@ -323,7 +323,7 @@ function loadGame(t) {
     return (
       console.warn("guardado no válido", t),
       hardReset(),
-      msg("⚠ No se pudo cargar: se inició una partida nueva", 3e3),
+      msg("No se pudo cargar: se inició una partida nueva", 3e3),
       (SAVE.hold = !0),
       !1
     );
@@ -334,7 +334,7 @@ function loadGame(t) {
     (SAVE.soon = 0),
     (SAVE.t = 0),
     fadeFx(),
-    banner("📂 PARTIDA CARGADA", slotInfo(o), "#45fff0"),
+    banner("PARTIDA CARGADA", slotInfo(o), "#45fff0"),
     sfx([523, 784, 1047]),
     !0
   );
@@ -347,7 +347,7 @@ function newGame() {
     (SAVE.hold = !1),
     (SAVE.cheated = !1),
     fadeFx(),
-    msg("⚡ NUEVA PARTIDA", 2200),
+    msg("NUEVA PARTIDA", 2200),
     askTut());
 }
 let newArm = 0;

@@ -1,4 +1,4 @@
-/* Ciudad Neón · HUD: reloj, icono de estado, inventario, aviso de dinero y vibración.
+/* Ciudad Neón · HUD: reloj, estado, avisos temporales, guía contextual y vibración.
    Los valores (vida, dinero, etc.) los sigue escribiendo el núcleo; aquí solo se presentan. */
 const HUD = (() => {
   const PREF = "cn_ui";
@@ -9,22 +9,33 @@ const HUD = (() => {
 
   let lastKey = "",
     lastMoney = null,
+    lastOrbs = null,
+    lastKills = null,
     wasSession = false;
+
+  /* muestra un dato unos segundos y lo vuelve a guardar */
+  const timers = {};
+  function flash(el, ms) {
+    el.classList.add("show");
+    clearTimeout(timers[el.id]);
+    timers[el.id] = setTimeout(() => el.classList.remove("show"), ms || 3500);
+  }
 
   function clock() {
     const hours = (tod * 24 + 8) % 24,
       h = Math.floor(hours),
       m = Math.floor(((hours - h) * 60) / 10) * 10;
-    const period = tod < 0.42 ? "DÍA" : tod < 0.54 ? "ATARDECER" : tod < 0.89 ? "NOCHE" : "AMANECER";
-    const sky = WX.cur === "storm" ? "tormenta" : WX.cur === "rain" ? "lluvia" : tod < 0.54 ? "sol" : "luna";
     $("clockt").textContent = String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0");
-    $("clockp").textContent = period;
-    $("clock").dataset.sky = sky;
+    ICON.set($("sky"), WX.cur === "storm" ? "storm" : WX.cur === "rain" ? "rain" : tod < 0.54 ? "sun" : "moon");
   }
 
   function status() {
-    const mode = PS.heli ? "heli" : inBoat ? "boat" : inCar ? (inCar.moto ? "moto" : "car") : cur === HANDS ? "hands" : cur === 0 ? "pistol" : "gun";
-    $("wicon").dataset.mode = mode;
+    const mode = PS.heli ? "heli" : inBoat ? "boat" : inCar ? (inCar.moto ? "moto" : "car") : cur === HANDS ? "hands" : WP[cur].ic;
+    ICON.set($("wicon"), mode);
+    // la tarjeta solo ocupa sitio cuando dice algo útil
+    $("weapon").classList.toggle("idle", cur === HANDS || !!(PS.heli || inBoat || inCar));
+    // la estamina se desvanece cuando está llena
+    $("fatiga").classList.toggle("full", $("stn").textContent === "100" && !tired);
     const key = cur + ":" + OWN.map(Number).join("");
     if (key === lastKey) return;
     lastKey = key;
@@ -33,13 +44,21 @@ const HUD = (() => {
     ).join("");
   }
 
-  /* la guía contextual del núcleo señala qué botón usar */
+  function counters() {
+    if (lastOrbs !== null && orbN !== lastOrbs) flash($("orbs"));
+    lastOrbs = orbN;
+    if (lastKills !== null && kills > lastKills) flash($("kl"));
+    lastKills = kills;
+  }
+
+  /* la guía del núcleo marca con ⁣ las acciones disponibles; el botón correspondiente late */
   function prompts() {
-    const tip = $("help").classList.contains("empty") ? "" : $("tip").textContent;
-    const act = /^(👉|⬆)/.test(tip) || /Toca (SUBIR|MISIÓN)/.test(tip);
+    const empty = $("help").classList.contains("empty"),
+      tip = empty ? "" : $("tip").textContent,
+      act = tip.startsWith("⁣") || /Toca /.test(tip);
     $("help").classList.toggle("act", act);
-    $("bcar").classList.toggle("prompt", act && tip.includes("SUBIR"));
-    $("bmission").classList.toggle("prompt", act && tip.includes("MISIÓN"));
+    $("bcar").classList.toggle("prompt", act && tip.includes("Toca " + CONTEXT.useLabel()));
+    $("bmission").classList.toggle("prompt", !!CONTEXT.act());
     $("bjump").classList.toggle("prompt", act && tip.includes("SALTO: subir"));
   }
 
@@ -74,11 +93,12 @@ const HUD = (() => {
 
   setInterval(() => {
     if (APP.inMenu) {
-      lastMoney = null;
+      lastMoney = lastOrbs = lastKills = null;
       return;
     }
     clock();
     status();
+    counters();
     prompts();
     moneyDelta();
   }, 200);
