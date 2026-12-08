@@ -27,6 +27,7 @@
 | `www/js/world/visual.js` | Engancha lo anterior a cada cuadro dibujado |
 | `www/js/world/nature.js` | Árboles, arbustos, flores y semáforos |
 | `www/js/world/nitro.js` | Nitro (consumo, efectos) y vehículo en el aire |
+| `www/js/world/shops.js` | Armerías y Pay'n'Spray fuera de la calle, con su local |
 | `www/js/engine/figures.js` | Personajes y armas en la mano |
 | `www/js/ui/menu_scene.js` | Cámara cinematográfica del menú |
 | `www/js/ui/layout.js` | Posición y tamaño de cada control, perfiles, `cn_controls`, `plain()` |
@@ -90,6 +91,12 @@ Son scripts clásicos (sin bundler) que comparten el ámbito global. **El orden 
 - `NITRO.step(pide, dt)` es el único sitio que gasta y recarga el depósito (`nitro`, 0-100) mientras se conduce. El botón acelera por sí solo; no entra si se está frenando; vacío hay que soltarlo.
 - Los premios de nitro (derrapes, saltos, recogibles) siguen sumando directamente a `nitro` desde el núcleo.
 - En el aire (`drive()`), el coche del jugador conserva su trayectoria; `NITRO.landed/settle` dan la suspensión al caer.
+
+## Letreros y tiendas
+- `mkSign()` crea el rótulo; `CITY.build()` lo redibuja en 512×128 (`signTexture`). Un letrero nuevo debe usar esa vía.
+- Regla de fachada (`signOrder`): manda el rótulo de la puerta; como mucho un letrero de otro negocio por edificio, nunca en la fachada de la puerta; anuncio grande solo si no hay letrero vertical ni holograma.
+- `SHOPS.place()` mueve `SH` (creadas por el núcleo en mitad de la calle) a un sitio junto a la acera. Los recorridos que usan `SH` deben leer la posición en el momento, no al cargar.
+- Los muros de las salas deben quedar bajo el umbral del brillo nocturno (luminancia < 0,55).
 
 ## Personajes, vegetación y detalle urbano
 

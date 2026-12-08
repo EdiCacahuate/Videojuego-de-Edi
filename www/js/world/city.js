@@ -7,7 +7,8 @@ const CITY = (() => {
   const pick = (list) => list[(rand() * list.length) | 0];
   const NEON = [0xff3fae, 0x2ee6ff, 0xffc23d, 0x9b6bff, 0x4dffa6];
   const CHUNK = 120;
-  const info = { props: 0, signs: 0, flags: 0, crowns: 0, colliders: [], placements: 0, porches: 0, shops: 0, balconies: 0, tanks: 0, structures: 0, walls: 0 };
+  const info = { props: 0, signs: 0, flags: 0, crowns: 0, colliders: [], placements: 0, porches: 0, shops: 0, balconies: 0, tanks: 0, structures: 0, walls: 0, signsRemoved: 0, signsMoved: 0, signList: [] };
+  const signList = info.signList;
   const porches = []; // entradas: no se les pone mobiliario delante
   const benches = [], // sitios donde sentarse
     sights = []; // aparadores y máquinas donde detenerse a mirar
@@ -81,7 +82,8 @@ const CITY = (() => {
   }
   const BLADES = ["TACOS", "HOTEL", "RAMEN", "AJOLOTE", "PULSO", "CINE", "NOPAL", "24H"];
   function bladeAtlas() {
-    return canvasTexture(512, 256, (g) => {
+    return canvasTexture(1024, 512, (g) => {
+      g.scale(2, 2);
       BLADES.forEach((word, i) => {
         const x = i * 64,
           hex = NEON[i % NEON.length];
@@ -145,22 +147,93 @@ const CITY = (() => {
     ];
     SIGNS.forEach((material, i) => {
       const [word, hex] = words[i];
-      material.map = canvasTexture(256, 64, (g) => {
-        g.fillStyle = "#12081f";
-        g.fillRect(0, 0, 256, 64);
-        g.strokeStyle = hexCss(hex);
-        g.lineWidth = 3;
-        g.strokeRect(4, 4, 248, 56);
-        neonText(g, word, 128, 34, hex, 34, 232);
-      });
+      material.map = signTexture(word, hex);
       material.needsUpdate = true;
     });
+    // rótulos de puertas, puestos, salas y parque: venían en 64×16 y se veían pixelados
+    for (const key in SIGNC) {
+      const word = key.slice(0, -7),
+        hex = parseInt(key.slice(-6), 16);
+      SIGNC[key].map.dispose();
+      SIGNC[key].map = signTexture(word, hex);
+      SIGNC[key].needsUpdate = true;
+    }
   }
+  /* rótulo 4:1 legible de cerca; con mipmaps para que no parpadee de lejos */
+  function signTexture(word, hex) {
+    const t = canvasTexture(512, 128, (g) => {
+      g.fillStyle = "#12081f";
+      g.fillRect(0, 0, 512, 128);
+      g.strokeStyle = hexCss(hex);
+      g.lineWidth = 6;
+      g.strokeRect(8, 8, 496, 112);
+      neonText(g, word, 256, 68, hex, 66, 464);
+    });
+    t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    return t;
+  }
+
+  /* ---------- letreros sin encimarse ----------
+     manda el rótulo de la puerta; además, como mucho un letrero de otro negocio por edificio
+     y nunca en la misma fachada que la puerta */
+  const second = new Set(), // edificios que ya tienen letrero lateral
+    blades = new Set();
+  const owns = (b, x, z) => Math.abs(x - b.x) <= b.w / 2 + 0.45 && Math.abs(z - b.z) <= b.w / 2 + 0.45;
+  const faceOf = (b, x, z) =>
+    Math.abs(x - b.x) > Math.abs(z - b.z) ? [Math.sign(x - b.x), 0] : [0, Math.sign(z - b.z)];
+  const doorOn = (b, nx, nz) => DOORS.some((d) => owns(b, d.wx, d.wz) && d.n[0] === nx && d.n[1] === nz);
+  /* otra fachada del edificio: hacia la calle, sin puerta ni escalera y donde cabe entero */
+  function freeFace(b) {
+    if (b.w < 7.4 || b.h < 5) return null;
+    for (const [nx, nz] of SIDES) {
+      const x = b.x + nx * (b.w / 2 + 0.2),
+        z = b.z + nz * (b.w / 2 + 0.2);
+      if (!doorOn(b, nx, nz) && facesRoad(x, z, nx, nz) && boxFree(x + nx * 0.8, z + nz * 0.8, 0.4, 0.4) && !near(LAD, x, z, 4.5, (o) => o.wx, (o) => o.wz))
+        return { x, z, nx, nz };
+    }
+    return null;
+  }
+  function signOrder() {
+    for (let i = NEONP.length - 1; i >= 0; i--) {
+      const entry = NEONP[i],
+        [x, z, , mesh] = entry,
+        b = BLDL.find((o) => owns(o, mesh.position.x, mesh.position.z));
+      if (!b) continue;
+      const taken = second.has(b),
+        clash = doorOn(b, ...faceOf(b, mesh.position.x, mesh.position.z));
+      if (!taken && !clash) {
+        second.add(b);
+        continue;
+      }
+      const glow = RFL.findIndex((r) => r[0] === x && r[1] === z),
+        face = !taken && freeFace(b);
+      if (!face) {
+        scene.remove(mesh);
+        NEONP.splice(i, 1);
+        if (glow >= 0) RFL.splice(glow, 1);
+        info.signsRemoved++;
+        continue;
+      }
+      second.add(b);
+      mesh.position.set(face.x, Math.min(4.2, b.h - 1.1), face.z);
+      mesh.rotation.y = Math.atan2(face.nx, face.nz);
+      mesh.updateMatrixWorld(true);
+      entry[0] = face.x + face.nx * 1.4;
+      entry[1] = face.z + face.nz * 1.4;
+      if (glow >= 0) {
+        RFL[glow][0] = entry[0];
+        RFL[glow][1] = entry[1];
+      }
+      info.signsMoved++;
+    }
+  }
+  const adsOn = new Set(); // edificios que ya tienen su anuncio
 
   /* ---------- consultas al mundo ---------- */
   const near = (list, x, z, d, px, pz) => list.some((o) => Math.hypot((px ? px(o) : o.x) - x, (pz ? pz(o) : o.z) - z) < d);
   function entrancesNear(x, z, d) {
     return (
+      near(SHOPS.placed, x, z, d + 1) ||
       near(DOORS, x, z, d, (o) => o.wx, (o) => o.wz) ||
       near(LAD, x, z, d, (o) => o.wx, (o) => o.wz)
     );
@@ -322,6 +395,10 @@ const CITY = (() => {
         [x, z] = along(t, 0.95),
         w = h / 4;
       const uv = [i / 8, 0, (i + 1) / 8, 1];
+      // un solo letrero de otro negocio por edificio
+      if (!second.has(b)) {
+      second.add(b);
+      blades.add(b);
       // dos caras para que el texto nunca se lea al revés
       panel("sign", x + ax * 0.04, y, z + az * 0.04, az, -ax, w, h, [ax, az], uv);
       panel("sign", x - ax * 0.04, y, z - az * 0.04, -az, ax, w, h, [-ax, -az], uv);
@@ -330,6 +407,8 @@ const CITY = (() => {
       const [gx, gz] = along(t, 2.4);
       groundLight(gx, gz, NEON[i % NEON.length], 4, 4);
       info.signs++;
+      signList.push({ kind: "vertical", x, y, z, w: 0.2 + w, h, b });
+      }
     }
 
     // pantalla publicitaria en fachadas grandes
@@ -339,10 +418,16 @@ const CITY = (() => {
         h = w / 4,
         y = 8 + rand() * Math.min(7, b.h - 12),
         [x, z] = along(0, 0.22);
+      const busy = adsOn.has(b) || blades.has(b) ||
+        (HOLO.faces || []).some((f) => Math.hypot(f.x - fx, f.z - fz) < b.w / 2 && Math.abs(f.y - y) < 4);
+      if (!busy) {
+      adsOn.add(b);
+      signList.push({ kind: "anuncio", x, y, z, w, h, b });
       slab("lit", 0, y, 0.1, w + 0.3, h + 0.3, 0.16, 0x151028);
       // sentido del texto según hacia dónde mira la fachada
       panel("board", x, y, z, nz, -nx, w, h, [nx, nz], [0, 1 - (i + 1) / 4, 1, 1 - i / 4]);
       info.signs++;
+      }
     }
 
     // aires acondicionados y tubería
@@ -915,6 +1000,8 @@ const CITY = (() => {
     },
     async build() {
       upgradeSigns();
+      SHOPS.place(signTexture);
+      signOrder();
       for (const b of BLDL) {
         if (!b.ground) continue;
         dressRoof(b, pick(NEON));

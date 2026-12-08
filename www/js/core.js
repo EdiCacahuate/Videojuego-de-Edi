@@ -2216,6 +2216,7 @@ function neonSign(x, z, w, h, ox) {
     x + s * (w / 2 + 1.6),
     z,
     ["#ff4fd8", "#45fff0", "#ffd33d", "#9f8cff", "#7dff8a", "#ff6a4a"][si],
+    m, // para que world/city.js pueda ordenar los letreros
   ]);
   m.position.set(x + s * (w / 2 + 0.2), Math.min(4.2, h - 1.1), z);
   m.rotation.y = (s * Math.PI) / 2;
@@ -11592,10 +11593,10 @@ function mkRoom(th, i) {
   scene.add(G);
   G.visible = false;
   const pal2 = {
-    oficina: [0xb9c4d4, 0x45fff0, 0x4a5266],
-    tienda: [0xe9e2d0, 0x7dff8a, 0x77726a],
+    oficina: [0x66718a, 0x45fff0, 0x3a4152],
+    tienda: [0x7d7564, 0x7dff8a, 0x4c4842],
     club: [0x2a1a4a, 0xff4fd8, 0x17102b],
-    depa: [0xd9b99a, 0xffd33d, 0x6a4a38],
+    depa: [0x8a6e5c, 0xffd33d, 0x523a2c],
   }[th];
   const mesh = (g, m, x, y, z, ry) => {
     const q = new THREE.Mesh(g, m);
@@ -13012,6 +13013,7 @@ const HOLO = {
       a = h % 2 ? [e, 0] : [0, n],
       s = Math.min(2 * t.hw - 1, 13),
       r = Math.min(t.top - 4, 11 + (h % 4) * 4.5);
+    (HOLO.faces || (HOLO.faces = [])).push({ x: t.x + a[0] * t.hw, z: t.z + a[1] * t.hw, y: r });
     (p(
       t.x + a[0] * (t.hw + 0.75),
       r,
