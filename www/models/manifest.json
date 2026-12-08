@@ -1,0 +1,7 @@
+{
+  "modelos": {
+    "maquina": { "archivo": "ejemplo_maquina.glb", "escala": 1, "rotacionY": 0, "altura": 0 },
+    "banca": { "archivo": "ejemplo_banca.glb", "escala": 1, "rotacionY": 0, "altura": 0 }
+  },
+  "colocaciones": []
+}
