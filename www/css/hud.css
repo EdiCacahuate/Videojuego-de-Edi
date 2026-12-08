@@ -14,12 +14,22 @@
 #bar,.mb{position:relative;overflow:hidden;background:rgba(10,6,24,.78);transform:skewX(-18deg);box-shadow:0 0 0 1px rgba(244,239,255,.18)}
 #bar{height:8px}.mb{height:4px}
 #hp,#stam,#nit{height:100%;transition:width .18s ease-out}
+#nit{background:linear-gradient(90deg,#2f8cff,#45fff0)}
+#nitw.jet #nit{background:linear-gradient(90deg,#ff7a1a,#ffd33d)}
+#nitw .mb{height:7px}
+/* líneas de velocidad mientras empuja el nitro */
+#boostfx{position:fixed;inset:0;pointer-events:none;overflow:hidden;opacity:0;visibility:hidden;transition:opacity .18s,visibility .18s}
+body.nitro #boostfx{opacity:1;visibility:visible}
+#boostfx::before{content:"";position:absolute;inset:-8%;background:repeating-conic-gradient(from 0deg,rgba(190,250,255,.30) 0 .5deg,transparent .5deg 5.7deg,rgba(255,150,205,.22) 5.7deg 6.1deg,transparent 6.1deg 11.3deg);-webkit-mask-image:radial-gradient(ellipse at center,transparent 44%,#000 78%);mask-image:radial-gradient(ellipse at center,transparent 44%,#000 78%)}
+body.nitro #boostfx::before{animation:rafaga .16s steps(2) infinite}
+#boostfx::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 55%,rgba(47,107,255,.28))}
+@keyframes rafaga{0%{transform:scale(1) rotate(0deg)}100%{transform:scale(1.07) rotate(2.4deg)}}
 #bar::after,.mb::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 15px,rgba(10,6,24,.75) 15px 17px)}
 #bar.low{animation:blink .5s steps(2) infinite;box-shadow:0 0 8px #ff3b5c}
 #fatiga.full{opacity:0}
 #fatiga.tired{animation:blink .35s steps(2) infinite}
 #stt{font:700 10px var(--lee);color:var(--oro)}#stt:empty{display:none}
-#nitw{display:none}#nitw.on{grid-template-columns:12px 1fr auto}#nitw b{font-size:8px;letter-spacing:1px}#nitw.jet b{color:var(--oro)}
+#nitw{display:none}#nitw.on{grid-template-columns:12px 1fr auto}#nitw b{font-size:8px;letter-spacing:1px;min-width:46px;font-variant-numeric:tabular-nums}#nitw.jet b{color:var(--oro)}
 #cash{position:relative;display:inline-flex;align-items:center;gap:8px}
 #money{font-size:15px;font-weight:900;color:#7dffb0;font-variant-numeric:tabular-nums;text-shadow:0 0 8px rgba(53,224,122,.45),0 2px 0 #000}
 #delta{font-size:10px;opacity:0;white-space:nowrap}

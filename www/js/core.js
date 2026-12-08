@@ -6187,6 +6187,14 @@ function crash(t, o, e, n) {
       o > 12 && !stuntSafe(t) && hurt(1.2 * (o - 12), e, n)));
 }
 function drive(c, thr, st, hb, dt, idle) {
+  const air = c === inCar && c.y > 0.25;
+  if (air) {
+    NITRO.air(c, Math.sin(c.h), Math.cos(c.h), dt);
+    thr = 0;
+    hb = false;
+  }
+  const keepX = c.vx,
+    keepZ = c.vz;
   const fx = Math.sin(c.h),
     fz = Math.cos(c.h),
     p = c.g.position;
@@ -6254,6 +6262,12 @@ function drive(c, thr, st, hb, dt, idle) {
       (!hb && Math.abs(vf) < 13 ? 1.06 : 1)
     : 1;
   c.h += st * dt * (hb ? 2.5 : 1.9) * agil * clamp(vf / 7, -1, 1);
+  if (air) {
+    // sin ruedas en el suelo el volante no cambia la trayectoria
+    c.vx = keepX;
+    c.vz = keepZ;
+    vf = c.vx * Math.sin(c.h) + c.vz * Math.cos(c.h);
+  }
   c.vf = vf;
   p.x += c.vx * dt;
   p.z += c.vz * dt;
@@ -6267,6 +6281,7 @@ function drive(c, thr, st, hb, dt, idle) {
     c.y += c.vy * dt;
     if (c.y <= 0) {
       c.y = 0;
+      if (-c.vy > 3) NITRO.landed(c, -c.vy);
       if (c.stunt) stuntLand(c, -c.vy);
       else if (c.vy < -5) {
         crash(c, -c.vy, p.x, p.z);
@@ -6300,6 +6315,7 @@ function drive(c, thr, st, hb, dt, idle) {
   c.body.position.x = R() * c.sh * 0.15;
   c.body.rotation.z = R() * c.sh * 0.1;
   c.sh = Math.max(0, c.sh - dt * 5);
+  NITRO.settle(c, dt);
 }
 function carWorld(c) {
   const p = c.g.position,
@@ -7659,16 +7675,10 @@ function boatsUpdate(dt, rdt, P, alive) {
       continue;
     }
     if (b === inBoat) {
-      const [thr, rt] = axis(),
-        tb = alive && (k.ShiftLeft || k.ShiftRight) && nitro > 0 && thr > 0;
-      if (tb) {
-        nitro = Math.max(0, nitro - 30 * dt);
-        nsT -= dt;
-        if (nsT <= 0) {
-          nsT = 0.12;
-          snd(150 + Math.random() * 50, 0.1, "sawtooth", 0.035);
-        }
-      } else nitro = Math.min(100, nitro + (PROG.unlock.nitro ? 9.6 : 6) * dt);
+      const [axT, rt] = axis(),
+        tb = NITRO.step(alive && !!(k.ShiftLeft || k.ShiftRight) && axT > -0.35, dt),
+        thr = tb ? 1 : axT;
+      NITRO.effects(b, tb, dt, true);
       if (b.hop) {
         b.hop = false;
         if (alive && !b.air && b.vf > 9 && tm > (b.hopCd || 0)) {
@@ -18723,14 +18733,14 @@ function update(t, o) {
     if (o === inCar) {
       const [n, a] = axis(),
         s = -a,
-        r = e && (k.ShiftLeft || k.ShiftRight) && nitro > 0 && n > 0;
+        // el botón de nitro acelera por sí solo; no entra si se está frenando
+        r = NITRO.step(e && !!(k.ShiftLeft || k.ShiftRight) && n > -0.35, t);
       if (((o.nit = r), r)) {
-        nitro = Math.max(0, nitro - 32 * t);
         const e = Math.sin(o.h),
           n = Math.cos(o.h);
-        (puff(
+        puff(
           o.g.position.x - 2.3 * e + 0.5 * R(),
-          0.7,
+          o.g.position.y + 0.7,
           o.g.position.z - 2.3 * n + 0.5 * R(),
           6 * -e,
           R(),
@@ -18738,12 +18748,9 @@ function update(t, o) {
           0.35,
           "n",
           1.4,
-        ),
-          (nsT -= t),
-          nsT <= 0 &&
-            ((nsT = 0.12),
-            snd(180 + 60 * Math.random(), 0.1, "sawtooth", 0.04)));
-      } else nitro = Math.min(100, nitro + (PROG.unlock.nitro ? 9.6 : 6) * t);
+        );
+      }
+      NITRO.effects(o, r, t);
       const i = o.stunt && o.y > 0.35;
       if (
         (i &&
@@ -18753,7 +18760,7 @@ function update(t, o) {
             (10.5 * -a - (o.spinV || 0)) * Math.min(1, 10 * t)),
           (o.spin = (o.spin || 0) + o.spinV * t),
           a && (o.spun = !0)),
-        drive(o, e ? n : 0, e && !i ? s : 0, e && k.Space && !i, t),
+        drive(o, e ? (r ? 1 : n) : 0, e && !i ? s : 0, e && k.Space && !i, t),
         o.slip > 3 && o.sp > 8 && o.y < 0.1)
       )
         dr += t;
@@ -19213,7 +19220,7 @@ function update(t, o) {
     const t = PS.jet && !inCar && !inBoat && !PS.heli;
     (($("nitw").className =
       (inCar || inBoat || t ? "on" : "") + (t ? " jet" : "")),
-      ($("nitl").textContent = t ? "JETPACK" : "NITRO"),
+      ($("nitl").textContent = t ? "JETPACK" : "NITRO " + Math.floor(nitro)),
       (PS.fuelHud = t));
   }
   (helpAuto &&

@@ -26,6 +26,7 @@
 | `www/js/world/city.js` | Remates, locales, letreros, mobiliario, papel picado, ajolote |
 | `www/js/world/visual.js` | Engancha lo anterior a cada cuadro dibujado |
 | `www/js/world/nature.js` | Árboles, arbustos, flores y semáforos |
+| `www/js/world/nitro.js` | Nitro (consumo, efectos) y vehículo en el aire |
 | `www/js/engine/figures.js` | Personajes y armas en la mano |
 | `www/js/ui/menu_scene.js` | Cámara cinematográfica del menú |
 | `www/js/ui/layout.js` | Posición y tamaño de cada control, perfiles, `cn_controls`, `plain()` |
@@ -84,6 +85,11 @@ Son scripts clásicos (sin bundler) que comparten el ámbito global. **El orden 
 - Las plataformas de parkour existen solo mientras dura el reto (`addBox` al empezar, se retiran al terminar). Con un reto en marcha no se guarda.
 - `js/world/progress.js`: `RECORDS`, `STUNTS` (derrapes y saltos), `VINYLS` (25 coleccionables; el índice se guarda, no reordenar), `EXTRAS` (accesorios y premios del vestidor) y el panel de progreso.
 - Los marcadores y escondites se calculan antes de que `CITY.build()` ponga el mobiliario: si añades objetos grandes al escenario, revisa que no los tapen.
+
+## Nitro y vehículo en el aire
+- `NITRO.step(pide, dt)` es el único sitio que gasta y recarga el depósito (`nitro`, 0-100) mientras se conduce. El botón acelera por sí solo; no entra si se está frenando; vacío hay que soltarlo.
+- Los premios de nitro (derrapes, saltos, recogibles) siguen sumando directamente a `nitro` desde el núcleo.
+- En el aire (`drive()`), el coche del jugador conserva su trayectoria; `NITRO.landed/settle` dan la suspensión al caer.
 
 ## Personajes, vegetación y detalle urbano
 
