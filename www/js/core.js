@@ -270,6 +270,14 @@ function water(x, z) {
     j = Math.floor((z + E) / CS);
   return i < 0 || j < 0 || i >= NC || j >= NC || WG[j * NC + i] === 1;
 }
+// tableros elevados (puentes): los llena world/relief.js al construir la ciudad
+const SPANS = [],
+  OLDSPAN = []; // mallas del puente plano original, que relief.js retira
+function spanAt(x, z) {
+  for (const s of SPANS)
+    if (x > s.x0 && x < s.x1 && z > s.z0 && z < s.z1) return s.h(z);
+  return 0;
+}
 // waterWV incluye el agua bajo los puentes (para nadar y navegar)
 function waterWV(x, z) {
   if (x > 600) return false;
@@ -1510,7 +1518,7 @@ const foamM = new THREE.Mesh(
 );
 ((foamM.position.y = WY + 0.06), scene.add(foamM));
 for (const t of BR) {
-  box(16, 0.4, 40, 5592413, t, -0.15, -30);
+  OLDSPAN.push(box(16, 0.4, 40, 5592413, t, -0.15, -30));
   const o = TXS.deck.clone();
   ((o.needsUpdate = !0), o.repeat.set(1, 4));
   const e = new THREE.Mesh(
@@ -1522,12 +1530,14 @@ for (const t of BR) {
       polygonOffsetUnits: -1,
     }),
   );
-  (e.position.set(t, 0.06, -30), scene.add(e));
+  (e.position.set(t, 0.06, -30), scene.add(e), OLDSPAN.push(e));
   for (const o of [-5, 5])
-    for (const e of [-44, -16]) box(1.4, 2.6, 1.4, 8224134, t + o, -1.35, e);
+    for (const e of [-44, -16])
+      OLDSPAN.push(box(1.4, 2.6, 1.4, 8224134, t + o, -1.35, e));
   for (const o of [-8.25, 8.25])
-    (box(0.5, 1.2, 38, 10395294, t + o, 0.6, -30),
+    (OLDSPAN.push(box(0.5, 1.2, 38, 10395294, t + o, 0.6, -30)),
       boxes.push({
+        oldSpan: true,
         x0: t + o - 0.25,
         x1: t + o + 0.25,
         z0: -49,
@@ -2670,7 +2680,9 @@ const pushOut = (t, o, e) => !!pushN(t, o, e),
 // suelo real: plataforma, tierra, pendiente de playa o superficie del agua (WY = hay que nadar)
 function floorAt(x, z, y) {
   const g = groundAt(x, z, y);
-  if (g > 0 || !water(x, z)) return g;
+  // bajo un puente elevado el agua sigue siendo agua aunque arriba haya tablero
+  if (g > 0 || !(water(x, z) || (y < spanAt(x, z) - STEP && waterWV(x, z))))
+    return g;
   const q = slopeAt(x, z);
   return q !== null && q > -0.95 ? q : WY;
 }
@@ -2682,6 +2694,8 @@ function groundAt(x, z, y) {
         dz = z - clamp(z, b.z0, b.z1);
       if (dx * dx + dz * dz < 0.2) g = b.h;
     }
+  const s = spanAt(x, z);
+  if (s > g && s <= y + STEP) g = s;
   return g;
 }
 function rayWall(ox, oz, dx, dz, max, y0 = 2.2, y1 = y0) {
@@ -2760,10 +2774,18 @@ function freeArea(x, z, w, d, pad) {
     RESV.every((b) => x1 <= b.x0 || x0 >= b.x1 || z1 <= b.z0 || z0 >= b.z1)
   );
 }
+// ¿cae donde sube un puente? (world/relief.js)
+const onRamp = (x, z) =>
+  BR.some((b) => Math.abs(x - b) < 9 && Math.abs(z - riverZ(b)) < 33);
 function plat(x, z, w, d, h, col, tr) {
-  sbox(w, h, d, mat(col), x, h / 2, z);
-  band(x, z, w, d, h - 0.13, TRIM[tr || 0]);
-  return addBox(x - w / 2, x + w / 2, z - d / 2, z + d / 2, h);
+  // una caja que quedaría metida en la rampa se hunde fuera de la vista; se crea igual
+  // para no alterar la secuencia aleatoria de la ciudad
+  const sunk = onRamp(x, z) ? -60 : 0;
+  sbox(w, h, d, mat(col), x, h / 2 + sunk, z);
+  band(x, z, w, d, h - 0.13 + sunk, TRIM[tr || 0]);
+  const solid = addBox(x - w / 2, x + w / 2, z - d / 2, z + d / 2, h);
+  if (sunk) solid.oldSpan = true;
+  return solid;
 }
 const tryPlat = (t, o, e, n, a, s, r, i) =>
   freeArea(t, o, e, n, i || 0) ? plat(t, o, e, n, a, s, r) : null;
@@ -2873,7 +2895,10 @@ for (const t of [-30, 150]) {
 for (const t of BR)
   for (const o of [-5, 5])
     for (const e of [-44, -16])
-      addBox(t + o - 0.7, t + o + 0.7, e - 0.7, e + 0.7, -0.05).wet = !0;
+      Object.assign(addBox(t + o - 0.7, t + o + 0.7, e - 0.7, e + 0.7, -0.05), {
+        wet: !0,
+        oldSpan: !0,
+      });
 // puerto: botín sobre algunos contenedores apilados
 // obstáculos en las aceras (fuera de los carriles y lejos de los cruces)
 // muros bajos en los callejones entre edificios: atajos para despistar a la policía
@@ -6188,8 +6213,10 @@ function crash(t, o, e, n) {
       ((shake = Math.max(shake, o / 14)),
       o > 12 && !stuntSafe(t) && hurt(1.2 * (o - 12), e, n)));
 }
+// altura del coche sobre su suelo (0 = ruedas apoyadas)
+const carH = (c) => c.y - (c.gy || 0);
 function drive(c, thr, st, hb, dt, idle) {
-  const air = c === inCar && c.y > 0.25;
+  const air = c === inCar && carH(c) > 0.25;
   if (air) {
     NITRO.air(c, Math.sin(c.h), Math.cos(c.h), dt);
     thr = 0;
@@ -6273,31 +6300,53 @@ function drive(c, thr, st, hb, dt, idle) {
   c.vf = vf;
   p.x += c.vx * dt;
   p.z += c.vz * dt;
-  if (c.spin && c.y <= 0 && !c.stunt) {
+  if (c.spin && carH(c) <= 0 && !c.stunt) {
     c.spin *= Math.exp(-14 * dt);
     if (Math.abs(c.spin) < 0.02) c.spin = 0;
   }
   c.g.rotation.y = c.h + (c.spin || 0);
-  if (c.y > 0 || c.vy > 0) {
+  // altura del suelo bajo el coche (puentes) y velocidad vertical que impone la pendiente
+  const gy = spanAt(p.x, p.z),
+    was = c.gy || 0,
+    rise = Math.abs(gy - was) < 0.3 && dt > 0 ? (gy - was) / dt : 0;
+  if (c.up || c.y > was + 0.002 || c.vy > 0) {
     c.vy -= 26 * dt;
     c.y += c.vy * dt;
-    if (c.y <= 0) {
-      c.y = 0;
-      if (-c.vy > 3) NITRO.landed(c, -c.vy);
-      if (c.stunt) stuntLand(c, -c.vy);
-      else if (c.vy < -5) {
-        crash(c, -c.vy, p.x, p.z);
+    if (c.y <= gy) {
+      c.y = gy;
+      c.up = false;
+      const hit = Math.min(0, rise) - c.vy; // caer a favor de la bajada es un golpe suave
+      if (hit > 3) NITRO.landed(c, hit);
+      if (c.stunt) stuntLand(c, hit);
+      else if (hit > 5) {
+        crash(c, hit, p.x, p.z);
         sparks(p.x, p.z, 8);
       }
       c.vy = 0;
     }
-  }
+  } else if ((c.gv || 0) - rise > 28 * dt && (c.gv || 0) > -1) {
+    // cresta tomada rápido: el suelo se aleja antes de que la gravedad lo alcance
+    c.vy = c.gv - 26 * dt;
+    c.y = Math.max(gy, was + c.vy * dt);
+    c.up = true;
+  } else c.y = gy;
+  c.gv = rise;
+  c.gy = gy;
   p.y = c.y;
   if (c.safe > 0) c.safe -= dt;
   {
-    const pt = c.y > 0.12 ? clamp(-c.vy * 0.022, -0.24, 0.3) : 0;
+    const high = carH(c),
+      slope =
+        (spanAt(p.x + Math.sin(c.h) * 1.2, p.z + Math.cos(c.h) * 1.2) -
+          spanAt(p.x - Math.sin(c.h) * 1.2, p.z - Math.cos(c.h) * 1.2)) /
+        2.4,
+      pt =
+        high > 0.12
+          ? clamp(-c.vy * 0.022, -0.24, 0.3)
+          : -Math.atan(clamp(slope, -0.4, 0.4));
+    c.g.rotation.order = "YXZ";
     c.g.rotation.x +=
-      (pt - c.g.rotation.x) * Math.min(1, (c.y > 0.12 ? 5 : 16) * dt);
+      (pt - c.g.rotation.x) * Math.min(1, (high > 0.12 ? 5 : 16) * dt);
   }
   c.sp = Math.hypot(c.vx, c.vz);
   c.sk -= dt;
@@ -6325,7 +6374,7 @@ function carWorld(c) {
     fz = Math.cos(c.h);
   const half = c.moto ? 0.78 : 1.3,
     rad = c.moto ? 0.55 : 1.15;
-  if (!c.moto && c.y < 1)
+  if (!c.moto && carH(c) < 1)
     for (const q of PROM) {
       const u = (q.v ? p.x : p.z) - q.r;
       if (Math.abs(u) > 10) continue;
@@ -8024,11 +8073,13 @@ function placeAI(c) {
   if (!q) {
     return;
   }
-  c.g.position.set(q.x, 0, q.z);
+  c.g.position.set(q.x, spanAt(q.x, q.z), q.z);
   c.h = q.h;
   c.g.rotation.y = q.h;
   c.vx = c.vz = c.vy = 0;
-  c.y = 0;
+  c.y = c.gy = c.g.position.y;
+  c.gv = 0;
+  c.up = false;
   c.sand = 0;
   startLane(c, q.e, q.dir, q.s + 2);
 }
@@ -10623,6 +10674,7 @@ function footUpdate(dt, rdt) {
     if (
       p.y < -0.36 &&
       !water(p.x, p.z) &&
+      !(spanAt(p.x, p.z) > 0 && waterWV(p.x, p.z)) &&
       groundAt(p.x, p.z, 0) - p.y > STEP + 0.1
     ) {
       p.x = ox;
@@ -12872,16 +12924,17 @@ const VSTATS = {
     const n = e.ground ? 0 : e.m.position.y - e.h / 2;
     n + e.h <= 30 || o(e.x, e.z, e.w / 2, n, n + e.h, t++ % 3);
   }
+  // el neón de los puentes elevados lo dibuja world/relief.js; esto queda oculto bajo el mapa
   for (const t of BR) {
     const o = Math.abs(Math.round(t / 60)) % 2;
     for (const e of [-1, 1]) {
       const n = t + 8.25 * e;
-      (sbox(0.2, 0.12, 38, NEDGE[o], n, 1.27, -30),
-        sbox(0.08, 0.1, 38, NEDGE[1 - o], n + 0.28 * e, 0.34, -30));
+      (sbox(0.2, 0.12, 38, NEDGE[o], n, 1.27 - 60, -30),
+        sbox(0.08, 0.1, 38, NEDGE[1 - o], n + 0.28 * e, 0.34 - 60, -30));
       for (const t of [-48.6, -11.4])
-        (sbox(0.5, 5.2, 0.5, mat(3817301), n, 2.6, t),
-          sbox(0.18, 5.2, 0.18, NEDGE[1 - o], n + 0.32 * e, 2.6, t),
-          sbox(0.62, 0.4, 0.62, NEDGE[o], n, 5.35, t));
+        (sbox(0.5, 5.2, 0.5, mat(3817301), n, 2.6 - 60, t),
+          sbox(0.18, 5.2, 0.18, NEDGE[1 - o], n + 0.32 * e, 2.6 - 60, t),
+          sbox(0.62, 0.4, 0.62, NEDGE[o], n, 5.35 - 60, t));
     }
   }
   flushBatch();
@@ -13452,6 +13505,10 @@ function freeCam(P, dist, cyy, lky, ub, indoor, rdt) {
   let cy = lky + Math.sin(el) * rr + (1 - CF.pull) * 2.6,
     ly = lky + Math.max(0, 0.14 - el) * r * 1.5;
   if (!indoor && ub < 0.5) cy = Math.max(cy, (water(cx, cz) ? WY : 0) + 0.7);
+  {
+    const deck = spanAt(cx, cz);
+    if (deck && lky > deck) cy = Math.max(cy, deck + 0.7);
+  }
   cam.position.set(
     cx + R() * shake,
     cy + (-0.62 - cy) * ub + R() * shake,
@@ -18857,7 +18914,7 @@ function update(t, o) {
   }
   if (inCar) {
     const o = inCar;
-    if (o.y > 0.3) airT += t;
+    if (carH(o) > 0.3) airT += t;
     else {
       if (airT > 0.7) {
         const t = Math.floor(80 * airT);
@@ -19091,7 +19148,7 @@ function update(t, o) {
     (camDip = Math.max(0, camDip - 3.2 * o)),
     (camY +=
       ((inCar
-        ? 0.5 * inCar.g.position.y
+        ? (inCar.gy || 0) + 0.5 * (inCar.g.position.y - (inCar.gy || 0))
         : inBoat
           ? inBoat.g.position.y
           : player.position.y) -
@@ -19319,7 +19376,7 @@ function update(t, o) {
         ? (v = "Camina a SALIR o al ascensor de la AZOTEA")
         : inCar
           ? inCar.stunt &&
-            inCar.y > 0.35 &&
+            carH(inCar) > 0.35 &&
             (v = "A/D: gira en el aire y aterriza alineado")
           : inBoat ||
             PS.swim ||
@@ -20771,7 +20828,7 @@ function storyMarker() {
       if (Math.hypot(q.x - a[0], q.z - a[1]) > 40) q = freeNear(a[0], a[1]);
       STM.x = q.x;
       STM.z = q.z;
-      STM.g.position.set(q.x, groundAt(q.x, q.z, 0.35), q.z);
+      STM.g.position.set(q.x, spanAt(q.x, q.z) || groundAt(q.x, q.z, 0.35), q.z);
     }
   }
   STM.g.visible = ch < STORY.length && !mis;

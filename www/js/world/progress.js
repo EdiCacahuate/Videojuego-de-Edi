@@ -69,10 +69,10 @@ const STUNTS = (() => {
       if (RECORDS.beat("speed", fastest) && fastest > 60) autoSoon();
     }
 
-    if (car.y > 0.35) {
+    if (carH(car) > 0.35) {
       if (!air) air = { x: p.x, z: p.z, time: 0 };
       air.time += dt;
-    } else if (air && car.y <= 0.01) {
+    } else if (air && carH(car) <= 0.01) {
       const meters = Math.hypot(p.x - air.x, p.z - air.z);
       if (meters > 8 && air.time > 0.45) {
         const record = RECORDS.beat("jump", meters);
@@ -83,7 +83,7 @@ const STUNTS = (() => {
       air = null;
     }
 
-    if (car.y <= 0.15 && car.slip > 3 && car.sp > 9) {
+    if (carH(car) <= 0.15 && car.slip > 3 && car.sp > 9) {
       if (!drift) drift = { time: 0, points: 0, grace: 0 };
       drift.time += dt;
       drift.grace = 0;

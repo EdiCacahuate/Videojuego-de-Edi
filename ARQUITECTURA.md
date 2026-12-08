@@ -106,6 +106,16 @@ Son scripts clásicos (sin bundler) que comparten el ámbito global. **El orden 
 - `box.ledge`: losa elevada; se pasa por debajo y se puede pisar.
 - Copas, letreros, cables y hologramas siguen siendo decorativos.
 
+## Puentes elevados
+
+`world/relief.js` sustituye los siete puentes planos por tableros arqueados (2,4 m).
+
+- `SPANS` / `spanAt(x, z)` en `core.js` es la altura transitable; la usan `groundAt`, `floorAt` y `drive`.
+- Coches: `c.gy` es el suelo bajo el coche y `carH(c)` la altura sobre él. Para saber si un coche va en el aire usa `carH(c)`, no `c.y`.
+- Lanchas y nadadores pasan por debajo; los estribos de las rampas les cierran el paso.
+- El puente plano original se sigue creando y luego se retira: así no cambia la secuencia aleatoria de la ciudad ni las posiciones guardadas.
+- Para el relieve futuro: añadir superficies a `SPANS` (hoy `h(z)` solo depende de z).
+
 ## Personajes, vegetación y detalle urbano
 
 - `engine/figures.js` (`FIGURES`): viste a todo lo que cree `human()` (peatones, policías, rivales,
