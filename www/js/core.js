@@ -23107,8 +23107,8 @@ function startDeath() {
       kills +
       " abatidos"),
     ($("dskip").textContent = document.body.classList.contains("tc")
-      ? "Toca la pantalla para reconectar"
-      : "Pulsa Espacio para reconectar"),
+      ? "Toca la pantalla para continuar"
+      : "Pulsa Espacio para continuar"),
     document.body.classList.add("dead"));
   const o = $("death");
   ((o.className = ""), o.offsetWidth, (o.className = "on"), sfxDeath());
@@ -23136,18 +23136,15 @@ function deathUpdate(t) {
       ((DEATH.vy -= 22 * t * 0.5),
       (o.y = Math.max(e, o.y + DEATH.vy * t * 0.5)));
   }
+  // la partida sigue: el hospital cura, cobra la atención y conserva todo lo demás
   o >= 3.95 &&
-    (hardReset(),
-    (DEATH.on = !1),
+    ((DEATH.on = !1),
+    HOSPITAL.admit(),
     document.body.classList.remove("dead"),
     (e.className = "out"),
     later(900, () => {
       DEATH.on || (e.className = "");
-    }),
-    (SAVE.cheated = !1),
-    /* [APP] */
-    (APP.session = !1),
-    APP.toMenu());
+    }));
 }
 // cámara cinematográfica: se acerca y orbita alrededor de la protagonista
 function deathCam(P) {
