@@ -7,12 +7,12 @@ const QUALITY = (() => {
   const PROFILES = {
     eco: {
       name: "Económico", q: 0, height: 360, minScale: 0.72, fps: 30,
-      fog: 0.7, lod: 0.0095, post: false, blur: 0, msaa: 0, aniso: 2, ground: 0,
+      fog: 0.7, lod: 0.013, post: false, blur: 0, msaa: 0, aniso: 2, ground: 0,
       detail: false, pools: false, blobs: 35, rain: 420, refl: 0, ocean: 70, shadow: 0,
     },
     bal: {
       name: "Equilibrado", q: 1, height: 540, minScale: 0.62, fps: 60,
-      fog: 0.9, lod: 0.0058, post: true, blur: 1, msaa: 0, aniso: 4, ground: 0.7,
+      fog: 0.9, lod: 0.0068, post: true, blur: 1, msaa: 0, aniso: 4, ground: 0.7,
       detail: true, pools: true, blobs: 55, rain: 900, refl: 60, ocean: 100, shadow: 0,
     },
     high: {

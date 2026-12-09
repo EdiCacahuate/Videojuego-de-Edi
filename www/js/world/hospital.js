@@ -44,7 +44,7 @@ const HOSPITAL = (() => {
           ? new THREE.MeshBasicMaterial({ color: lot.color })
           : new THREE.MeshLambertMaterial({ color: lot.color, emissive: new THREE.Color(lot.color).multiplyScalar(0.12) });
         const mesh = new THREE.Mesh(g, m);
-        mesh.userData.noLod = true;
+        mesh.userData.farOnly = true;
         parent.add(mesh);
       }
       lots.clear();
@@ -61,7 +61,7 @@ const HOSPITAL = (() => {
     const t = new THREE.CanvasTexture(cv);
     t.anisotropy = 4;
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t }));
-    mesh.userData.noLod = true;
+    mesh.userData.farOnly = true;
     return mesh;
   }
   function words(g, text, x, y, size, color, max) {

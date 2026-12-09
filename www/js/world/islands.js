@@ -429,7 +429,7 @@ const ISLANDS = (() => {
     const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true }));
     m.name = "isla-" + s.id;
     m.matrixAutoUpdate = false;
-    m.userData.noLod = true;
+    m.userData.farOnly = true; // solo se descarta si queda entera detrás de la niebla
     scene.add(m);
     info.tris += index.length / 3;
   }
