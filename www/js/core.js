@@ -13,7 +13,7 @@ const c = document.getElementById("c"),
   (THREE.Material.prototype.onBeforeCompile = function (t) {
     t.uniforms.uSnap = SNAP;
   }));
-// rejilla del vertex snapping PS1 (0 = desactivado)
+// rejilla del vertex snapping (0 = desactivado)
 const renderer = new THREE.WebGLRenderer({ canvas: c, antialias: !1 });
 renderer.setPixelRatio(1);
 const scene = new THREE.Scene();
@@ -5407,7 +5407,7 @@ function npcCollide(dt, P, alive) {
   }
 }
 // ---------- Humanoides ----------
-// caja con aristas redondeadas (estilo PS2): se comparte entre personajes con las mismas medidas
+// caja con aristas redondeadas: se comparte entre personajes con las mismas medidas
 const RGEO = {};
 function roundGeo(w, h, d) {
   const key = w + "," + h + "," + d;
@@ -14340,7 +14340,7 @@ function aimCam(rdt) {
   }
   cam.updateMatrixWorld();
 }
-// mira PS2: punto central y cuatro líneas que se abren con la dispersión y el retroceso
+// mira: punto central y cuatro líneas que se abren con la dispersión y el retroceso
 function crossUpdate() {
   const el = $("xh"),
     show = AIM.on && AIM.k > 0.55 && hp > 0,
@@ -15532,7 +15532,8 @@ const MR = 110,
   K = 160 / 220,
   mc = $("mc").getContext("2d"),
   off = document.createElement("canvas");
-((off.width = OW + 900), (off.height = OW), (mc.imageSmoothingEnabled = !1));
+// el lienzo mide el doble de lo que se ve: nítido en pantallas densas (se dibuja en 160×160)
+((off.width = OW + 900), (off.height = OW), mc.setTransform(2, 0, 0, 2, 0, 0));
 let mx0 = 0,
   my0 = 0;
 const oc = off.getContext("2d");
@@ -16993,7 +16994,7 @@ const toggleMap = () => (mapOpen ? closeMap() : openMap());
       mapOpen && (bmResize(), bmClamp(), drawBigMap());
     }));
 }
-// ---------- Estilos visuales: PS1 clásico, PS1 limpio y PS2 / Dreamcast ----------
+// ---------- Apariencia (un solo estilo; la calidad la deciden los perfiles) ----------
 // fachadas de 128 px: marcos, alféizares y reflejos que con mipmaps no generan ruido a lo lejos
 function hdCanvas(draw) {
   const cv = document.createElement("canvas");

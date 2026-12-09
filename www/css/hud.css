@@ -62,7 +62,7 @@ body.tc #weapon{pointer-events:auto}
 
 /* ---------- mapa y accesos ---------- */
 #map{top:calc(8px + var(--sat));right:calc(8px + var(--sar));padding:2px;border-color:var(--cian);border-radius:3px 16px 3px 3px;pointer-events:auto;cursor:pointer}
-#map canvas{display:block;image-rendering:pixelated;border-radius:1px 14px 1px 1px}
+#map canvas{display:block;width:160px;height:160px;border-radius:1px 14px 1px 1px}
 body.tc #map canvas{width:104px;height:104px}
 #map::after{content:"Tab";position:absolute;left:4px;bottom:4px;font:700 8px Orbitron,sans-serif;letter-spacing:1px;padding:1px 4px;border-radius:2px;background:rgba(10,6,24,.82)}
 body.tc #map::after{content:"MAPA"}
