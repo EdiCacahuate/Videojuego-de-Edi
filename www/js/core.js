@@ -13509,7 +13509,11 @@ function freeCam(P, dist, cyy, lky, ub, indoor, rdt) {
   let want = 1;
   if (solid) {
     const q = sight(el);
-    if (q < 0.999) want = Math.max(Math.min(1, (veh ? 5 : 2.6) / r), q - 0.02);
+    if (q < 0.999) {
+      want = Math.max(Math.min(1, (veh ? 5 : 2.6) / r), q - 0.02);
+      // a pie y con el muro muy cerca: acercarse más antes que quedar detrás de él
+      if (!veh && q < want - 0.02) want = Math.max(q - 0.03, 0.9 / r);
+    }
   }
   CF.pull += (want - CF.pull) * Math.min(1, (want < CF.pull ? 13 : 3.2) * rdt);
   const rr = r * CF.pull,
@@ -13528,7 +13532,12 @@ function freeCam(P, dist, cyy, lky, ub, indoor, rdt) {
     cy + (-0.62 - cy) * ub + R() * shake,
     cz + R() * shake,
   );
-  cam.lookAt(P.x, ly + (-0.85 - ly) * ub, P.z);
+  // pegado a un muro la cámara queda alta: mira un poco por delante para ver a dónde vas
+  const ahead =
+    solid && !(typeof AIM !== "undefined" && AIM.on)
+      ? Math.max(0, 1 - CF.pull - 0.2) * 1.3
+      : 0;
+  cam.lookAt(P.x - sx * ahead, ly + (-0.85 - ly) * ub, P.z - sz * ahead);
 }
 // ---------- v6: inventario de armas, puño, lanzacohetes ----------
 // aspecto del arma en la mano: [ancho, alto, largo, color]
