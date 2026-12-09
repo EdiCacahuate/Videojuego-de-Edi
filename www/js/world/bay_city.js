@@ -357,26 +357,6 @@ const BAYCITY = (() => {
       shape("solid", new THREE.SphereGeometry(0.34, 8, 6), c, x + Math.cos(a) * 0.95, 0.85, z - Math.sin(a) * 0.95);
     }
   }
-  function island() {
-    const { x, z, r } = ISLE;
-    shape("solid", new THREE.CylinderGeometry(r, r + 3, 3, 18), 0x8d8a80, x, -1.5, z);
-    box("solid", x - 14, x + 10, 0, 9, z - 7, z + 7, 0xd6cfbb);
-    box("solid", x - 14.5, x + 10.5, 9, 9.8, z - 7.5, z + 7.5, 0xa79f8c, true);
-    for (let q = x - 12; q < x + 8; q += 3)
-      for (const y of [2, 5.6])
-        for (const s of [-1, 1]) quad("glass", [q, y, z + s * 7.03], [q + 1.2, y, z + s * 7.03], [q + 1.2, y + 1.8, z + s * 7.03], [q, y + 1.8, z + s * 7.03], rand() < 0.3 ? 0xffffff : 0x39414f);
-    wall(x - 14, x + 10, z - 7, z + 7, 9.8);
-    const lx = x + 18, lz = z + 8;
-    shape("solid", new THREE.CylinderGeometry(1.8, 2.8, 18, 10), 0xf2eee4, lx, 9, lz);
-    shape("neon", new THREE.CylinderGeometry(1.5, 1.5, 2.2, 10), 0xfff2a8, lx, 19.1, lz);
-    shape("solid", new THREE.ConeGeometry(2.1, 2, 10), 0xc0392b, lx, 21.2, lz);
-    wall(lx - 2.2, lx + 2.2, lz - 2.2, lz + 2.2, 18);
-    for (let k = 0; k < 14; k++) {
-      const a = rand() * Math.PI * 2, d = r - 2 - rand() * 3;
-      shape("solid", new THREE.IcosahedronGeometry(1 + rand() * 1.6, 0), 0x77746c, x + Math.cos(a) * d, 0, z + Math.sin(a) * d, a);
-    }
-  }
-
   /* ---------- puentes ---------- */
   const pier3 = (x, z, half, top) => {
     box("solid", x - half, x + half, -4, top, z - half, z + half, 0x777b8a);
@@ -608,10 +588,6 @@ const BAYCITY = (() => {
       rect(b.foot - 26, b.head + 6, b.z - 3, b.z + 3, "#3c3c44");
     }
     rect(PIER.x0, PIER.x1, PIER.z0, PIER.z1, "#a9784c");
-    g.fillStyle = "#8d8a80";
-    g.beginPath();
-    g.arc(X(ISLE.x), Z(ISLE.z), ISLE.r * s, 0, 6.283);
-    g.fill();
     for (const b of boxes)
       if (b.x0 < -380 && b.h > 3 && !b.thin && !(b.y0 > 0) && b.x1 - b.x0 > 3) rect(b.x0, b.x1, b.z0, b.z1, b.x0 > -600 && !BAY.onIsle(b.x0, b.z0) ? "#6f7280" : "#6d6b80");
     g.restore();
@@ -640,7 +616,7 @@ const BAYCITY = (() => {
         ["PUENTE ESCARLATA", -448, 52, "#ff9a86"],
         ["PUENTE DE LA BAHÍA", -448, -112, "#dfe6ff"],
         ["LA BAHÍA", -450, -220, "#bfeaff"],
-        ["EL PEÑÓN", ISLE.x, ISLE.z + 48, "#e8e4d8"],
+        ["EL PEÑÓN", ISLE.x, ISLE.z - 88, "#e8e4d8"],
         ["MUELLE DEL PESCADOR", -590, 196, "#ffe0b0"],
         ["DISTRITO DEL PUENTE", -720, 120, "#dfe6ff"],
         ["CERRO DEL MIRADOR", -870, 195, "#f2ffd0"],
@@ -677,7 +653,6 @@ const BAYCITY = (() => {
     antennas();
     snake();
     pier();
-    island();
     BRIDGES.forEach(bridge);
     lamps();
     cableCar();

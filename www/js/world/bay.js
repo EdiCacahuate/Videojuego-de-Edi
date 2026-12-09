@@ -81,8 +81,9 @@ const BAY = (() => {
     return dx * dx + dz * dz <= LAND.r * LAND.r;
   }
   const onPier = (x, z) => x >= PIER.x0 && x <= PIER.x1 && z >= PIER.z0 && z <= PIER.z1;
-  const onIsle = (x, z) => (x - ISLE.x) ** 2 + (z - ISLE.z) ** 2 < ISLE.r * ISLE.r;
-  const land = (x, z) => inRect(x, z) || onPier(x, z) || onIsle(x, z);
+  // El Peñón lo define world/islands.js (relieve propio)
+  const onIsle = (x, z) => typeof ISLANDS !== "undefined" && ISLANDS.isPenon(x, z);
+  const land = (x, z) => inRect(x, z) || onPier(x, z);
   const bridgeAt = (x, z, pad = 0) => BRIDGES.find((b) => x < b.head && x > b.foot && Math.abs(z - b.z) < b.hw + pad);
 
   /* perfil de un puente: rampa, tablero plano y rampa */
@@ -123,7 +124,6 @@ const BAY = (() => {
     d = Math.min(
       d,
       Math.hypot(Math.max(0, x - LAND.x1, LAND.x0 - x), Math.max(0, Math.abs(z) - LAND.z1)),
-      Math.max(0, Math.hypot(x - ISLE.x, z - ISLE.z) - ISLE.r),
     );
     for (const b of BRIDGES)
       if (x < b.head && x > b.foot) d = Math.min(d, Math.max(0, Math.abs(z - b.z) - b.hw));

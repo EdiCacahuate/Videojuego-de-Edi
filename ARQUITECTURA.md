@@ -40,6 +40,10 @@
 | `www/js/world/moves.js` | Movimiento a pie: inercia y saltos encadenados |
 | `www/js/world/handling.js` | Turbo por derrape y caballito |
 | `www/js/ai/police_air.js` | Helicópteros policiales |
+| `www/js/world/ride_feel.js` | Suspensión visible y ayuda para terminar giros en el aire |
+| `www/js/world/hospital.js` | Hospital Central: al ser eliminado se despierta aquí |
+| `www/js/world/islands.js` | Relieve de las tres islas: altura, agua, laderas, cámara, puentes y secretos |
+| `www/js/world/prison.js` | Prisión de El Peñón y misión «El secreto del alcaide» |
 | `www/js/ui/skins.js` | Selección de personaje |
 | `www/js/ui/phrases.js` | Frases de las acciones y textos táctiles |
 | `www/js/menu.js` | Botones del menú y confirmaciones |
@@ -286,3 +290,9 @@ de la ciudad (`CITY.benches`, apartadas de los peatones mientras se usan) y del 
 comentarios a las 406 funciones que no habían cambiado; las modificadas después conservan variables de una letra,
 igual que las declaraciones sueltas fuera de funciones. Sigue siendo un archivo grande. El original no está en el
 repositorio: conviene guardarlo aparte.
+
+## Islas
+- `ISLANDS.define()` crea una rejilla de alturas; la malla y el suelo usan los mismos triángulos.
+- La altura entra por `SPANS`; el agua, por `water()` / `waterWV()`; las laderas, envolviendo `pushN()`.
+- Nada actúa hasta que termina `CITY.build` (para no mover lo que se coloca al azar).
+- El avance de la prisión y los ídolos se guarda en `PROG.paid` (formato v7 sin cambios).
