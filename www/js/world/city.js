@@ -746,7 +746,7 @@ const CITY = (() => {
   /* más sitios donde la gente se sienta o se detiene a mirar */
   function streetLife() {
     for (const b of BLDL) {
-      if (!b.ground) continue;
+      if (!b.ground || b.far) continue;
       for (const [nx, nz] of SIDES) {
         const half = b.w / 2;
         if (!facesRoad(b.x + nx * half, b.z + nz * half, nx, nz)) continue;
@@ -1014,7 +1014,7 @@ const CITY = (() => {
       SHOPS.place(signTexture);
       signOrder();
       for (const b of BLDL) {
-        if (!b.ground) continue;
+        if (!b.ground || b.far) continue;
         dressRoof(b, pick(NEON));
         for (const [nx, nz] of SIDES) {
           dressFace(b, nx, nz);
@@ -1023,7 +1023,7 @@ const CITY = (() => {
         }
       }
       for (const b of BLDL) {
-        if (!b.ground) continue;
+        if (!b.ground || b.far) continue;
         roofDetail(b);
         for (const [nx, nz] of SIDES) facadeDetail(b, nx, nz);
       }
@@ -1036,6 +1036,14 @@ const CITY = (() => {
       hologram();
       buildProps();
       await placements();
+      // edificios de otras zonas: se visten al final para no mover nada de la ciudad central
+      for (const b of BLDL) {
+        if (!b.far) continue;
+        dressRoof(b, pick(NEON));
+        for (const [nx, nz] of SIDES) dressFace(b, nx, nz);
+        roofDetail(b);
+        for (const [nx, nz] of SIDES) facadeDetail(b, nx, nz);
+      }
       flush();
       buildGroundLights();
       dayUpdate(0);

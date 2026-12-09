@@ -178,11 +178,11 @@ function saveTick(t) {
     if (inCar) {
       const t = inCar.g.position;
       !inCar.dead &&
-        (inCar.y || 0) < 0.2 &&
+        (inCar.y || 0) - Math.max(0, spanAt(t.x, t.z, (inCar.y || 0) + 0.5) || 0) < 0.2 &&
         !water(t.x, t.z) &&
         (SAVE.safe = {
           x: t.x,
-          y: 0,
+          y: Math.max(0, inCar.y || 0), // en las colinas y los puentes hay altura
           z: t.z,
           face: inCar.h,
           camA: camA,
@@ -246,8 +246,8 @@ function applySave(t) {
         pkSeen[o] = {};
         for (const e in t.pk[o]) !0 === t.pk[o][e] && (pkSeen[o][e] = !0);
       }
-  let n = num(t.pos.x, START.x, -E, E),
-    a = num(t.pos.z, START.z, -E, E),
+  let n = num(t.pos.x, START.x, MAPB.x0, E),
+    a = num(t.pos.z, START.z, -MAPB.west, MAPB.west),
     s = num(t.pos.y, 0, 0, 200);
   const r = num(t.face, START.face, -100, 100),
     i = num(t.camA, r, -100, 100);
@@ -294,8 +294,9 @@ function applySave(t) {
         l.bm.color.setHex(15921906)),
       (l.hp = Math.max(0.35, num(c.hp, 1, 0, 1)) * (l.maxHp || l.hp)),
       vehCos(l, PROG.cos.eq));
+    l.y = l.gy = l.g.position.y = Math.max(0, spanAt(n, a, s + 0.6) || 0);
     const e = freeNear(n + 2.6 * Math.cos(r), a - 2.6 * Math.sin(r), 0);
-    ((n = e.x), (a = e.z), (s = 0));
+    ((n = e.x), (a = e.z), (s = Math.max(0, spanAt(n, a, l.y + 1) || 0)));
   } else if (blocked(n, a) && s < 0.5) {
     const t = freeNear(n, a, 0);
     ((n = t.x), (a = t.z));

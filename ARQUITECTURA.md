@@ -231,6 +231,15 @@ de la ciudad (`CITY.benches`, apartadas de los peatones mientras se usan) y del 
 - Turbo: tres niveles según la carga (`cfg.levels`); usa `car.boostT`, no gasta nitro.
 - Caballito: solo motos, tecla `KeyV` o botón `bwheel`. Paga por `STUNTS.trick`.
 
+## La bahía y Las Colinas (`world/bay.js` y `world/bay_city.js`)
+- La ciudad central no cambió: la zona nueva queda al oeste (x < -624), unida por dos puentes (`BAY.BRIDGES`).
+- `bay.js` son las reglas: altura del terreno `BAY.H(x,z)`, tierra y agua, calles, tránsito, peatones y cámara.
+  `bay_city.js` es lo que se ve (terreno, casas, puentes, hitos, tranvía, mapas) y se arma dentro de `CITY.build`.
+- Las calles son una rejilla de 60 m con cruces planos; cambiar `PEAKS` cambia los cerros y todo lo demás se acomoda.
+- Los límites del mundo están en `MAPB` y `zLimit` (core.js): mapa, GPS y guardado los usan.
+- Toda geometría nueva se junta por zonas de 120 m con color por vértice; no crees un `Mesh` por objeto.
+- Todo lo sólido se registra con `addBox` (no con `boxes.push`, que se salta la rejilla de colisiones).
+
 ## Calidad gráfica
 - Todo parámetro que cambie según el equipo vive en `QUALITY.PROFILES`. No uses `STY.q` en código nuevo.
 - Jugador: `STY.pro` (`auto`, `eco`, `bal`, `high`, `max`) y `STY.fps` (0 según perfil, 30 o 60).

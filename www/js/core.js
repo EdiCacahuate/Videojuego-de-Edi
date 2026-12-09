@@ -206,6 +206,10 @@ const BOATS = [],
   enemies = [],
   PK = [];
 let airT = 0;
+// límites del mundo: la ciudad central y, cruzando la bahía hacia x negativa, las colinas (world/bay.js)
+const MAPB = { x0: -1252, x1: 356, z: 356, west: 392 };
+const zLimit = (x) => (x < -440 ? MAPB.west : MAPB.z);
+const outMap = (x, z) => x < 600 && (x < MAPB.x0 || x > MAPB.x1 || Math.abs(z) > zLimit(x));
 // ---------- Mapa orgánico: costa, bahía, río con puentes y distritos ----------
 const E = 360,
   BR = [-210, -90, 30, 90, 210, -250, 270],
@@ -2602,7 +2606,8 @@ const bxs = (t, o) =>
 function pushN(p, r, y = 0, wet = false) {
   let nx = 0,
     nz = 0;
-  const LIM = wet ? 440 : 356;
+  const LIM = wet ? 440 : MAPB.x1,
+    LIMZ = wet ? 440 : zLimit(p.x);
   for (const b of bxs(p.x, p.z)) {
     if (
       b.h <= y + STEP ||
@@ -2649,16 +2654,16 @@ function pushN(p, r, y = 0, wet = false) {
       p.x = LIM;
       nx -= 1;
     }
-    if (p.x < -LIM) {
-      p.x = -LIM;
+    if (p.x < MAPB.x0) {
+      p.x = MAPB.x0;
       nx += 1;
     }
-    if (p.z > LIM) {
-      p.z = LIM;
+    if (p.z > LIMZ) {
+      p.z = LIMZ;
       nz -= 1;
     }
-    if (p.z < -LIM) {
-      p.z = -LIM;
+    if (p.z < -LIMZ) {
+      p.z = -LIMZ;
       nz += 1;
     }
   }
@@ -2668,7 +2673,7 @@ function pushN(p, r, y = 0, wet = false) {
 buildBG();
 const pushOut = (t, o, e) => !!pushN(t, o, e),
   overlaps = (t, o, e, n) =>
-    (t < 600 && (Math.abs(t) > 356 || Math.abs(o) > 356)) ||
+    outMap(t, o) ||
     bxs(t, o).some((a) => {
       if (
         a.h <= n + 0.35 ||
@@ -2721,7 +2726,7 @@ function rayWall(ox, oz, dx, dz, max, y0 = 2.2, y1 = y0) {
   return max;
 }
 function blocked(t, o) {
-  if (t < 600 && (Math.abs(t) > 356 || Math.abs(o) > 356 || water(t, o)))
+  if (outMap(t, o) || (t < 600 && water(t, o)))
     return !0;
   for (const e of bxs(t, o))
     if (
@@ -3275,14 +3280,16 @@ const BWP = [],
     for (let t = 0; t < c; t++) {
       const o = e + ((a - e) * t) / c,
         i = n + ((r - n) * t) / c,
-        l = addBox(o - 2.5, o + 2.5, i - 2.5, i + 2.5, 1.7);
+        gap = o < -300 && Math.abs(i) < 322, // paso abierto hacia Las Colinas
+        l = gap ? {} : addBox(o - 2.5, o + 2.5, i - 2.5, i + 2.5, 1.7);
       ((l.wet = !0), (l.nograb = !0), (l.rock = !0));
+      // las rocas del paso se hunden en vez de quitarse: así la ciudad se genera igual que antes
       for (let t = 0; t < 2; t++)
         s.push([
           o + 2.6 * R_(),
           i + 2.6 * R_(),
           1.5 + 1.7 * Math.random(),
-          WY + 0.7 * Math.random() + (t ? -0.2 : 0.5),
+          WY + 0.7 * Math.random() + (t ? -0.2 : 0.5) - (gap ? 40 : 0),
         ]);
     }
   }
@@ -4219,7 +4226,7 @@ for (let t = 0; t < 280; t++) {
 let si = 0;
 function skid(x, z, h) {
   const m = SK[(si = (si + 1) % SK.length)];
-  m.position.set(x, 0.1, z);
+  m.position.set(x, spanAt(x, z) + 0.1, z);
   m.rotation.y = h;
   m.visible = true;
 }
@@ -6663,7 +6670,7 @@ function mkBoat(ty, x, z, h, o) {
 }
 // ¿cabe el casco aquí? comprueba proa, popa y costados contra la máscara de agua, la rampa de playa y los pilotes
 function boatPt(x, z) {
-  if (Math.abs(x) > 440 || Math.abs(z) > 440 || !waterWV(x, z)) return false;
+  if (x > 440 || x < MAPB.x0 || Math.abs(z) > 440 || !waterWV(x, z)) return false;
   const q = slopeAt(x, z);
   if (q !== null && q > -0.9) return false;
   for (const b of bxs(x, z))
@@ -8449,7 +8456,7 @@ function roadblock(P) {
   const vx = inCar ? inCar.vx : 0,
     vz = inCar ? inCar.vz : 0,
     l = Math.hypot(vx, vz) || 1;
-  let x = clamp(P.x + (vx / l) * 75, -250, 250),
+  let x = clamp(P.x + (vx / l) * 75, MAPB.x0 + 40, 250),
     z = clamp(P.z + (vz / l) * 75, -250, 250);
   let best = null,
     bd = 1e9;
@@ -15499,13 +15506,13 @@ const MR = 110,
   K = 160 / 220,
   mc = $("mc").getContext("2d"),
   off = document.createElement("canvas");
-((off.width = off.height = OW), (mc.imageSmoothingEnabled = !1));
+((off.width = OW + 900), (off.height = OW), (mc.imageSmoothingEnabled = !1));
 let mx0 = 0,
   my0 = 0;
 const oc = off.getContext("2d");
 ((oc.imageSmoothingEnabled = !1),
   (oc.fillStyle = "#2a66aa"),
-  oc.fillRect(0, 0, OW, OW),
+  oc.fillRect(0, 0, off.width, OW),
   oc.save(),
   oc.translate(MM + 720, MM + 720),
   oc.scale(-1, -1),
@@ -15682,22 +15689,27 @@ function zoneUpdate(t, o) {
 // rejillas de coste por modo de viaje (se calculan la primera vez que se usan)
 const NAV = { dest: null, path: null, t: 0, key: "", tx: 0, tz: 0 },
   RC = 4,
-  RN = 178,
+  RNX = 402,
+  RNZ = 196,
+  RX0 = 1252,
+  RZ0 = 392,
   RGR = {};
 function routeGrid(mode) {
   if (RGR[mode]) return RGR[mode];
-  const g = new Float32Array(RN * RN),
+  const g = new Float32Array(RNX * RNZ),
     probe = (x, z) =>
       boatPt(x, z) &&
       boatPt(x + 2, z) &&
       boatPt(x - 2, z) &&
       boatPt(x, z + 2) &&
       boatPt(x, z - 2);
-  for (let j = 0; j < RN; j++)
-    for (let i = 0; i < RN; i++) {
-      const x = (i + 0.5) * RC - 356,
-        z = (j + 0.5) * RC - 356;
+  for (let j = 0; j < RNZ; j++)
+    for (let i = 0; i < RNX; i++) {
+      const x = (i + 0.5) * RC - RX0,
+        z = (j + 0.5) * RC - RZ0;
       let c = 0;
+      // a pie no se traza cruzando la bahía a nado: se va por los puentes
+      if (mode == "foot" && x < -362 && water(x, z)) continue;
       if (mode == "boat") c = probe(x, z) ? 1 : 0;
       else if (mode == "car") {
         if (!water(x, z) && !overlaps(x, z, 1.5, 0) && !inProm(x, z, 1))
@@ -15713,29 +15725,29 @@ function routeGrid(mode) {
         if (!overlaps(x, z, 0.75, 1.9))
           c = water(x, z) && !deck ? 6 : isRoad(x, z) ? 1.05 : 1.2;
       }
-      g[j * RN + i] = c;
+      g[j * RNX + i] = c;
     }
   if (mode != "boat") {
-    const E4 = new Uint8Array(RN * RN),
+    const E4 = new Uint8Array(RNX * RNZ),
       rr = mode == "car" ? 1.5 : 0.75;
-    for (let j = 0; j < RN; j++)
-      for (let i = 0; i < RN; i++) {
-        if (!g[j * RN + i]) continue;
+    for (let j = 0; j < RNZ; j++)
+      for (let i = 0; i < RNX; i++) {
+        if (!g[j * RNX + i]) continue;
         ED.forEach(([di, dj], n) => {
           const a = i + di,
             b = j + dj;
-          if (a < 0 || b < 0 || a >= RN || b >= RN || !g[b * RN + a]) return;
+          if (a < 0 || b < 0 || a >= RNX || b >= RNZ || !g[b * RNX + a]) return;
           if (
             !segClear(
-              (i + 0.5) * RC - 356,
-              (j + 0.5) * RC - 356,
-              (a + 0.5) * RC - 356,
-              (b + 0.5) * RC - 356,
+              (i + 0.5) * RC - RX0,
+              (j + 0.5) * RC - RZ0,
+              (a + 0.5) * RC - RX0,
+              (b + 0.5) * RC - RZ0,
               rr,
               0.9,
             )
           )
-            E4[j * RN + i] |= 1 << n;
+            E4[j * RNX + i] |= 1 << n;
         });
       }
     g.edges = E4;
@@ -15765,35 +15777,35 @@ function edgeOpen(g, i, j, di, dj) {
     dj = -dj;
   }
   const n = dj === 0 ? 0 : di === 0 ? 1 : di > 0 ? 2 : 3;
-  return !(E4[j * RN + i] & (1 << n));
+  return !(E4[j * RNX + i] & (1 << n));
 }
 const rCell = (t, o) =>
-    clamp(Math.floor((o + 356) / 4), 0, RN - 1) * RN +
-    clamp(Math.floor((t + 356) / 4), 0, RN - 1),
-  rPos = (t) => [4 * ((t % RN) + 0.5) - 356, 4 * (0.5 + ((t / RN) | 0)) - 356];
+    clamp(Math.floor((o + RZ0) / 4), 0, RNZ - 1) * RNX +
+    clamp(Math.floor((t + RX0) / 4), 0, RNX - 1),
+  rPos = (t) => [4 * ((t % RNX) + 0.5) - RX0, 4 * (0.5 + ((t / RNX) | 0)) - RZ0];
 function rNear(g, c) {
   if (g[c]) return c;
-  const i = c % RN,
-    j = (c / RN) | 0;
+  const i = c % RNX,
+    j = (c / RNX) | 0;
   for (let r = 1; r < 24; r++) {
     let best = -1,
       bd = 1e9;
     for (let b = j - r; b <= j + r; b++)
       for (let a = i - r; a <= i + r; a++) {
-        if (a < 0 || b < 0 || a >= RN || b >= RN || !g[b * RN + a]) continue;
+        if (a < 0 || b < 0 || a >= RNX || b >= RNZ || !g[b * RNX + a]) continue;
         const d = (a - i) ** 2 + (b - j) ** 2;
         if (d < bd) {
           bd = d;
-          best = b * RN + a;
+          best = b * RNX + a;
         }
       }
     if (best >= 0) return best;
   }
   return -1;
 }
-const AG2 = new Float32Array(RN * RN),
-  APR = new Int32Array(RN * RN),
-  ACL = new Uint8Array(RN * RN);
+const AG2 = new Float32Array(RNX * RNZ),
+  APR = new Int32Array(RNX * RNZ),
+  ACL = new Uint8Array(RNX * RNZ);
 function findPath(mode, sx, sz, tx, tz) {
   const g = routeGrid(mode),
     s = rNear(g, rCell(sx, sz)),
@@ -15838,11 +15850,11 @@ function findPath(mode, sx, sz, tx, tz) {
       }
       return r;
     };
-  const ti = t % RN,
-    tj = (t / RN) | 0,
+  const ti = t % RNX,
+    tj = (t / RNX) | 0,
     hh = (c) => {
-      const a = Math.abs((c % RN) - ti),
-        b = Math.abs(((c / RN) | 0) - tj);
+      const a = Math.abs((c % RNX) - ti),
+        b = Math.abs(((c / RNX) | 0) - tj);
       return Math.max(a, b) + 0.414 * Math.min(a, b);
     };
   AG2[s] = 0;
@@ -15864,19 +15876,19 @@ function findPath(mode, sx, sz, tx, tz) {
       bh = ch;
       best = c;
     }
-    const i = c % RN,
-      j = (c / RN) | 0;
+    const i = c % RNX,
+      j = (c / RNX) | 0;
     for (let dj = -1; dj <= 1; dj++)
       for (let di = -1; di <= 1; di++) {
         if (!di && !dj) continue;
         const a = i + di,
           b = j + dj;
-        if (a < 0 || b < 0 || a >= RN || b >= RN) continue;
-        const q = b * RN + a;
+        if (a < 0 || b < 0 || a >= RNX || b >= RNZ) continue;
+        const q = b * RNX + a;
         if (
           !g[q] ||
           ACL[q] ||
-          (di && dj && (!g[j * RN + a] || !g[b * RN + i])) ||
+          (di && dj && (!g[j * RNX + a] || !g[b * RNX + i])) ||
           !edgeOpen(g, i, j, di, dj)
         )
           continue;
@@ -15930,8 +15942,8 @@ function navTarget() {
 }
 function setDest(x, z, label) {
   NAV.dest = {
-    x: clamp(x, -356, 356),
-    z: clamp(z, -356, 356),
+    x: clamp(x, MAPB.x0, MAPB.x1),
+    z: clamp(z, -zLimit(x), zLimit(x)),
     label: label || "Punto marcado",
   };
   NAV.path = null;
@@ -16183,14 +16195,16 @@ const BM = {
   bmc = $("bmc"),
   bx2 = bmc.getContext("2d"),
   BR2 = 400,
+  BEXT = 880, // franja extra hacia x negativa (las colinas)
   BPX = 2.4;
 function bigBase() {
   const N = (BR2 * 2 * BPX) | 0,
     cv = document.createElement("canvas");
-  cv.width = cv.height = N;
+  cv.height = N;
+  cv.width = ((BR2 * 2 + BEXT) * BPX) | 0;
   const g = cv.getContext("2d");
   g.fillStyle = "#1f5f9c";
-  g.fillRect(0, 0, N, N);
+  g.fillRect(0, 0, cv.width, N);
   g.imageSmoothingEnabled = false;
   const X = (x) => (BR2 - x) * BPX,
     R3 = (x0, z0, x1, z1, c) => {
@@ -16486,7 +16500,7 @@ function drawBigMap() {
     (t.fillStyle = "#1f5f9c"),
     t.fillRect(0, 0, o, e),
     (t.imageSmoothingEnabled = n < 1.5 * BPX),
-    t.drawImage(BM.base, bsx(BR2), bsy(BR2), 2 * BR2 * n, 2 * BR2 * n));
+    t.drawImage(BM.base, bsx(BR2), bsy(BR2), (2 * BR2 + BEXT) * n, 2 * BR2 * n));
   const s = (o, e, n, s, r) => {
       ((t.font = "bold " + s * a + 'px "Courier New",monospace'),
         (t.textAlign = "center"),
@@ -16783,9 +16797,9 @@ function bmTap(X, Y) {
   drawBigMap();
 }
 function bmClamp() {
-  const fit = Math.min(bmc.width, bmc.height) / 760;
+  const fit = Math.min(bmc.width / 1700, bmc.height / 820);
   BM.s = clamp(BM.s, fit, 9 * bdpr);
-  BM.x = clamp(BM.x, -360, 360);
+  BM.x = clamp(BM.x, MAPB.x0, 360);
   BM.z = clamp(BM.z, -360, 360);
 }
 function bmZoom(f, X, Y) {
@@ -16878,7 +16892,7 @@ const toggleMap = () => (mapOpen ? closeMap() : openMap());
           (BM.z = t.z),
           (BM.s = Math.max(BM.s, 2.6 * bdpr)),
           bmClamp());
-      } else if ("all" == o) ((BM.x = 0), (BM.z = 0), (BM.s = 0), bmClamp());
+      } else if ("all" == o) ((BM.x = (MAPB.x0 + MAPB.x1) / 2), (BM.z = 0), (BM.s = 0), bmClamp());
       else {
         if ("clear" != o) return void closeMap();
         clearDest();
