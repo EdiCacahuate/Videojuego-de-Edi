@@ -28,7 +28,7 @@ const SKINS = (() => {
     add(tube(0.11, 0.13, 0.2), o.skin, [0, 0.46, 0]);
     add(round(0.58, 0.56, 0.54, 0.2), o.skin, [0, 0.74, 0]);
     for (const s of [-1, 1]) add(ball(0.065, 8), o.skin, [s * 0.3, 0.72, 0]);
-    face(add, o);
+    (o.face || face)(add, o);
   }
 
   function arm(add, o) {
@@ -50,81 +50,135 @@ const SKINS = (() => {
     add(round(0.31, 0.07, 0.48, 0.03), o.sole || 0xf2f2f7, [0, -1.12, 0.07]);
   }
 
+  /* ---------- personaje de las referencias de Edi ---------- */
+  const HORNS = "cuernitos", // identificador guardado; el nombre visible se cambia abajo
+    HORNS_NAME = "Cuernitos",
+    HAIR = 0x55403a,
+    HAIR_LIGHT = 0x654e46,
+    HORN = 0x17101a,
+    HOODIE = 0xb9dbf4,
+    RIB = 0x93bfe0,
+    CHARCOAL = 0x453a40,
+    BROWN_SKIN = 0xbd9180;
+
+  /* tramo cilíndrico entre dos puntos (cola y mechones) */
+  function segment(add, color, from, to, r0, r1) {
+    const a = new THREE.Vector3().fromArray(from),
+      b = new THREE.Vector3().fromArray(to),
+      dir = b.clone().sub(a),
+      len = dir.length(),
+      turn = new THREE.Euler().setFromQuaternion(
+        new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize()),
+      );
+    add(SHAPES.tube(r1, r0, +len.toFixed(3), 6), color, a.add(b).multiplyScalar(0.5).toArray(), [turn.x, turn.y, turn.z]);
+  }
+
+  /* ojos grandes con destello, pestañas azul marino, sonrisa con colmillo y rubor */
+  function hornsFace(add, o) {
+    const { round, ball, tube, ring } = SHAPES,
+      NAVY = 0x23274a;
+    for (const s of [-1, 1]) {
+      add(ball(0.078, 12), 0xf3eff2, [s * 0.135, 0.755, 0.262], [0, 0, 0], [1, 1.05, 0.36]);
+      add(ball(0.054, 12), 0x2a140f, [s * 0.126, 0.748, 0.284], [0, 0, 0], [1, 1.14, 0.34]);
+      add(round(0.026, 0.026, 0.008, 0.002), 0xffffff, [s * 0.126 + 0.014, 0.772, 0.304], [0, 0, Math.PI / 4]);
+      add(ball(0.007, 6), 0xffffff, [s * 0.126 - 0.018, 0.735, 0.303]);
+      add(round(0.17, 0.034, 0.03, 0.012), NAVY, [s * 0.14, 0.838, 0.284], [0, 0, s * -0.1]);
+      add(round(0.08, 0.026, 0.02, 0.01), NAVY, [s * 0.228, 0.852, 0.278], [0, 0, s * 0.75]);
+      add(round(0.06, 0.02, 0.02, 0.008), NAVY, [s * 0.222, 0.728, 0.278], [0, 0, s * -0.55]);
+      add(round(0.1, 0.022, 0.02, 0.008), 0x2c1d1b, [s * 0.125, 0.922, 0.28], [0, 0, s * -0.16]);
+      // rubor en zigzag
+      add(round(0.045, 0.016, 0.012, 0.005), 0xe9a2a8, [s * 0.19, 0.662, 0.276], [0, 0, 0.55]);
+      add(round(0.045, 0.016, 0.012, 0.005), 0xe9a2a8, [s * 0.222, 0.66, 0.276], [0, 0, -0.55]);
+    }
+    add(round(0.035, 0.014, 0.02, 0.006), 0x9c7062, [0, 0.668, 0.28]);
+    add(ring(0.078, 0.011, Math.PI * 0.56), 0x3c1c2a, [0, 0.665, 0.283], [0, 0, -Math.PI * 0.78]);
+    add(tube(0.02, 0.001, 0.055, 4), 0xffffff, [0.056, 0.582, 0.285]);
+  }
+
+  const horns = {
+    id: HORNS,
+    n: HORNS_NAME,
+    d: "Sudadera celeste, overol y cola con punta",
+    dot: "#cdeaff",
+    look: {
+      skin: BROWN_SKIN, top: HOODIE, sleeve: HOODIE, cuff: RIB, hips: CHARCOAL, belt: CHARCOAL,
+      pants: CHARCOAL, shoe: 0x4b4a4f, sole: 0xe6dfe3, hand: BROWN_SKIN, face: hornsFace,
+    },
+    extra(add, limb) {
+      const { round, ball, dome, tube, ring } = SHAPES;
+      // pelo largo ondulado con raya en medio
+      add(dome(0.355, 0.5), HAIR, [0, 0.9, -0.035], [-0.22, 0, 0], [1.07, 0.9, 1.04]);
+      for (const s of [-1, 1]) {
+        add(ball(0.17, 10), HAIR_LIGHT, [s * 0.185, 0.985, 0.2], [0, 0, s * -0.55], [1.15, 0.52, 0.55]);
+        add(ball(0.2, 10), HAIR, [s * 0.32, 0.74, -0.1], [0, 0, 0], [0.62, 1.55, 1]);
+        add(ball(0.2, 10), HAIR, [s * 0.36, 0.32, -0.23], [0, 0, 0], [0.85, 1.4, 0.85]);
+        add(ball(0.18, 10), HAIR, [s * 0.34, -0.04, -0.26], [0, 0, 0], [0.9, 1.1, 0.8]);
+        // dos mechones largos al frente
+        segment(add, HAIR_LIGHT, [s * 0.27, 0.98, 0.23], [s * 0.325, 0.56, 0.25], 0.062, 0.055);
+        segment(add, HAIR_LIGHT, [s * 0.325, 0.56, 0.25], [s * 0.24, 0.17, 0.29], 0.055, 0.006);
+        // puntas levantadas
+        segment(add, HAIR, [s * 0.34, 0.9, -0.12], [s * 0.52, 1.06, -0.12], 0.075, 0.004);
+        segment(add, HAIR, [s * 0.4, 0.52, -0.16], [s * 0.6, 0.62, -0.16], 0.07, 0.004);
+        segment(add, HAIR, [s * 0.46, 0.14, -0.24], [s * 0.66, 0.24, -0.24], 0.08, 0.004);
+        segment(add, HAIR, [s * 0.38, -0.14, -0.26], [s * 0.54, -0.1, -0.26], 0.07, 0.004);
+        // cuernos curvos
+        segment(add, HORN, [s * 0.15, 1.1, 0.09], [s * 0.225, 1.27, 0.09], 0.085, 0.056);
+        segment(add, HORN, [s * 0.225, 1.27, 0.09], [s * 0.175, 1.44, 0.07], 0.056, 0.003);
+      }
+      // melena de la espalda: mechones que ondulan y terminan en punta
+      add(ball(0.33, 12), HAIR, [0, 0.72, -0.22], [0, 0, 0], [1.08, 1.05, 0.62]);
+      for (const [i, x] of [-0.27, -0.09, 0.09, 0.27].entries()) {
+        const w = i % 2 ? 0.06 : -0.06,
+          end = i === 1 || i === 2 ? -0.42 : -0.28,
+          tone = i % 2 ? HAIR_LIGHT : HAIR,
+          lock = [[x * 0.8, 0.74, -0.27], [x + w, 0.43, -0.32], [x * 1.15 - w, 0.12, -0.33], [x * 1.1 + w * 0.5, -0.12, -0.32], [x * 1.2 + w * 1.6, end, -0.3]];
+        const thick = [0.12, 0.125, 0.11, 0.08, 0.004];
+        for (let j = 1; j < lock.length; j++) {
+          segment(add, tone, lock[j - 1], lock[j], thick[j - 1], thick[j]);
+          if (j < lock.length - 1) add(ball(0.115 - j * 0.012, 8), tone, lock[j]);
+        }
+      }
+      // capucha, escote en V y cordones
+      add(ring(0.25, 0.085), HOODIE, [0, 0.42, -0.02], [1.78, 0, 0]);
+      add(ball(0.25, 10), HOODIE, [0, 0.22, -0.2], [0, 0, 0], [1.15, 0.85, 0.7]);
+      add(round(0.16, 0.16, 0.02, 0.004), BROWN_SKIN, [0, 0.372, 0.226], [0, 0, Math.PI / 4]);
+      add(round(0.84, 0.3, 0.5, 0.14), HOODIE, [0, -0.1, 0]); // sudadera holgada
+      for (const s of [-1, 1]) {
+        add(tube(0.017, 0.017, 0.46, 6), RIB, [s * 0.165, 0.1, 0.272]);
+        add(round(0.046, 0.09, 0.045, 0.015), 0xd8efff, [s * 0.165, -0.16, 0.274]);
+      }
+      // parche de píxeles sobre el pecho
+      const PATCH = 0xb5736a,
+        PIXEL = 0xf2eaea;
+      add(round(0.175, 0.084, 0.02, 0.002), PATCH, [-0.022, 0.09, 0.258]);
+      add(round(0.096, 0.094, 0.02, 0.002), PATCH, [0.03, 0.17, 0.258]);
+      for (const [x, y] of [[-0.058, 0.162], [0.092, 0.074], [0.028, 0.02]])
+        add(round(0.058, 0.058, 0.026, 0.002), PIXEL, [x, y, 0.26]);
+      // peto del overol con un solo tirante (sobre su hombro izquierdo) y hebilla blanca
+      add(round(0.66, 0.36, 0.06, 0.025), CHARCOAL, [0, -0.34, 0.255]);
+      add(round(0.26, 0.15, 0.02, 0.008), 0x3a3036, [0, -0.36, 0.292]);
+      add(round(0.11, 0.62, 0.04, 0.012), CHARCOAL, [0.26, 0.13, 0.262]);
+      add(round(0.11, 0.05, 0.52, 0.012), CHARCOAL, [0.26, 0.43, 0]);
+      add(round(0.11, 0.9, 0.04, 0.012), CHARCOAL, [0.26, -0.02, -0.255]);
+      add(round(0.14, 0.1, 0.03, 0.01), 0xeee8ea, [0.26, -0.16, 0.29]);
+      // mangas amplias con puño acanalado en zigzag
+      for (const side of limb.arms) {
+        side(tube(0.15, 0.185, 0.36), HOODIE, [0, -0.62, 0]);
+        side(round(0.29, 0.13, 0.29, 0.05), RIB, [0, -0.84, 0]);
+        for (let i = -2; i <= 2; i++) side(round(0.035, 0.035, 0.012, 0.002), 0xd8efff, [i * 0.052, -0.84 + (i % 2 ? 0.022 : -0.022), 0.146], [0, 0, Math.PI / 4]);
+      }
+    },
+    /* cola fina con punta de flecha: va aparte para que pueda balancearse */
+    tail(add) {
+      const path = [[0, 0, 0], [0.1, -0.2, -0.24], [0.3, -0.27, -0.4], [0.52, -0.2, -0.42], [0.66, -0.01, -0.4], [0.68, 0.2, -0.38]];
+      for (let i = 1; i < path.length; i++) segment(add, HORN, path[i - 1], path[i], 0.034, 0.03);
+      add(SHAPES.tube(0.002, 0.11, 0.2, 4), HORN, [0.685, 0.28, -0.378], [0, 0, 0], [1, 1, 0.34]);
+    },
+  };
+
   /* ---------- personajes ---------- */
   const LIST = [
     { id: "orig", n: "Original", d: "La protagonista de siempre; su ropa se personaliza aquí abajo", dot: "#2fe6d6" },
-    {
-      id: "dex",
-      n: "Dex",
-      d: "Mensajero en bicicleta",
-      dot: "#ff8a2b",
-      look: { skin: 0xc68863, top: 0xff8a2b, sleeve: 0xff8a2b, cuff: 0x1b2340, hips: 0x2c4a7c, pants: 0x2c4a7c, shoe: 0xe8e6f2, sole: 0xff4f3a, hand: 0x1b2340 },
-      extra(add) {
-        const { round, dome } = SHAPES;
-        add(dome(0.34, 0.5), 0x1b2340, [0, 0.9, -0.01], [0, 0, 0], [1, 0.85, 1.02]);
-        add(round(0.4, 0.06, 0.3, 0.03), 0xff8a2b, [0, 0.93, 0.38], [0.12, 0, 0]);
-        add(round(0.58, 0.26, 0.1, 0.05), 0x2a1c14, [0, 0.72, -0.27]);
-        add(round(0.12, 0.9, 0.04, 0.02), 0x1b2340, [0, -0.02, 0.25], [0, 0, 0.7]);
-        add(round(0.46, 0.4, 0.22, 0.08), 0x1b2340, [-0.34, -0.55, -0.26]);
-        add(round(0.05, 0.9, 0.02, 0.01), 0xf2f2f7, [0.16, -0.04, 0.245]);
-      },
-    },
-    {
-      id: "mara",
-      n: "Mara",
-      d: "Patinadora de las colinas",
-      dot: "#a46bff",
-      look: { skin: 0xf1c7a5, top: 0x8a4fe0, sleeve: 0x8a4fe0, cuff: 0xff4fd8, hips: 0x23262f, pants: 0x23262f, shin: 0xf1c7a5, shoe: 0xff4fd8, hand: 0xf1c7a5 },
-      extra(add, limb) {
-        const { round, ball, dome, tube, ring } = SHAPES;
-        add(dome(0.35, 0.52), 0xff4fd8, [0, 0.89, -0.02], [-0.1, 0, 0]);
-        add(ball(0.11, 8), 0xffffff, [0, 1.25, -0.04]);
-        add(round(0.62, 0.5, 0.18, 0.08), 0x6b3f2a, [0, 0.58, -0.25]);
-        for (const s of [-1, 1]) add(round(0.13, 0.42, 0.2, 0.06), 0x6b3f2a, [s * 0.31, 0.57, -0.06]);
-        add(ring(0.3, 0.09), 0x6d38bd, [0, 0.42, -0.06], [1.75, 0, 0]);
-        add(round(0.46, 0.26, 0.06, 0.03), 0x6d38bd, [0, -0.24, 0.24]);
-        for (const s of [-1, 1]) add(tube(0.015, 0.015, 0.34), 0xffffff, [s * 0.09, 0.2, 0.25]);
-        for (const side of limb.legs) side(round(0.33, 0.2, 0.34, 0.07), 0x23262f, [0, -0.56, 0.02]);
-      },
-    },
-    {
-      id: "tito",
-      n: "Tito",
-      d: "Taxista veterano",
-      dot: "#ffd33d",
-      look: { skin: 0xe0a97e, top: 0xffc928, sleeve: 0xffc928, fore: 0xe0a97e, cuff: 0xffc928, hips: 0x3a3f52, pants: 0x3a3f52, shoe: 0x4a2a1c, sole: 0x1c120c, brow: 0x4a4a55 },
-      extra(add) {
-        const { round, ball, dome } = SHAPES;
-        add(dome(0.37, 0.42), 0x23262f, [0, 0.94, 0], [0, 0, 0], [1, 0.8, 1.05]);
-        add(round(0.46, 0.05, 0.22, 0.02), 0x23262f, [0, 1.0, 0.36]);
-        add(round(0.28, 0.07, 0.06, 0.03), 0x5a4a40, [0, 0.645, 0.3]);
-        for (const s of [-1, 1]) add(round(0.1, 0.28, 0.14, 0.05), 0x8d8d99, [s * 0.29, 0.72, -0.1]);
-        for (let i = 0; i < 8; i++) add(round(0.1, 0.1, 0.02, 0.005), i % 2 ? 0x15131f : 0xf2f2f7, [-0.35 + i * 0.1, -0.16, 0.237]);
-        add(round(0.2, 0.34, 0.04, 0.02), 0xf2f2f7, [0, 0.24, 0.23]);
-        add(ball(0.03, 6), 0x23262f, [0, 0.12, 0.26]);
-      },
-    },
-    {
-      id: "vega",
-      n: "Vega",
-      d: "Corredora nocturna con luces",
-      dot: "#45fff0",
-      look: { skin: 0x9c6644, top: 0x171a2c, sleeve: 0x171a2c, hips: 0x11131f, pants: 0x11131f, shoe: 0x171a2c, sole: 0x45fff0, hand: 0x11131f, brow: 0x120c0a },
-      extra(add) {
-        const { round, ball } = SHAPES;
-        add(round(0.64, 0.24, 0.6, 0.11), 0x120c1c, [0, 1.0, -0.03]);
-        add(round(0.62, 0.4, 0.16, 0.07), 0x120c1c, [0, 0.8, -0.27]);
-        add(ball(0.2, 10), 0x120c1c, [0, 1.12, -0.28], [0, 0, 0], [1, 1.2, 1]);
-      },
-      glow(add, limb) {
-        const { round, ring } = SHAPES;
-        add(round(0.6, 0.12, 0.05, 0.03), 0x45fff0, [0, 0.77, 0.3]);
-        add(ring(0.22, 0.022, Math.PI), 0xff4fd8, [0, 0.24, 0.236], [0, 0, Math.PI]);
-        add(round(0.04, 0.6, 0.02, 0.01), 0x45fff0, [0, -0.14, 0.237]);
-        for (const side of limb.arms) side(round(0.03, 0.8, 0.03, 0.01), 0xff4fd8, [0.13, -0.42, 0]);
-        for (const side of limb.legs) side(round(0.03, 0.9, 0.03, 0.01), 0x45fff0, [0.15, -0.55, 0]);
-      },
-    },
     {
       id: "ajolote",
       n: "Ajolote",
@@ -166,11 +220,13 @@ const SKINS = (() => {
         add(ball(0.055, 8), 0xff4fd8, [0, 1.33, 0]);
       },
     },
+    horns,
   ];
 
   /* ---------- montaje ---------- */
   const originals = []; // grupos con las piezas de la protagonista
   let worn = [], // mallas del personaje puesto
+    tail = null, // cola que se balancea, si el personaje tiene
     current = "orig",
     ready = false;
 
@@ -220,6 +276,16 @@ const SKINS = (() => {
         holder.add(m);
         out.push(m);
       }
+    if (skin.tail) {
+      const parts = collector();
+      skin.tail(parts.add);
+      tail = SHAPES.mesh(parts.parts, false);
+      tail.name = "skin";
+      tail.userData.custom = true;
+      tail.position.set(0, -0.58, -0.22);
+      rig.add(tail);
+      out.push(tail);
+    }
     return out;
   }
 
@@ -240,6 +306,7 @@ const SKINS = (() => {
       m.geometry.dispose();
     }
     worn = [];
+    tail = null;
     const own = skin.id === "orig";
     for (const g of originals) g.visible = own;
     // un modelo de Blender en la ranura "jugador" sustituye solo a la protagonista
@@ -320,6 +387,16 @@ const SKINS = (() => {
     const out = baseBuild.apply(this, arguments);
     use(saved(), true);
     return out;
+  };
+
+  // la cola se mece sola; más rápido al caminar
+  const baseUpdate = update;
+  update = function () {
+    baseUpdate.apply(this, arguments);
+    if (!tail) return;
+    const moving = PS.mv && !inCar;
+    tail.rotation.y = Math.sin(tm * (moving ? 7 : 2.2)) * (moving ? 0.28 : 0.16);
+    tail.rotation.x = Math.sin(tm * 1.7) * 0.07 + (PS.gr || inCar ? 0 : 0.35);
   };
 
   return {
