@@ -7,14 +7,19 @@ const NITRO = (() => {
     REGEN_UP = 8, // con la mejora "Nitro mejorado"
     DELAY = 1, // segundos sin usarlo antes de que empiece a recargar
     MIN = 6, // no arranca con una gota
-    KICK = 2.6; // tirón al activarlo (m/s)
+    KICK = 2.6, // tirón al activarlo (m/s)
+    SURGE = 0.6, // segundos de empuje extra tras encenderlo
+    PUSH = 11, // aceleración extra al encender (m/s²), decae hasta cero
+    REARM = 1.2; // pulsar a golpecitos no regala tirones
 
   let active = false,
     spent = false, // se vació con el botón apretado: hay que soltarlo
     wait = 0,
     puffT = 0,
     flames = null,
-    host = null;
+    host = null,
+    surge = 0,
+    rearm = 0;
 
   /* wants: el jugador lo está pidiendo. Devuelve si este fotograma empuja. */
   function step(wants, dt) {
@@ -77,6 +82,7 @@ const NITRO = (() => {
   function off() {
     if (flames && flames.parent) flames.parent.remove(flames);
     host = null;
+    surge = 0;
     document.body.classList.remove("nitro");
     active = false;
   }
@@ -84,7 +90,10 @@ const NITRO = (() => {
   /* efectos del fotograma. vehicle: coche, moto o lancha del jugador */
   function effects(vehicle, on, dt, boat) {
     if (!on) {
-      if (active) off();
+      if (active) {
+        noise(0.28, 2600, 0.05, "highpass"); // soplido al soltarlo
+        off();
+      }
       return;
     }
     if (!active) {
@@ -92,21 +101,40 @@ const NITRO = (() => {
       const fx = Math.sin(vehicle.h),
         fz = Math.cos(vehicle.h),
         vf = vehicle.vx * fx + vehicle.vz * fz;
-      if (!boat && vf > 1 && vf < vehicle.mx + 5) {
-        vehicle.vx += fx * KICK;
-        vehicle.vz += fz * KICK;
+      if (!boat && rearm <= 0) {
+        surge = SURGE;
+        if (vf > 1 && vf < vehicle.mx + 5) {
+          vehicle.vx += fx * KICK;
+          vehicle.vz += fz * KICK;
+        }
+        tone(130, 42, 0.32, "sawtooth", 0.07); // golpe grave del encendido
+        tone(240, 700, 0.55, "triangle", 0.035); // y la turbina subiendo
       }
+      rearm = REARM;
       noise(0.45, 700, 0.2, "bandpass", 1.2, 3200);
-      shake = Math.max(shake, 0.18);
-      HUD.vibrate(25);
+      shake = Math.max(shake, surge > 0 ? 0.3 : 0.12);
+      HUD.vibrate(surge > 0 ? 35 : 15);
       document.body.classList.add("nitro");
     }
     active = true;
     if (!boat) {
       if (host !== vehicle) mount(vehicle);
+      let flare = 0;
+      if (surge > 0) {
+        flare = surge / SURGE;
+        surge -= dt;
+        // empuje decreciente: se nota el arranque sin subir la velocidad máxima
+        const fx = Math.sin(vehicle.h),
+          fz = Math.cos(vehicle.h),
+          vf = vehicle.vx * fx + vehicle.vz * fz;
+        if (carH(vehicle) <= 0.25 && vf > 1 && vf < vehicle.mx + 7.5) {
+          const dv = Math.min(PUSH * flare * dt, vehicle.mx + 7.5 - vf);
+          vehicle.vx += fx * dv;
+          vehicle.vz += fz * dv;
+        }
+      }
       const flick = 0.85 + Math.random() * 0.35;
-      flames.scale.z = 1;
-      for (const jet of flames.children) jet.scale.set(1, 1, flick);
+      for (const jet of flames.children) jet.scale.set(1 + flare * 0.7, 1 + flare * 0.7, flick + flare * 1.3);
     }
     puffT -= dt;
     if (puffT <= 0) {
@@ -155,6 +183,7 @@ const NITRO = (() => {
   const baseUpdate = update;
   update = function (dt, rdt) {
     baseUpdate(dt, rdt);
+    if (!active && rearm > 0) rearm -= dt;
     if (active && ((!inCar && !inBoat) || hp <= 0)) off();
     if (host && host !== inCar) off();
     hud();

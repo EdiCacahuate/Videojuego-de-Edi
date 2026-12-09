@@ -6240,10 +6240,12 @@ function drive(c, thr, st, hb, dt, idle) {
   const cap = c.nit ? c.mx + 7.5 : c.mx + (wheelie ? 2.5 : 0),
     braking = !!a && ((a > 0 && vf < -1) || (a < 0 && vf > 1));
   c.brkK = braking ? Math.min(1, (c.brkK || 0) + dt * (me ? 5 : 12)) : 0;
+  // al jugador cada vehículo le pesa distinto: la furgoneta necesita más distancia
+  const bite = me ? 0.85 / (1 + Math.max(0, c.m - 1) * 0.3) : 1;
   if (braking)
     vf -=
       Math.sign(vf) *
-      Math.min(Math.abs(vf), c.brk * (0.45 + 0.55 * c.brkK) * Math.abs(a) * dt);
+      Math.min(Math.abs(vf), c.brk * bite * (0.45 + 0.55 * c.brkK) * Math.abs(a) * dt);
   else if (a > 0) {
     // curva progresiva: arranque contenido, empuje pleno a media marcha y cada vez menos cerca de la punta
     if (vf > cap) vf -= (vf - cap) * Math.min(1, 1.1 * dt);
@@ -6427,8 +6429,22 @@ function carWorld(c) {
       p.z += q.z - oz;
       const vn = c.vx * n.x + c.vz * n.z;
       if (vn < 0) {
-        c.vx -= 1.4 * vn * n.x;
-        c.vz -= 1.4 * vn * n.z;
+        let bounce = 1.4;
+        if (c === inCar) {
+          // 0 = roce de costado, 1 = de frente
+          const head = Math.min(1, -vn / (Math.hypot(c.vx, c.vz) || 1));
+          bounce = 1.04 + 0.36 * head;
+          const side = n.x * fz - n.z * fx; // hacia qué lado hay salida
+          if (-vn > 1.5) {
+            // el golpe en una esquina gira el coche y lo saca del muro
+            c.h += clamp(o * side * Math.min(-vn, 12) * 0.006, -0.09, 0.09);
+            if (head < 0.5) sparks(q.x - n.x * rad, q.z - n.z * rad, 4);
+          }
+          // acelerando en diagonal contra un muro, el morro se va acomodando para no atorarse
+          if (-vn > 0.05 && head < 0.85 && o * (c.vf || 0) > 0) c.h += Math.sign(o * side) * 0.016;
+        }
+        c.vx -= bounce * vn * n.x;
+        c.vz -= bounce * vn * n.z;
         if (-vn > 5) {
           crash(c, -vn, q.x, q.z);
           if (-vn > 10 && !stuntSafe(c) && !(c.cop && c !== inCar))

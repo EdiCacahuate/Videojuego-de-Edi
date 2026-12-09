@@ -213,6 +213,16 @@ const STUNTS = (() => {
         car.touch = null;
       }
       air.time += dt;
+      if (air.time > 0.5) {
+        // en vivo: cuánto llevas volando y si el morro va derecho para caer
+        const deg = car.spun ? Math.round(Math.abs(car.spin) * 5.7296) * 10 : 0,
+          off = Math.abs(wrap(car.spin || 0));
+        say(
+          "En el aire " + air.time.toFixed(1) + " s" + (deg >= 90 ? " · " + deg + "°" : ""),
+          off < 0.3 ? "#7dff8a" : off < 0.7 ? "#ffd33d" : "#ff8c6a",
+          0.25,
+        );
+      }
     } else if (air && carH(car) <= 0.01) {
       const meters = Math.hypot(p.x - air.x, p.z - air.z),
         touch = car.touch || { turns: 0, off: misalign(car, car.spin || 0) };
