@@ -36,6 +36,8 @@
 | `www/js/ui/editor.js` | Editor de controles |
 | `www/js/ui/settings.js` | Pestañas de Ajustes, sensibilidad, tocar para disparar |
 | `www/js/engine/shapes.js` | Formas redondeadas unidas en una sola malla |
+| `www/js/world/moves.js` | Movimiento a pie: inercia y saltos encadenados |
+| `www/js/world/handling.js` | Turbo por derrape y caballito |
 | `www/js/ai/police_air.js` | Helicópteros policiales |
 | `www/js/ui/skins.js` | Selección de personaje |
 | `www/js/ui/phrases.js` | Frases de las acciones y textos táctiles |
@@ -97,7 +99,7 @@ Son scripts clásicos (sin bundler) que comparten el ámbito global. **El orden 
 
 ### Acrobacias (`STUNTS`, en `world/progress.js`)
 
-Es el único sitio que paga saltos, giros y derrapes de coche y moto (el núcleo solo mueve el vehículo; la lancha conserva sus premios).
+Es el único sitio que paga saltos, giros y derrapes de coche y moto (el núcleo solo mueve el vehículo; la lancha conserva sus premios). Otros sistemas pagan a través de `STUNTS.trick`.
 
 - Salto: cuenta con más de 8 m y 0.4 s en el aire, o con un giro completo. Dinero y nitro crecen con tiempo, distancia y giros; despegar derrapando suma.
 - Aterrizaje: según lo torcido que cae, limpio (×1.4), normal o fallido (sin premio). Un choque fuerte en los 0.45 s siguientes también lo estropea.
@@ -216,6 +218,18 @@ de la ciudad (`CITY.benches`, apartadas de los peatones mientras se usan) y del 
 - En táctil, todo `msg`, `flt`, `banner` y pista pasa por `PHRASES.buttons`: no queda ninguna tecla a la vista.
 - Frases alternas: tabla `EXACT` (texto completo) y `PREFIX` (texto seguido de una cifra).
 - Evita adjetivos con género: hay personajes hombres, mujeres y un androide.
+
+## Movimiento a pie (`world/moves.js`)
+- `MOVES.cfg` concentra velocidades, ventanas y fuerzas: se ajusta ahí, no en `core.js`.
+- `footUpdate` llama `steer` (inercia, derrape al invertir), `jump` pide `takeoff` y `land` avisa con `landed`.
+- Saltos: corto si se suelta pronto; doble y triple al saltar dentro de `window` tras caer; voltereta lateral al saltar
+  mientras se frena para cambiar de sentido; patada en la pared.
+- Los saltos corriendo avanzan menos que antes (unos 8 m): al diseñar huecos, no pases de ahí sin pedir triple.
+
+## Derrape y caballito (`world/handling.js`)
+- `drive()` pregunta `KART.drift(...)`; derrapando no se pierde velocidad ni se gana por encima de la punta.
+- Turbo: tres niveles según la carga (`cfg.levels`); usa `car.boostT`, no gasta nitro.
+- Caballito: solo motos, tecla `KeyV` o botón `bwheel`. Paga por `STUNTS.trick`.
 
 ## Calidad gráfica
 - Todo parámetro que cambie según el equipo vive en `QUALITY.PROFILES`. No uses `STY.q` en código nuevo.

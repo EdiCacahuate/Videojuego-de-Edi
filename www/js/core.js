@@ -5860,10 +5860,10 @@ function motoUpdate(t) {
       : !e && !o.ai && o.sp < 1
         ? 0.14
         : o.y < 0.3 && o.sp > 1.5
-          ? clamp(-a * o.sp * 0.026, -0.55, 0.55)
+          ? clamp(-a * o.sp * 0.044, -0.72, 0.72)
           : 0;
     if (
-      ((o.lean = (o.lean || 0) + (s - (o.lean || 0)) * Math.min(1, 7 * t)),
+      ((o.lean = (o.lean || 0) + (s - (o.lean || 0)) * Math.min(1, 9 * t)),
       (o.body.rotation.z += o.lean),
       o.ejectV)
     ) {
@@ -6226,7 +6226,10 @@ function drive(c, thr, st, hb, dt, idle) {
     slip = Math.abs(vl),
     me = c === inCar;
   c.slip = slip;
-  const cap = c.nit ? c.mx + 7.5 : c.mx,
+  // derrape con turbo (world/handling.js): solo el vehículo del jugador
+  const drifting = me && KART.drift(c, st, hb, vf, air, dt),
+    wheelie = c.moto && c.wh > 0.6;
+  const cap = c.nit ? c.mx + 7.5 : c.mx + (wheelie ? 2.5 : 0),
     braking = !!a && ((a > 0 && vf < -1) || (a < 0 && vf > 1));
   c.brkK = braking ? Math.min(1, (c.brkK || 0) + dt * (me ? 5 : 12)) : 0;
   if (braking)
@@ -6257,12 +6260,13 @@ function drive(c, thr, st, hb, dt, idle) {
         Math.abs(vf),
         (idle || c.dead ? 14 : c.roll + c.air * vf * vf) * dt,
       );
-  if (hb) vf -= Math.sign(vf) * Math.min(Math.abs(vf), 14 * dt);
+  if (hb) vf -= Math.sign(vf) * Math.min(Math.abs(vf), (drifting ? 1.5 : 14) * dt);
   vf = clamp(vf, -12, 60);
   // volante del jugador: entra de forma gradual, así un toque corto de tecla no descoloca el coche
   if (me) {
     const cur2 = c.stw || 0,
-      rate = Math.abs(st) > Math.abs(cur2) && st * cur2 >= 0 ? 5 : 13;
+      // la moto se acuesta antes de girar: entra y sale más suave que un coche
+      rate = Math.abs(st) > Math.abs(cur2) && st * cur2 >= 0 ? (c.moto ? 4 : 5) : c.moto ? 8 : 13;
     c.stw = cur2 + clamp(st - cur2, -rate * dt, rate * dt);
     st = c.stw;
   }
@@ -6271,10 +6275,18 @@ function drive(c, thr, st, hb, dt, idle) {
     a > 0 && Math.abs(st) > 0.92 && vf > c.mx * 0.8 && c.ty != "van"
       ? (c.hsT || 0) + dt
       : 0;
-  const tg = hb ? 1 : c.hsT > 0.55 ? 4.6 : 8;
+  const tg = drifting ? (c.moto ? 6 : 3.8) : hb ? 1 : c.hsT > 0.55 ? 4.6 : c.moto ? 12 : 8;
   c.grip +=
     (tg - c.grip) * Math.min(1, dt * (tg < c.grip ? (hb ? 14 : 5) : 2.2));
+  const total = Math.hypot(vf, vl);
   vl *= Math.exp(-c.grip * dt);
+  // derrapando no se pierde velocidad: lo que se va de lado vuelve hacia delante
+  if (drifting && a >= 0) {
+    vf = Math.max(vf, Math.sqrt(Math.max(0, total * total - vl * vl)));
+    const now = Math.hypot(vf, vl),
+      limit = Math.max(cap, total - 4 * dt); // tampoco se gana más allá de la punta
+    if (now > limit) ((vf *= limit / now), (vl *= limit / now));
+  }
   c.vx = fx * vf - fz * vl;
   c.vz = fz * vf + fx * vl; // velocidad separada de la orientación
   // a más velocidad el volante responde menos: curvas amplias y estables
@@ -6283,7 +6295,9 @@ function drive(c, thr, st, hb, dt, idle) {
       (hb ? 1 : 1 / (1 + Math.max(0, Math.abs(vf) - 13) * 0.032)) *
       (!hb && Math.abs(vf) < 13 ? 1.06 : 1)
     : 1;
-  c.h += st * dt * (hb ? 2.5 : 1.9) * agil * clamp(vf / 7, -1, 1);
+  // derrapando el giro queda fijado a un lado y el volante lo abre o lo cierra
+  const turn = drifting ? clamp(c.driftDir * 0.66 + st * 0.48, -1.15, 1.15) * 1.55 : st * (hb ? 2.5 : 1.9);
+  c.h += turn * dt * agil * (wheelie ? 0.45 : c.moto && !hb ? 1.12 : 1) * clamp(vf / 7, -1, 1);
   if (air) {
     // sin ruedas en el suelo el volante no cambia la trayectoria
     c.vx = keepX;
@@ -9840,24 +9854,16 @@ function dust(x, y, z, n, sp) {
 }
 function jump() {
   const p = player.position,
-    hs = Math.hypot(PS.vx, PS.vz),
-    long = PS.spr && hs > 7.4;
-  PS.vy = (long ? 12.8 : 12) * (boost > 0 ? 1.07 : 1);
-  if (long) {
-    const q = (boost > 0 ? 18 : 16.5) / hs;
-    PS.vx *= q;
-    PS.vz *= q;
-    flt("Salto largo", p.x, p.y + 3.4, p.z, "#c6ff3d");
-  }
-  useSt(long ? 20 : 12);
+    kind = MOVES.takeoff(); // normal, doble, triple o lateral (world/moves.js)
+  useSt(kind.cost);
   PS.gr = false;
   PS.coy = PS.buf = 0;
   PS.jt = tm;
-  PS.long = long;
+  PS.long = kind.big;
   PS.jumped = true;
   PS.hitJ = false;
   PS.vault = null;
-  sfxJump(long);
+  sfxJump(kind.big);
   dust(p.x, p.y, p.z, 5, 2.5);
 }
 // ---------- Agarre de borde (ledge grab) ----------
@@ -10479,6 +10485,7 @@ function land(imp) {
   }
   PS.gr = true;
   PS.landT = tm;
+  MOVES.landed();
   if (imp > 4) {
     dust(p.x, p.y, p.z, Math.min(16, (imp * 0.6) | 0), 3.5);
     sfxLand(imp);
@@ -10612,32 +10619,21 @@ function footUpdate(dt, rdt) {
     mx /= l;
     mz /= l;
   }
+  const tilt = Math.min(1, Math.hypot(f, r)); // joystick a medias = caminar
   PS.spr =
     !!(k.ShiftLeft || k.ShiftRight) &&
     l > 0 &&
     !tired &&
     (stamina > 0 || boost > 0);
   if (AIM.on) PS.spr = false;
-  let top = tired ? 3.5 : PS.spr ? 10.6 : 5.4;
-  if (boost > 0) top *= 1.22;
-  if (wade && PS.gr) top *= 0.7;
-  if (AIM.on) top = Math.min(top, 3.9);
-  if (PS.gr) {
-    const q = Math.min(1, (l > 0 ? 13 : 17) * dt);
-    PS.vx += ((l > 0 ? mx * top : 0) - PS.vx) * q;
-    PS.vz += ((l > 0 ? mz * top : 0) - PS.vz) * q;
-  } else if (l > 0) {
-    const sp = Math.max(Math.hypot(PS.vx, PS.vz), 4.6),
-      q = Math.min(1, 2.3 * dt);
-    PS.vx += (mx * sp - PS.vx) * q;
-    PS.vz += (mz * sp - PS.vz) * q;
-  }
+  MOVES.steer(dt, tilt, l > 0, mx, mz, wade);
   let hs = Math.hypot(PS.vx, PS.vz);
   PS.mv = hs > 1;
   if (PS.spr && PS.gr && hs > 6.1) useSt(17 * dt);
   PS.coy = PS.gr ? 0.13 : PS.coy - dt;
   PS.buf -= rdt;
   if (PS.buf > 0 && (PS.gr || PS.coy > 0) && !tired) jump();
+  else if (!PS.gr) MOVES.air();
   if (PS.pad) {
     const q = PS.pad;
     q.t += dt;
@@ -10681,6 +10677,7 @@ function footUpdate(dt, rdt) {
       if (vn < 0) {
         PS.vx -= vn * nn.x;
         PS.vz -= vn * nn.z;
+        if (!PS.gr) MOVES.wall(nn);
       }
     }
   }
@@ -14475,6 +14472,7 @@ function padPoll(t) {
           a[1] || (n && a[10]) || (o && a[2]) || (e && a[6]),
         ),
         padHold("KeyC", n && a[7]),
+        padHold("KeyV", o && a[4]),
         (PAD.rx || PAD.ry) && camLook(2.9 * -PAD.rx * t, 1.7 * PAD.ry * t),
         !n ||
           !a[7] ||
@@ -18796,7 +18794,7 @@ function update(t, o) {
         s = -a,
         // el botón de nitro acelera por sí solo; no entra si se está frenando
         r = NITRO.step(e && !!(k.ShiftLeft || k.ShiftRight) && n > -0.35, t);
-      if (((o.nit = r), r)) {
+      if (((o.nit = r || o.boostT > 0), o.nit)) {
         const e = Math.sin(o.h),
           n = Math.cos(o.h);
         puff(
@@ -18811,7 +18809,7 @@ function update(t, o) {
           1.4,
         );
       }
-      NITRO.effects(o, r, t);
+      NITRO.effects(o, o.nit, t);
       const i = o.stunt && carH(o) > 0.35;
       if (
         (i &&

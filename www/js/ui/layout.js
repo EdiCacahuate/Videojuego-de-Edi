@@ -18,6 +18,7 @@ const LAYOUT = (() => {
     bweapon: "Cambiar arma",
     bholster: "Guardar arma",
     breload: "Recargar",
+    bwheel: "Caballito (moto)",
   };
   const p = (side, x, y, s) => ({ side, x, y, s });
   const JOY = p("l", 80, 80, 116);
@@ -46,6 +47,7 @@ const LAYOUT = (() => {
       joy: JOY,
       bsprint: p("r", 48, 50, 72),
       bjump: p("r", 136, 42, 62),
+      bwheel: p("r", 180, 108, 56),
       bcar: p("r", 46, 140, 50),
       bmission: p("r", 120, 124, 46),
     },

@@ -22,7 +22,6 @@ const PHRASES = (() => {
     "Sin fuerzas para impulsarte": ["Te falta aire para el impulso", "Respira antes de impulsarte"],
     "Sin munición": ["¡Clic! Sin balas", "Cargador vacío"],
     "¡Bala esquivada! +$5": ["¡Pasó rozando! +$5", "¡Ni te tocó! +$5", "¡Por un pelo! +$5"],
-    "Salto largo": ["¡Qué vuelo!", "¡Salto largo!", "¡Sin tocar el piso!"],
     "¡Rampa!": ["¡A volar!", "¡Rampa!", "¡Despegue!"],
     "¡Golpe!": ["¡Pum!", "¡Zas!", "¡Toma!"],
     Reparado: ["¡Como nuevo!", "Reparado"],
