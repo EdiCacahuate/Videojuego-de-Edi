@@ -246,6 +246,12 @@ de la ciudad (`CITY.benches`, apartadas de los peatones mientras se usan) y del 
   siguen creando primero para no alterar la semilla del mundo).
 - No muevas los puntos del piloto: puño (±0.45, 1.43, 0.56), apoyapié (±0.31, 0.6, 0.12) y asiento.
 
+## Retos de Las Colinas (`world/hill_acts.js`)
+- Se añaden con `ACTS.add({...})` al construir la ciudad; `play` usa `ACTS.finish` y `ACTS.abort`.
+- `play.groove: true` deja sonando la música de manejar en vez de la de reto.
+- La ruta de La Gran Bajada es `ROUTE` (cruces de la cuadrícula); el camión la sigue y no colisiona
+  con nada: solo cuenta si alcanza a quien juega.
+
 ## Calidad gráfica
 - Todo parámetro que cambie según el equipo vive en `QUALITY.PROFILES`. No uses `STY.q` en código nuevo.
 - Jugador: `STY.pro` (`auto`, `eco`, `bal`, `high`, `max`) y `STY.fps` (0 según perfil, 30 o 60).
