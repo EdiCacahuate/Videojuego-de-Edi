@@ -5768,6 +5768,7 @@ function buildMoto(body, bm) {
   box(0.34, 0.24, 0.04, 0x9fd4ff, 0, 1.5, 0.86, body).rotation.x = -0.5;
   box(0.26, 0.18, 0.07, 0xffffcc, 0, 1.2, 0.95, body);
   box(0.24, 0.1, 0.05, 0xff2222, 0, 1.07, -1.19, body);
+  for (const m of body.children) m.userData.stock = true; // world/moto_model.js las sustituye
 }
 function motoNeon(car, c) {
   if (!car.mn) {

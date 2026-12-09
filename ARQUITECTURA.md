@@ -240,6 +240,11 @@ de la ciudad (`CITY.benches`, apartadas de los peatones mientras se usan) y del 
 - Toda geometría nueva se junta por zonas de 120 m con color por vértice; no crees un `Mesh` por objeto.
 - Todo lo sólido se registra con `addBox` (no con `boxes.push`, que se salta la rejilla de colisiones).
 
+## Modelo de la moto (`world/moto_model.js`)
+- Sustituye a `buildMoto`. Las motos creadas al cargar se cambian en `CITY.build` (las mallas de cajas se
+  siguen creando primero para no alterar la semilla del mundo).
+- No muevas los puntos del piloto: puño (±0.45, 1.43, 0.56), apoyapié (±0.31, 0.6, 0.12) y asiento.
+
 ## Calidad gráfica
 - Todo parámetro que cambie según el equipo vive en `QUALITY.PROFILES`. No uses `STY.q` en código nuevo.
 - Jugador: `STY.pro` (`auto`, `eco`, `bal`, `high`, `max`) y `STY.fps` (0 según perfil, 30 o 60).
