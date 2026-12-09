@@ -414,6 +414,13 @@ const HOSPITAL = (() => {
     build();
     return out;
   };
+  // en el mapa grande, junto a los refugios
+  const basePOIs = mapPOIs;
+  mapPOIs = function () {
+    const list = basePOIs.apply(this, arguments);
+    if (info.door && BM.f.ref) list.push({ x: DOOR.x, z: DOOR.z, k: "hosp", n: NAME, pri: 3 });
+    return list;
+  };
   const baseReset = hardReset;
   hardReset = function () {
     lastAdmit = -1e9;

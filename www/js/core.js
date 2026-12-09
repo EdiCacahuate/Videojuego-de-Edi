@@ -4348,8 +4348,19 @@ function audio() {
     return null;
   }
 }
+// tope de efectos sueltos a la vez: con choques y disparos juntos no se satura el audio
+const SFXQ = [],
+  SFXMAX = 28;
+function sfxRoom(d) {
+  const t = ac.currentTime;
+  for (let i = SFXQ.length - 1; i >= 0; i--)
+    if (SFXQ[i] <= t || SFXQ[i] > t + 8) SFXQ.splice(i, 1);
+  if (SFXQ.length >= SFXMAX) return false;
+  SFXQ.push(t + d);
+  return true;
+}
 function tone(f0, f1, d, type, v, pan) {
-  if (!audio()) return;
+  if (!audio() || !sfxRoom(d)) return;
   const o = ac.createOscillator(),
     g = ac.createGain(),
     t = ac.currentTime;
@@ -4371,7 +4382,7 @@ function panOut(p) {
   return q;
 }
 function noise(d, freq, v, type, q, f1, pan) {
-  if (!audio()) return;
+  if (!audio() || !sfxRoom(d)) return;
   const s = ac.createBufferSource(),
     f = ac.createBiquadFilter(),
     g = ac.createGain(),
@@ -16642,6 +16653,18 @@ function drawBigMap() {
       } else if ("act" == c.k)
         (f(l, u, 10 * a * r, c.medal > 2 ? "#ffd33d" : "#b26bff"),
           s("R", l, u + 0.5 * a, 11 * r, "#1b0b33"));
+      else if ("hosp" == c.k) {
+        const q = 7.5 * a * r;
+        t.fillStyle = "#fff";
+        t.fillRect(l - q, u - q, 2 * q, 2 * q);
+        t.lineWidth = 2 * a;
+        t.strokeStyle = "#0a0c14";
+        t.strokeRect(l - q, u - q, 2 * q, 2 * q);
+        t.fillStyle = "#e53935";
+        t.fillRect(l - 0.7 * q, u - 0.22 * q, 1.4 * q, 0.44 * q);
+        t.fillRect(l - 0.22 * q, u - 0.7 * q, 0.44 * q, 1.4 * q);
+        n > 2.8 * a && s(c.n, l, u + 17 * a, 10, "#fff");
+      }
       else if ("wpn" == c.k)
         (f(l, u, 8 * a * r, MCOL.wpn), s("W", l, u + 0.5 * a, 9 * r, "#fff"));
       else if ("gun" == c.k || "spray" == c.k)
