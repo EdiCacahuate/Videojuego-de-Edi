@@ -40,7 +40,7 @@ const SETTINGS = (() => {
     }
     $("cfgmute").textContent = STY.mute ? "Activar sonido" : "Silenciar todo";
     $("cfgmute").classList.toggle("sel", !!STY.mute);
-    $("musnote").textContent = MUSIC.title ? "Sonando: " + MUSIC.title : "La música cambia según lo que ocurre: paseo, interiores, retos, acción y persecución.";
+    $("musnote").textContent = MUSIC.title ? "Sonando: " + MUSIC.title : "La música cambia según lo que ocurre: paseo, al manejar, interiores, retos, acción y persecución.";
   }
   for (const [range, , key] of SLIDERS)
     $(range).addEventListener("input", (e) => {

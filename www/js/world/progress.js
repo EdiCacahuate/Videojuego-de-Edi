@@ -240,7 +240,12 @@ const STUNTS = (() => {
     }
   }
 
-  return { update, crashed, bank, touchdown, reset, info, get drift() { return drift; } };
+  /* trucos de otros módulos (caballito): misma cadena, repetición y reserva de nitro */
+  function trick(kind, name, cash, boost, x, z) {
+    award(name, cash, boost, freshness(kind, x, z), "#c6ff3d");
+  }
+
+  return { update, crashed, bank, touchdown, reset, info, trick, get drift() { return drift; } };
 })();
 
 /* ---------- vinilos ocultos ---------- */

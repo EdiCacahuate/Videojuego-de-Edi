@@ -58,7 +58,7 @@ const TOUCH = (() => {
   const joy = $("joy"),
     knob = joy.firstElementChild,
     drawer = $("tutil");
-  const ids = ["bfire", "bjump", "bsprint", "taim", "bcar", "bweapon", "bholster", "breload", "bmission"];
+  const ids = ["bfire", "bjump", "bsprint", "taim", "bcar", "bweapon", "bholster", "breload", "bmission", "bwheel"];
   const held = new Map(); // botón -> función que lo suelta
   let joyId = null;
 
@@ -199,6 +199,8 @@ const TOUCH = (() => {
         return ["swap", "ARMA"];
       case "bholster":
         return ["holster", "GUARDAR"];
+      case "bwheel":
+        return ["wheelie", "CABALLITO"];
       case "breload":
         return ["reload", "RECARGAR"];
       case "bjump":
@@ -237,6 +239,7 @@ const TOUCH = (() => {
     document.body.dataset.mode = mode;
     const show = {
       bjump: mode !== "seat",
+      bwheel: mode === "moto",
       bsprint: mode !== "seat",
       bfire: group === "armed",
       taim: group === "armed",

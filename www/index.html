@@ -50,7 +50,7 @@
 <div id="arc"></div>
 <div id="saving"><i data-icon="save"></i></div>
 
-<div class="hud" id="help"><span id="keys"><kbd>WASD</kbd> mover/conducir · <kbd>Shift</kbd> sprint/nitro · <kbd>Espacio</kbd> saltar / freno de mano · junto a un borde te cuelgas: <kbd>Espacio</kbd>/adelante trepa, atrás suelta<br><kbd>Shift</kbd> nado rápido/turbo · <kbd>Espacio</kbd> en lancha o moto acuática: saltar (rápido) o frenar (lento) · en el aire: <kbd>A</kbd><kbd>D</kbd> giro, <kbd>W</kbd><kbd>S</kbd> mortal, <kbd>Shift</kbd> superman<br><kbd>0</kbd> manos · <kbd>1</kbd>-<kbd>6</kbd> sacar arma · mantén <kbd>Clic der.</kbd>/<kbd>K</kbd> apuntar · <kbd>Clic</kbd>/<kbd>C</kbd> disparar · <kbd>L</kbd> recargar · <kbd>F</kbd> subir/bajar · <kbd>G</kbd> misión/tienda/usar<br>arrastra para orbitar · <kbd>Q</kbd><kbd>E</kbd> girar · <kbd>R</kbd><kbd>X</kbd> subir/bajar cámara · rueda o pellizco: zoom · <kbd>Z</kbd> centrar<br><kbd>Tab</kbd> mapa · <kbd>O</kbd> ajustes · <kbd>B</kbd> calidad · <kbd>T</kbd> clima · <kbd>N</kbd> hora · <kbd>M</kbd> sonido · <kbd>H</kbd> ayuda<br>empuja una puerta de neón (o <kbd>F</kbd>) para entrar · empuja una escalera o ducto para trepar · paneles = jump pad<br><kbd>F</kbd> pilotar · <kbd>Espacio</kbd> subir · <kbd>Shift</kbd> bajar · salta y mantén <kbd>Espacio</kbd>; <kbd>Shift</kbd> planea · en rampas: <kbd>A</kbd><kbd>D</kbd> giran el coche (solo aparecen al conducir)<br>compatible con mando tipo Xbox: controles en Ajustes<br></span><span id="tip"></span></div>
+<div class="hud" id="help"><span id="keys"><kbd>WASD</kbd> mover/conducir · <kbd>Shift</kbd> sprint/nitro · <kbd>Espacio</kbd> saltar / freno de mano · junto a un borde te cuelgas: <kbd>Espacio</kbd>/adelante trepa, atrás suelta<br><kbd>Shift</kbd> nado rápido/turbo · <kbd>Espacio</kbd> en lancha o moto acuática: saltar (rápido) o frenar (lento) · en el aire: <kbd>A</kbd><kbd>D</kbd> giro, <kbd>W</kbd><kbd>S</kbd> mortal, <kbd>Shift</kbd> superman<br><kbd>0</kbd> manos · <kbd>1</kbd>-<kbd>6</kbd> sacar arma · mantén <kbd>Clic der.</kbd>/<kbd>K</kbd> apuntar · <kbd>Clic</kbd>/<kbd>C</kbd> disparar · <kbd>L</kbd> recargar · <kbd>F</kbd> subir/bajar · <kbd>V</kbd> caballito en moto · <kbd>G</kbd> misión/tienda/usar<br>arrastra para orbitar · <kbd>Q</kbd><kbd>E</kbd> girar · <kbd>R</kbd><kbd>X</kbd> subir/bajar cámara · rueda o pellizco: zoom · <kbd>Z</kbd> centrar<br><kbd>Tab</kbd> mapa · <kbd>O</kbd> ajustes · <kbd>B</kbd> calidad · <kbd>T</kbd> clima · <kbd>N</kbd> hora · <kbd>M</kbd> sonido · <kbd>H</kbd> ayuda<br>empuja una puerta de neón (o <kbd>F</kbd>) para entrar · empuja una escalera o ducto para trepar · paneles = jump pad<br><kbd>F</kbd> pilotar · <kbd>Espacio</kbd> subir · <kbd>Shift</kbd> bajar · salta y mantén <kbd>Espacio</kbd>; <kbd>Shift</kbd> planea · en rampas: <kbd>A</kbd><kbd>D</kbd> giran el coche (solo aparecen al conducir)<br>compatible con mando tipo Xbox: controles en Ajustes<br></span><span id="tip"></span></div>
 <div class="hud" id="spd"><div id="spn">0</div><div class="lb">KM/H</div><div id="tach"></div><div class="spr"><span id="spg"></span><span id="spi"></span></div></div>
 <div id="bigmap"><canvas id="bmc"></canvas>
 <div id="bmtop" class="mp"><b>Mapa en pausa</b><button data-m="in" title="Acercar" aria-label="Acercar"><i data-icon="plus"></i></button><button data-m="out" title="Alejar" aria-label="Alejar"><i data-icon="minus"></i></button><button data-m="me">Centrar</button><button data-m="all">Ver todo</button><button data-m="clear">Quitar destino</button><button data-m="close"><i data-icon="close"></i>Cerrar</button></div>
@@ -128,6 +128,7 @@
     <button id="mresume"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg><span>Reanudar</span></button>
     <button id="mcontinue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h7l2 3h9v11H3zM9 11v6l6-3z"/></svg><span>Continuar<small id="minfo"></small></span></button>
     <button id="mnew"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z"/></svg><span>Nueva partida</span></button>
+    <button id="mchar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM4 21c0-5 3.5-8 8-8s8 3 8 8z"/></svg><span>Personaje</span></button>
     <button id="msettings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h10v3H3zm14 0h4v3h-4zM15 4h3v7h-3zM3 15h4v3H3zm8 0h10v3H11zM7 13h3v7H7z"/></svg><span>Ajustes</span></button>
     <p id="mload">Encendiendo la ciudad…</p>
     <p id="mnote" role="status"></p>
@@ -147,6 +148,7 @@
   <div id="joy"><i></i></div>
   <div id="tb">
     <button data-h="KeyC" id="bfire"><i data-icon="fire"></i><span>FUEGO</span></button>
+    <button data-h="KeyV" id="bwheel"><i data-icon="wheelie"></i><span>CABALLITO</span></button>
     <button data-a="jump" id="bjump"><i data-icon="jump"></i><span>SALTO</span></button>
     <button data-h="ShiftLeft" id="bsprint"><i data-icon="sprint"></i><span>SPRINT</span></button>
     <button data-a="aim" id="taim"><i data-icon="aim"></i><span>APUNTAR</span></button>
@@ -194,6 +196,7 @@
 <script src="js/state.js"></script>
 <script src="js/core.js"></script>
 <script src="js/audio/mixer.js"></script>
+<script src="js/audio/instruments.js"></script>
 <script src="js/audio/music.js"></script>
 <script src="js/audio/ambience.js"></script>
 <script src="js/save.js"></script>
@@ -214,6 +217,7 @@
 <script src="js/world/progress.js"></script>
 <script src="js/world/nitro.js"></script>
 <script src="js/engine/figures.js"></script>
+<script src="js/engine/shapes.js"></script>
 <script src="js/world/nature.js"></script>
 <script src="js/world/riders.js"></script>
 <script src="js/world/solids.js"></script>
@@ -224,10 +228,19 @@
 <script src="js/world/wheel.js"></script>
 <script src="js/world/beach.js"></script>
 <script src="js/world/heli.js"></script>
+<script src="js/world/bay.js"></script>
+<script src="js/world/bay_city.js"></script>
+<script src="js/world/moves.js"></script>
+<script src="js/world/handling.js"></script>
+<script src="js/world/moto_model.js"></script>
+<script src="js/world/hill_acts.js"></script>
+<script src="js/ai/police_air.js"></script>
+<script src="js/ui/skins.js"></script>
 <script src="js/ui/menu_scene.js"></script>
 <script src="js/ui/layout.js"></script>
 <script src="js/ui/hud.js"></script>
 <script src="js/touch.js"></script>
+<script src="js/ui/phrases.js"></script>
 <script src="js/ui/editor.js"></script>
 <script src="js/ui/settings.js"></script>
 <script src="js/menu.js"></script>

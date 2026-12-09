@@ -88,6 +88,14 @@
         )
       : startNew(),
   );
+  click("mchar", () => {
+    openWard();
+    if (!WARD.on) return;
+    WARD.tab = "ropa"; // desde el menú siempre se empieza por el personaje
+    WARD.msg = "";
+    wardShow();
+    wardUI();
+  });
   click("msettings", () => openCfg());
   click("mno", cancel);
   click("myes", () => {

@@ -206,6 +206,10 @@ const BOATS = [],
   enemies = [],
   PK = [];
 let airT = 0;
+// límites del mundo: la ciudad central y, cruzando la bahía hacia x negativa, las colinas (world/bay.js)
+const MAPB = { x0: -1252, x1: 356, z: 356, west: 392 };
+const zLimit = (x) => (x < -440 ? MAPB.west : MAPB.z);
+const outMap = (x, z) => x < 600 && (x < MAPB.x0 || x > MAPB.x1 || Math.abs(z) > zLimit(x));
 // ---------- Mapa orgánico: costa, bahía, río con puentes y distritos ----------
 const E = 360,
   BR = [-210, -90, 30, 90, 210, -250, 270],
@@ -2602,7 +2606,8 @@ const bxs = (t, o) =>
 function pushN(p, r, y = 0, wet = false) {
   let nx = 0,
     nz = 0;
-  const LIM = wet ? 440 : 356;
+  const LIM = wet ? 440 : MAPB.x1,
+    LIMZ = wet ? 440 : zLimit(p.x);
   for (const b of bxs(p.x, p.z)) {
     if (
       b.h <= y + STEP ||
@@ -2649,16 +2654,16 @@ function pushN(p, r, y = 0, wet = false) {
       p.x = LIM;
       nx -= 1;
     }
-    if (p.x < -LIM) {
-      p.x = -LIM;
+    if (p.x < MAPB.x0) {
+      p.x = MAPB.x0;
       nx += 1;
     }
-    if (p.z > LIM) {
-      p.z = LIM;
+    if (p.z > LIMZ) {
+      p.z = LIMZ;
       nz -= 1;
     }
-    if (p.z < -LIM) {
-      p.z = -LIM;
+    if (p.z < -LIMZ) {
+      p.z = -LIMZ;
       nz += 1;
     }
   }
@@ -2668,7 +2673,7 @@ function pushN(p, r, y = 0, wet = false) {
 buildBG();
 const pushOut = (t, o, e) => !!pushN(t, o, e),
   overlaps = (t, o, e, n) =>
-    (t < 600 && (Math.abs(t) > 356 || Math.abs(o) > 356)) ||
+    outMap(t, o) ||
     bxs(t, o).some((a) => {
       if (
         a.h <= n + 0.35 ||
@@ -2721,7 +2726,7 @@ function rayWall(ox, oz, dx, dz, max, y0 = 2.2, y1 = y0) {
   return max;
 }
 function blocked(t, o) {
-  if (t < 600 && (Math.abs(t) > 356 || Math.abs(o) > 356 || water(t, o)))
+  if (outMap(t, o) || (t < 600 && water(t, o)))
     return !0;
   for (const e of bxs(t, o))
     if (
@@ -3275,14 +3280,16 @@ const BWP = [],
     for (let t = 0; t < c; t++) {
       const o = e + ((a - e) * t) / c,
         i = n + ((r - n) * t) / c,
-        l = addBox(o - 2.5, o + 2.5, i - 2.5, i + 2.5, 1.7);
+        gap = o < -300 && Math.abs(i) < 322, // paso abierto hacia Las Colinas
+        l = gap ? {} : addBox(o - 2.5, o + 2.5, i - 2.5, i + 2.5, 1.7);
       ((l.wet = !0), (l.nograb = !0), (l.rock = !0));
+      // las rocas del paso se hunden en vez de quitarse: así la ciudad se genera igual que antes
       for (let t = 0; t < 2; t++)
         s.push([
           o + 2.6 * R_(),
           i + 2.6 * R_(),
           1.5 + 1.7 * Math.random(),
-          WY + 0.7 * Math.random() + (t ? -0.2 : 0.5),
+          WY + 0.7 * Math.random() + (t ? -0.2 : 0.5) - (gap ? 40 : 0),
         ]);
     }
   }
@@ -4219,7 +4226,7 @@ for (let t = 0; t < 280; t++) {
 let si = 0;
 function skid(x, z, h) {
   const m = SK[(si = (si + 1) % SK.length)];
-  m.position.set(x, 0.1, z);
+  m.position.set(x, spanAt(x, z) + 0.1, z);
   m.rotation.y = h;
   m.visible = true;
 }
@@ -5761,6 +5768,7 @@ function buildMoto(body, bm) {
   box(0.34, 0.24, 0.04, 0x9fd4ff, 0, 1.5, 0.86, body).rotation.x = -0.5;
   box(0.26, 0.18, 0.07, 0xffffcc, 0, 1.2, 0.95, body);
   box(0.24, 0.1, 0.05, 0xff2222, 0, 1.07, -1.19, body);
+  for (const m of body.children) m.userData.stock = true; // world/moto_model.js las sustituye
 }
 function motoNeon(car, c) {
   if (!car.mn) {
@@ -5860,10 +5868,10 @@ function motoUpdate(t) {
       : !e && !o.ai && o.sp < 1
         ? 0.14
         : o.y < 0.3 && o.sp > 1.5
-          ? clamp(-a * o.sp * 0.026, -0.55, 0.55)
+          ? clamp(-a * o.sp * 0.044, -0.72, 0.72)
           : 0;
     if (
-      ((o.lean = (o.lean || 0) + (s - (o.lean || 0)) * Math.min(1, 7 * t)),
+      ((o.lean = (o.lean || 0) + (s - (o.lean || 0)) * Math.min(1, 9 * t)),
       (o.body.rotation.z += o.lean),
       o.ejectV)
     ) {
@@ -6226,7 +6234,10 @@ function drive(c, thr, st, hb, dt, idle) {
     slip = Math.abs(vl),
     me = c === inCar;
   c.slip = slip;
-  const cap = c.nit ? c.mx + 7.5 : c.mx,
+  // derrape con turbo (world/handling.js): solo el vehículo del jugador
+  const drifting = me && KART.drift(c, st, hb, vf, air, dt),
+    wheelie = c.moto && c.wh > 0.6;
+  const cap = c.nit ? c.mx + 7.5 : c.mx + (wheelie ? 2.5 : 0),
     braking = !!a && ((a > 0 && vf < -1) || (a < 0 && vf > 1));
   c.brkK = braking ? Math.min(1, (c.brkK || 0) + dt * (me ? 5 : 12)) : 0;
   if (braking)
@@ -6257,12 +6268,13 @@ function drive(c, thr, st, hb, dt, idle) {
         Math.abs(vf),
         (idle || c.dead ? 14 : c.roll + c.air * vf * vf) * dt,
       );
-  if (hb) vf -= Math.sign(vf) * Math.min(Math.abs(vf), 14 * dt);
+  if (hb) vf -= Math.sign(vf) * Math.min(Math.abs(vf), (drifting ? 1.5 : 14) * dt);
   vf = clamp(vf, -12, 60);
   // volante del jugador: entra de forma gradual, así un toque corto de tecla no descoloca el coche
   if (me) {
     const cur2 = c.stw || 0,
-      rate = Math.abs(st) > Math.abs(cur2) && st * cur2 >= 0 ? 5 : 13;
+      // la moto se acuesta antes de girar: entra y sale más suave que un coche
+      rate = Math.abs(st) > Math.abs(cur2) && st * cur2 >= 0 ? (c.moto ? 4 : 5) : c.moto ? 8 : 13;
     c.stw = cur2 + clamp(st - cur2, -rate * dt, rate * dt);
     st = c.stw;
   }
@@ -6271,10 +6283,18 @@ function drive(c, thr, st, hb, dt, idle) {
     a > 0 && Math.abs(st) > 0.92 && vf > c.mx * 0.8 && c.ty != "van"
       ? (c.hsT || 0) + dt
       : 0;
-  const tg = hb ? 1 : c.hsT > 0.55 ? 4.6 : 8;
+  const tg = drifting ? (c.moto ? 6 : 3.8) : hb ? 1 : c.hsT > 0.55 ? 4.6 : c.moto ? 12 : 8;
   c.grip +=
     (tg - c.grip) * Math.min(1, dt * (tg < c.grip ? (hb ? 14 : 5) : 2.2));
+  const total = Math.hypot(vf, vl);
   vl *= Math.exp(-c.grip * dt);
+  // derrapando no se pierde velocidad: lo que se va de lado vuelve hacia delante
+  if (drifting && a >= 0) {
+    vf = Math.max(vf, Math.sqrt(Math.max(0, total * total - vl * vl)));
+    const now = Math.hypot(vf, vl),
+      limit = Math.max(cap, total - 4 * dt); // tampoco se gana más allá de la punta
+    if (now > limit) ((vf *= limit / now), (vl *= limit / now));
+  }
   c.vx = fx * vf - fz * vl;
   c.vz = fz * vf + fx * vl; // velocidad separada de la orientación
   // a más velocidad el volante responde menos: curvas amplias y estables
@@ -6283,7 +6303,9 @@ function drive(c, thr, st, hb, dt, idle) {
       (hb ? 1 : 1 / (1 + Math.max(0, Math.abs(vf) - 13) * 0.032)) *
       (!hb && Math.abs(vf) < 13 ? 1.06 : 1)
     : 1;
-  c.h += st * dt * (hb ? 2.5 : 1.9) * agil * clamp(vf / 7, -1, 1);
+  // derrapando el giro queda fijado a un lado y el volante lo abre o lo cierra
+  const turn = drifting ? clamp(c.driftDir * 0.66 + st * 0.48, -1.15, 1.15) * 1.55 : st * (hb ? 2.5 : 1.9);
+  c.h += turn * dt * agil * (wheelie ? 0.45 : c.moto && !hb ? 1.12 : 1) * clamp(vf / 7, -1, 1);
   if (air) {
     // sin ruedas en el suelo el volante no cambia la trayectoria
     c.vx = keepX;
@@ -6649,7 +6671,7 @@ function mkBoat(ty, x, z, h, o) {
 }
 // ¿cabe el casco aquí? comprueba proa, popa y costados contra la máscara de agua, la rampa de playa y los pilotes
 function boatPt(x, z) {
-  if (Math.abs(x) > 440 || Math.abs(z) > 440 || !waterWV(x, z)) return false;
+  if (x > 440 || x < MAPB.x0 || Math.abs(z) > 440 || !waterWV(x, z)) return false;
   const q = slopeAt(x, z);
   if (q !== null && q > -0.9) return false;
   for (const b of bxs(x, z))
@@ -8435,7 +8457,7 @@ function roadblock(P) {
   const vx = inCar ? inCar.vx : 0,
     vz = inCar ? inCar.vz : 0,
     l = Math.hypot(vx, vz) || 1;
-  let x = clamp(P.x + (vx / l) * 75, -250, 250),
+  let x = clamp(P.x + (vx / l) * 75, MAPB.x0 + 40, 250),
     z = clamp(P.z + (vz / l) * 75, -250, 250);
   let best = null,
     bd = 1e9;
@@ -9673,7 +9695,7 @@ function useSt(n) {
     const P = pp();
     flt("¡Fatiga!", P.x, (P.y || 0) + 3.6, P.z, "#ff9a3d");
     sfxPant();
-    if (PS.swim) msg("¡Cansada! Nada despacio o flota para recuperarte", 2600);
+    if (PS.swim) msg("¡Sin aliento! Nada despacio o flota para recuperarte", 2600);
   }
 }
 function stUpdate(dt, rdt) {
@@ -9840,24 +9862,16 @@ function dust(x, y, z, n, sp) {
 }
 function jump() {
   const p = player.position,
-    hs = Math.hypot(PS.vx, PS.vz),
-    long = PS.spr && hs > 7.4;
-  PS.vy = (long ? 12.8 : 12) * (boost > 0 ? 1.07 : 1);
-  if (long) {
-    const q = (boost > 0 ? 18 : 16.5) / hs;
-    PS.vx *= q;
-    PS.vz *= q;
-    flt("Salto largo", p.x, p.y + 3.4, p.z, "#c6ff3d");
-  }
-  useSt(long ? 20 : 12);
+    kind = MOVES.takeoff(); // normal, doble, triple o lateral (world/moves.js)
+  useSt(kind.cost);
   PS.gr = false;
   PS.coy = PS.buf = 0;
   PS.jt = tm;
-  PS.long = long;
+  PS.long = kind.big;
   PS.jumped = true;
   PS.hitJ = false;
   PS.vault = null;
-  sfxJump(long);
+  sfxJump(kind.big);
   dust(p.x, p.y, p.z, 5, 2.5);
 }
 // ---------- Agarre de borde (ledge grab) ----------
@@ -9966,8 +9980,8 @@ function startHang(t) {
       ((CDW.hangTip = tm),
       msg(
         document.body.classList.contains("tc")
-          ? "Colgada · SALTO o adelante: trepar · atrás: soltar"
-          : "Colgada · Espacio o W: trepar · S: soltarte",
+          ? "En el borde · SALTO o adelante: trepar · atrás: soltar"
+          : "En el borde · Espacio o W: trepar · S: soltarte",
         2400,
       )));
 }
@@ -10479,6 +10493,7 @@ function land(imp) {
   }
   PS.gr = true;
   PS.landT = tm;
+  MOVES.landed();
   if (imp > 4) {
     dust(p.x, p.y, p.z, Math.min(16, (imp * 0.6) | 0), 3.5);
     sfxLand(imp);
@@ -10612,32 +10627,21 @@ function footUpdate(dt, rdt) {
     mx /= l;
     mz /= l;
   }
+  const tilt = Math.min(1, Math.hypot(f, r)); // joystick a medias = caminar
   PS.spr =
     !!(k.ShiftLeft || k.ShiftRight) &&
     l > 0 &&
     !tired &&
     (stamina > 0 || boost > 0);
   if (AIM.on) PS.spr = false;
-  let top = tired ? 3.5 : PS.spr ? 10.6 : 5.4;
-  if (boost > 0) top *= 1.22;
-  if (wade && PS.gr) top *= 0.7;
-  if (AIM.on) top = Math.min(top, 3.9);
-  if (PS.gr) {
-    const q = Math.min(1, (l > 0 ? 13 : 17) * dt);
-    PS.vx += ((l > 0 ? mx * top : 0) - PS.vx) * q;
-    PS.vz += ((l > 0 ? mz * top : 0) - PS.vz) * q;
-  } else if (l > 0) {
-    const sp = Math.max(Math.hypot(PS.vx, PS.vz), 4.6),
-      q = Math.min(1, 2.3 * dt);
-    PS.vx += (mx * sp - PS.vx) * q;
-    PS.vz += (mz * sp - PS.vz) * q;
-  }
+  MOVES.steer(dt, tilt, l > 0, mx, mz, wade);
   let hs = Math.hypot(PS.vx, PS.vz);
   PS.mv = hs > 1;
   if (PS.spr && PS.gr && hs > 6.1) useSt(17 * dt);
   PS.coy = PS.gr ? 0.13 : PS.coy - dt;
   PS.buf -= rdt;
   if (PS.buf > 0 && (PS.gr || PS.coy > 0) && !tired) jump();
+  else if (!PS.gr) MOVES.air();
   if (PS.pad) {
     const q = PS.pad;
     q.t += dt;
@@ -10681,6 +10685,7 @@ function footUpdate(dt, rdt) {
       if (vn < 0) {
         PS.vx -= vn * nn.x;
         PS.vz -= vn * nn.z;
+        if (!PS.gr) MOVES.wall(nn);
       }
     }
   }
@@ -13549,8 +13554,12 @@ function giveWeapon(i) {
     banner(
       WP[i].ic + " " + WP[i].n,
       armed
-        ? "Nueva arma equipada · 0 para guardarla"
-        : "Nueva arma en tu inventario · tecla " + WKEY(i) + " para sacarla",
+        ? document.body.classList.contains("tc")
+          ? "Nueva arma equipada · toca GUARDAR para esconderla"
+          : "Nueva arma equipada · 0 para guardarla"
+        : document.body.classList.contains("tc")
+          ? "Nueva arma en tu inventario · toca ARMA para sacarla"
+          : "Nueva arma en tu inventario · tecla " + WKEY(i) + " para sacarla",
       "#ff7a1f",
     );
     sfx([440, 660, 990, 1320]);
@@ -14471,6 +14480,7 @@ function padPoll(t) {
           a[1] || (n && a[10]) || (o && a[2]) || (e && a[6]),
         ),
         padHold("KeyC", n && a[7]),
+        padHold("KeyV", o && a[4]),
         (PAD.rx || PAD.ry) && camLook(2.9 * -PAD.rx * t, 1.7 * PAD.ry * t),
         !n ||
           !a[7] ||
@@ -15497,13 +15507,13 @@ const MR = 110,
   K = 160 / 220,
   mc = $("mc").getContext("2d"),
   off = document.createElement("canvas");
-((off.width = off.height = OW), (mc.imageSmoothingEnabled = !1));
+((off.width = OW + 900), (off.height = OW), (mc.imageSmoothingEnabled = !1));
 let mx0 = 0,
   my0 = 0;
 const oc = off.getContext("2d");
 ((oc.imageSmoothingEnabled = !1),
   (oc.fillStyle = "#2a66aa"),
-  oc.fillRect(0, 0, OW, OW),
+  oc.fillRect(0, 0, off.width, OW),
   oc.save(),
   oc.translate(MM + 720, MM + 720),
   oc.scale(-1, -1),
@@ -15680,22 +15690,27 @@ function zoneUpdate(t, o) {
 // rejillas de coste por modo de viaje (se calculan la primera vez que se usan)
 const NAV = { dest: null, path: null, t: 0, key: "", tx: 0, tz: 0 },
   RC = 4,
-  RN = 178,
+  RNX = 402,
+  RNZ = 196,
+  RX0 = 1252,
+  RZ0 = 392,
   RGR = {};
 function routeGrid(mode) {
   if (RGR[mode]) return RGR[mode];
-  const g = new Float32Array(RN * RN),
+  const g = new Float32Array(RNX * RNZ),
     probe = (x, z) =>
       boatPt(x, z) &&
       boatPt(x + 2, z) &&
       boatPt(x - 2, z) &&
       boatPt(x, z + 2) &&
       boatPt(x, z - 2);
-  for (let j = 0; j < RN; j++)
-    for (let i = 0; i < RN; i++) {
-      const x = (i + 0.5) * RC - 356,
-        z = (j + 0.5) * RC - 356;
+  for (let j = 0; j < RNZ; j++)
+    for (let i = 0; i < RNX; i++) {
+      const x = (i + 0.5) * RC - RX0,
+        z = (j + 0.5) * RC - RZ0;
       let c = 0;
+      // a pie no se traza cruzando la bahía a nado: se va por los puentes
+      if (mode == "foot" && x < -362 && water(x, z)) continue;
       if (mode == "boat") c = probe(x, z) ? 1 : 0;
       else if (mode == "car") {
         if (!water(x, z) && !overlaps(x, z, 1.5, 0) && !inProm(x, z, 1))
@@ -15711,29 +15726,29 @@ function routeGrid(mode) {
         if (!overlaps(x, z, 0.75, 1.9))
           c = water(x, z) && !deck ? 6 : isRoad(x, z) ? 1.05 : 1.2;
       }
-      g[j * RN + i] = c;
+      g[j * RNX + i] = c;
     }
   if (mode != "boat") {
-    const E4 = new Uint8Array(RN * RN),
+    const E4 = new Uint8Array(RNX * RNZ),
       rr = mode == "car" ? 1.5 : 0.75;
-    for (let j = 0; j < RN; j++)
-      for (let i = 0; i < RN; i++) {
-        if (!g[j * RN + i]) continue;
+    for (let j = 0; j < RNZ; j++)
+      for (let i = 0; i < RNX; i++) {
+        if (!g[j * RNX + i]) continue;
         ED.forEach(([di, dj], n) => {
           const a = i + di,
             b = j + dj;
-          if (a < 0 || b < 0 || a >= RN || b >= RN || !g[b * RN + a]) return;
+          if (a < 0 || b < 0 || a >= RNX || b >= RNZ || !g[b * RNX + a]) return;
           if (
             !segClear(
-              (i + 0.5) * RC - 356,
-              (j + 0.5) * RC - 356,
-              (a + 0.5) * RC - 356,
-              (b + 0.5) * RC - 356,
+              (i + 0.5) * RC - RX0,
+              (j + 0.5) * RC - RZ0,
+              (a + 0.5) * RC - RX0,
+              (b + 0.5) * RC - RZ0,
               rr,
               0.9,
             )
           )
-            E4[j * RN + i] |= 1 << n;
+            E4[j * RNX + i] |= 1 << n;
         });
       }
     g.edges = E4;
@@ -15763,35 +15778,35 @@ function edgeOpen(g, i, j, di, dj) {
     dj = -dj;
   }
   const n = dj === 0 ? 0 : di === 0 ? 1 : di > 0 ? 2 : 3;
-  return !(E4[j * RN + i] & (1 << n));
+  return !(E4[j * RNX + i] & (1 << n));
 }
 const rCell = (t, o) =>
-    clamp(Math.floor((o + 356) / 4), 0, RN - 1) * RN +
-    clamp(Math.floor((t + 356) / 4), 0, RN - 1),
-  rPos = (t) => [4 * ((t % RN) + 0.5) - 356, 4 * (0.5 + ((t / RN) | 0)) - 356];
+    clamp(Math.floor((o + RZ0) / 4), 0, RNZ - 1) * RNX +
+    clamp(Math.floor((t + RX0) / 4), 0, RNX - 1),
+  rPos = (t) => [4 * ((t % RNX) + 0.5) - RX0, 4 * (0.5 + ((t / RNX) | 0)) - RZ0];
 function rNear(g, c) {
   if (g[c]) return c;
-  const i = c % RN,
-    j = (c / RN) | 0;
+  const i = c % RNX,
+    j = (c / RNX) | 0;
   for (let r = 1; r < 24; r++) {
     let best = -1,
       bd = 1e9;
     for (let b = j - r; b <= j + r; b++)
       for (let a = i - r; a <= i + r; a++) {
-        if (a < 0 || b < 0 || a >= RN || b >= RN || !g[b * RN + a]) continue;
+        if (a < 0 || b < 0 || a >= RNX || b >= RNZ || !g[b * RNX + a]) continue;
         const d = (a - i) ** 2 + (b - j) ** 2;
         if (d < bd) {
           bd = d;
-          best = b * RN + a;
+          best = b * RNX + a;
         }
       }
     if (best >= 0) return best;
   }
   return -1;
 }
-const AG2 = new Float32Array(RN * RN),
-  APR = new Int32Array(RN * RN),
-  ACL = new Uint8Array(RN * RN);
+const AG2 = new Float32Array(RNX * RNZ),
+  APR = new Int32Array(RNX * RNZ),
+  ACL = new Uint8Array(RNX * RNZ);
 function findPath(mode, sx, sz, tx, tz) {
   const g = routeGrid(mode),
     s = rNear(g, rCell(sx, sz)),
@@ -15836,11 +15851,11 @@ function findPath(mode, sx, sz, tx, tz) {
       }
       return r;
     };
-  const ti = t % RN,
-    tj = (t / RN) | 0,
+  const ti = t % RNX,
+    tj = (t / RNX) | 0,
     hh = (c) => {
-      const a = Math.abs((c % RN) - ti),
-        b = Math.abs(((c / RN) | 0) - tj);
+      const a = Math.abs((c % RNX) - ti),
+        b = Math.abs(((c / RNX) | 0) - tj);
       return Math.max(a, b) + 0.414 * Math.min(a, b);
     };
   AG2[s] = 0;
@@ -15862,19 +15877,19 @@ function findPath(mode, sx, sz, tx, tz) {
       bh = ch;
       best = c;
     }
-    const i = c % RN,
-      j = (c / RN) | 0;
+    const i = c % RNX,
+      j = (c / RNX) | 0;
     for (let dj = -1; dj <= 1; dj++)
       for (let di = -1; di <= 1; di++) {
         if (!di && !dj) continue;
         const a = i + di,
           b = j + dj;
-        if (a < 0 || b < 0 || a >= RN || b >= RN) continue;
-        const q = b * RN + a;
+        if (a < 0 || b < 0 || a >= RNX || b >= RNZ) continue;
+        const q = b * RNX + a;
         if (
           !g[q] ||
           ACL[q] ||
-          (di && dj && (!g[j * RN + a] || !g[b * RN + i])) ||
+          (di && dj && (!g[j * RNX + a] || !g[b * RNX + i])) ||
           !edgeOpen(g, i, j, di, dj)
         )
           continue;
@@ -15928,8 +15943,8 @@ function navTarget() {
 }
 function setDest(x, z, label) {
   NAV.dest = {
-    x: clamp(x, -356, 356),
-    z: clamp(z, -356, 356),
+    x: clamp(x, MAPB.x0, MAPB.x1),
+    z: clamp(z, -zLimit(x), zLimit(x)),
     label: label || "Punto marcado",
   };
   NAV.path = null;
@@ -16181,14 +16196,16 @@ const BM = {
   bmc = $("bmc"),
   bx2 = bmc.getContext("2d"),
   BR2 = 400,
+  BEXT = 880, // franja extra hacia x negativa (las colinas)
   BPX = 2.4;
 function bigBase() {
   const N = (BR2 * 2 * BPX) | 0,
     cv = document.createElement("canvas");
-  cv.width = cv.height = N;
+  cv.height = N;
+  cv.width = ((BR2 * 2 + BEXT) * BPX) | 0;
   const g = cv.getContext("2d");
   g.fillStyle = "#1f5f9c";
-  g.fillRect(0, 0, N, N);
+  g.fillRect(0, 0, cv.width, N);
   g.imageSmoothingEnabled = false;
   const X = (x) => (BR2 - x) * BPX,
     R3 = (x0, z0, x1, z1, c) => {
@@ -16484,7 +16501,7 @@ function drawBigMap() {
     (t.fillStyle = "#1f5f9c"),
     t.fillRect(0, 0, o, e),
     (t.imageSmoothingEnabled = n < 1.5 * BPX),
-    t.drawImage(BM.base, bsx(BR2), bsy(BR2), 2 * BR2 * n, 2 * BR2 * n));
+    t.drawImage(BM.base, bsx(BR2), bsy(BR2), (2 * BR2 + BEXT) * n, 2 * BR2 * n));
   const s = (o, e, n, s, r) => {
       ((t.font = "bold " + s * a + 'px "Courier New",monospace'),
         (t.textAlign = "center"),
@@ -16781,9 +16798,9 @@ function bmTap(X, Y) {
   drawBigMap();
 }
 function bmClamp() {
-  const fit = Math.min(bmc.width, bmc.height) / 760;
+  const fit = Math.min(bmc.width / 1700, bmc.height / 820);
   BM.s = clamp(BM.s, fit, 9 * bdpr);
-  BM.x = clamp(BM.x, -360, 360);
+  BM.x = clamp(BM.x, MAPB.x0, 360);
   BM.z = clamp(BM.z, -360, 360);
 }
 function bmZoom(f, X, Y) {
@@ -16876,7 +16893,7 @@ const toggleMap = () => (mapOpen ? closeMap() : openMap());
           (BM.z = t.z),
           (BM.s = Math.max(BM.s, 2.6 * bdpr)),
           bmClamp());
-      } else if ("all" == o) ((BM.x = 0), (BM.z = 0), (BM.s = 0), bmClamp());
+      } else if ("all" == o) ((BM.x = (MAPB.x0 + MAPB.x1) / 2), (BM.z = 0), (BM.s = 0), bmClamp());
       else {
         if ("clear" != o) return void closeMap();
         clearDest();
@@ -18792,7 +18809,7 @@ function update(t, o) {
         s = -a,
         // el botón de nitro acelera por sí solo; no entra si se está frenando
         r = NITRO.step(e && !!(k.ShiftLeft || k.ShiftRight) && n > -0.35, t);
-      if (((o.nit = r), r)) {
+      if (((o.nit = r || o.boostT > 0), o.nit)) {
         const e = Math.sin(o.h),
           n = Math.cos(o.h);
         puff(
@@ -18807,7 +18824,7 @@ function update(t, o) {
           1.4,
         );
       }
-      NITRO.effects(o, r, t);
+      NITRO.effects(o, o.nit, t);
       const i = o.stunt && carH(o) > 0.35;
       if (
         (i &&
@@ -20591,7 +20608,12 @@ const STORY = [
             t.z,
           );
         return [
-          { k: "veh", txt: "Súbete a un coche (acércate y pulsa F)" },
+          {
+            k: "veh",
+            txt: document.body.classList.contains("tc")
+              ? "Súbete a un coche (acércate y toca SUBIR)"
+              : "Súbete a un coche (acércate y pulsa F)",
+          },
           {
             k: "go",
             x: t.x,
@@ -20661,7 +20683,9 @@ const STORY = [
             x: o.x,
             z: o.z,
             n: 5,
-            txt: "Desaloja a la banda · apunta con clic derecho, K o LT",
+            txt: document.body.classList.contains("tc")
+              ? "Desaloja a la banda · toca APUNTAR para no fallar"
+              : "Desaloja a la banda · apunta con clic derecho, K o LT",
           },
         ];
       },
@@ -21389,7 +21413,7 @@ const TUT_CPS = [
       n: "La cámara",
       go() {},
       txt: [
-        "Quédate quieta y mira alrededor: arrastra con el ratón o usa " +
+        "Sin moverte, mira alrededor: arrastra con el ratón o usa " +
           kb("Q E"),
         "Mira alrededor con el stick derecho",
         "Arrastra el dedo por la pantalla para girar la cámara",

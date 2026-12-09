@@ -581,11 +581,7 @@ const ACTS = (() => {
   ];
 
   /* ---------- marcadores ---------- */
-  for (const a of LIST) {
-    // los que miran en una dirección fija ya están medidos contra el escenario
-    const s = a.aim === undefined ? openSpot(a.at[0], a.at[1], a.road) : { x: a.at[0], z: a.at[1] };
-    a.x = s.x;
-    a.z = s.z;
+  function mark(a, y) {
     const g = new THREE.Group(),
       ring = new THREE.Mesh(new THREE.TorusGeometry(2.2, 0.18, 6, 28), basic(0xb26bff)),
       gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.55), basic(0xd9b3ff)),
@@ -595,10 +591,24 @@ const ACTS = (() => {
     gem.position.y = 4.2;
     tube.position.y = 2.5;
     g.add(ring, gem, tube);
-    g.position.set(a.x, 0, a.z);
+    g.position.set(a.x, y, a.z);
     scene.add(g);
     a.g = g;
     a.gem = gem;
+  }
+  for (const a of LIST) {
+    // los que miran en una dirección fija ya están medidos contra el escenario
+    const s = a.aim === undefined ? openSpot(a.at[0], a.at[1], a.road) : { x: a.at[0], z: a.at[1] };
+    a.x = s.x;
+    a.z = s.z;
+    mark(a, 0);
+  }
+  /* retos que se añaden desde otro archivo, cuando su zona ya está construida */
+  function add(a) {
+    a.x = a.at[0];
+    a.z = a.at[1];
+    mark(a, spanAt(a.x, a.z));
+    LIST.push(a);
   }
 
   /* ---------- ciclo ---------- */
@@ -618,7 +628,8 @@ const ACTS = (() => {
 
   function nearest() {
     const p = pp();
-    if ((p.y || 0) > 2.5) return null;
+    // la altura se mide desde la calle: en Las Colinas el suelo está muy arriba
+    if ((p.y || 0) - Math.max(0, spanAt(p.x, p.z, (p.y || 0) + 0.5)) > 2.5) return null;
     return LIST.find((a) => Math.hypot(a.x - p.x, a.z - p.z) < (inCar ? 4.5 : 3)) || null;
   }
 
@@ -630,7 +641,7 @@ const ACTS = (() => {
     }
     run = { a, clock: 0, status: a.n };
     EVT.cur && !EVT.cur.done && evEnd();
-    MUSIC.challenge(true);
+    if (!a.play.groove) MUSIC.challenge(true); // si no, sigue la música de manejar
     a.play.start(run);
     banner(a.n, a.how, "#b26bff");
     sfx([523, 659, 784]);
@@ -752,6 +763,7 @@ const ACTS = (() => {
     LIST,
     update,
     use,
+    add,
     abort,
     nearest,
     begin,
