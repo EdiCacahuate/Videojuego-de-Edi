@@ -17,7 +17,8 @@
 | `www/js/engine/perf.js` | Nivel de detalle, límite de cuadros y resolución dinámica |
 | `www/js/engine/shadows.js` | Sombras reales (Alto y Máximo) |
 | `www/js/audio/mixer.js` | Volumen general, música y efectos; pausa y segundo plano |
-| `www/js/audio/music.js` | Música original por ambientes, con fundidos |
+| `www/js/audio/instruments.js` | Banco de instrumentos: calcula y guarda las muestras de batería, bajo, guitarra, etc. |
+| `www/js/audio/music.js` | Canciones originales por ambientes (también al manejar), mezcla y fundidos |
 | `www/js/audio/ambience.js` | Ciudad, interiores, tráfico en estéreo, puertas e interfaz |
 | `www/js/engine/assets.js` | Carga de `.glb` según `models/manifest.json` |
 | `www/js/engine/entities.js` | Modelos propios para vehículos, personaje y recogibles |
@@ -254,6 +255,9 @@ de la ciudad (`CITY.benches`, apartadas de los peatones mientras se usan) y del 
 - `AG` es el canal de efectos y `MIXER.music` el de música; nada se conecta directo a `ac.destination`.
 - Ambiente nuevo: añade canciones en `MUSIC.SONGS` y su condición en `wanted()`. Para un reto, `MUSIC.challenge(true/false)`.
 - Toda la música y los efectos se sintetizan en el juego: no hay archivos con licencias de terceros.
+- Canción con melodía escrita: `verse` y `hook` (4 compases de 8 corcheas) y `form: ROCK`.
+- Para escucharla sin jugar: `await MUSIC.render("road", 0, 30)` devuelve el audio ya mezclado.
+- `BANK` usa su propio azar; no uses `Math.random` ahí (cambiaría la ciudad generada).
 
 ## Guardado
 - `prog.rec`, `prog.med` y `prog.col` (récords, medallas, vinilos) se añadieron dentro de v7; un guardado sin ellos carga vacío.
